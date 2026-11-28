@@ -821,6 +821,125 @@ export const COPIED_ABOUT_PAGE_DATA = {
         summary: 'Elect auspicious planetary dates for Griha Pravesh, ventures, and milestones.'
       }
     ] as OrbitalServiceItem[]
+  },
+  coreValues: {
+    eyebrow: 'OUR CORE VALUES',
+    heading: 'Our Core Values in Every Reading',
+    subtitle: 'A thoughtful approach rooted in trust, clarity and respect.',
+    items: [
+      {
+        title: 'Clarity Over Fear',
+        description:
+          'Guidance that brings understanding, not unnecessary worry.'
+      },
+      {
+        title: 'Respect & Privacy',
+        description:
+          'Your details and personal concerns are handled with complete confidentiality.'
+      },
+      {
+        title: 'Practical Guidance',
+        description:
+          'Simple, actionable advice that you can apply in real life.'
+      },
+      {
+        title: 'Tradition With Responsibility',
+        description:
+          'Timeless Vedic wisdom shared with care, honesty and a sense of responsibility.'
+      }
+    ]
+  },
+  preBookingFaqs: {
+    eyebrow: 'FREQUENTLY ASKED QUESTIONS',
+    heading: 'Questions People Ask Before Booking',
+    subtitle: 'Clear answers that help visitors feel confident before they schedule a consultation.',
+    ctaLabel: 'Book a Consultation',
+    items: [
+      {
+        question: 'What happens in a consultation?',
+        answer:
+          'We study your birth chart, understand your question in detail and share clear insights, timing and practical remedies suited to your situation.',
+        extraDetail:
+          'Each session runs as a calm one-on-one conversation where you can ask follow-up questions freely and receive a summary of key takeaways afterwards.'
+      },
+      {
+        question: 'Can I book online from any city?',
+        answer:
+          'Yes. You can book an online consultation from anywhere in India or abroad, at a time convenient for you.',
+        extraDetail:
+          'Video and phone consultations are scheduled across Indian and international time zones (USA, UK, UAE, Canada, Australia, and Singapore) alongside in-person visits in Indirapuram.'
+      },
+      {
+        question: 'Do I need exact birth details?',
+        answer:
+          'A correct date, time and place of birth give the most accurate insights. If you’re unsure, we can still guide you with the details you have.',
+        extraDetail:
+          'When birth time is approximate or unavailable, Prashna Kundali and Lal Kitab methods can be used alongside available planetary placements.'
+      },
+      {
+        question: 'Will remedies be compulsory?',
+        answer:
+          'No. Remedies are always suggestive, not mandatory. You can choose what feels right and comfortable for you.',
+        extraDetail:
+          'Recommendations focus on simple, non-intrusive steps—mantras, lifestyle adjustments, charitable actions, or practical Astro Vastu alignments—with zero sales pressure.'
+      },
+      {
+        question: 'How should I prepare before the session?',
+        answer:
+          'Have your birth details and main questions ready, and try to be in a calm and focused state for a more meaningful discussion.',
+        extraDetail:
+          'Writing down your top 2–3 priority areas (such as career timing, marriage compatibility, business decisions, or home direction checks) helps make the most of your slot.'
+      }
+    ]
+  },
+  brandJourney: {
+    eyebrow: 'OUR BRAND JOURNEY',
+    heading: 'How We Started',
+    subtitle:
+      'A journey rooted in Vedic wisdom, guided by a simple purpose — to bring clarity, balance and practical guidance to people’s lives.',
+    milestones: [
+      {
+        period: '2018',
+        title: 'The Foundation',
+        description:
+          'Started with a deep passion for Vedic Astrology and Astro Vastu, with a vision to make authentic guidance accessible to all.'
+      },
+      {
+        period: '2019 – 2020',
+        title: 'Early Consultations',
+        description:
+          'Began offering personalised consultations, helping individuals find clarity, balance and direction in key areas of their lives.'
+      },
+      {
+        period: '2021 – 2023',
+        title: 'A Phase of Growth',
+        description:
+          'Expanded our services, built a wider trusted community, and helped thousands through insightful, practical and result-oriented guidance.'
+      },
+      {
+        period: 'Today',
+        title: 'Trusted Guidance',
+        description:
+          'A leading name in Vedic Astrology & Astro Vastu, known for authentic insights, ethical practices and a consistent focus on people’s well-being and better life decisions.'
+      }
+    ]
+  },
+  visionMission: {
+    eyebrow: 'OUR PURPOSE',
+    heading: 'Vision & Mission',
+    subtitle: 'The guiding principles that drive our work and every consultation we offer.',
+    vision: {
+      title: 'Our Vision',
+      description:
+        'To be a trusted and leading platform for Vedic Astrology and Astro Vastu, empowering people with timeless spiritual wisdom, clarity and balance for a more harmonious and fulfilled life.'
+    },
+    mission: {
+      title: 'Our Mission',
+      description:
+        'To provide authentic, practical and ethical guidance through Vedic Astrology and Astro Vastu, helping people gain clarity, make better life decisions, and move towards greater peace, success and well-being.'
+    }
   }
 };
+
+
 

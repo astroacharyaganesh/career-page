@@ -6,11 +6,13 @@ import { COPIED_ABOUT_PAGE_DATA } from '../../data/aboutPageData';
 interface CopiedAboutBioMethodSectionProps {
   whatsappNumber: string;
   onOpenBooking: () => void;
+  middleSlot?: React.ReactNode;
 }
 
 export const CopiedAboutBioMethodSection: React.FC<CopiedAboutBioMethodSectionProps> = ({
   whatsappNumber,
-  onOpenBooking
+  onOpenBooking,
+  middleSlot
 }) => {
   const { whoIs, method } = COPIED_ABOUT_PAGE_DATA;
   const highlightIcons = [ScrollText, Compass, Users, GraduationCap];
@@ -126,6 +128,8 @@ export const CopiedAboutBioMethodSection: React.FC<CopiedAboutBioMethodSectionPr
           </div>
         </div>
       </section>
+
+      {middleSlot}
 
       {/* Section 3: How Hanish Bagga Approaches a Reading */}
       <section
