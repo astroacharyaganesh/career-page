@@ -7,13 +7,15 @@ import {
   Compass,
   Copy,
   ExternalLink,
+  FileText,
   Layers,
   Minus,
   Plus,
   Send,
   Share2,
   ShieldCheck,
-  Sparkles
+  Sparkles,
+  TrendingUp
 } from 'lucide-react';
 import {
   BLOG_FAQS,
@@ -186,7 +188,7 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({ onOpenBooking }) => 
                   href="https://acharyaganesh.com/services/astro-vastu"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7d1d24] underline decoration-[#cfa053] underline-offset-4 transition hover:text-[#b5651d]"
+                  className="inline-flex items-center gap-2 rounded-lg border-2 border-[#c68329] bg-gradient-to-r from-[#fff8ec] to-[#f7e2b9] px-3.5 py-1.5 text-xs font-bold text-[#6b1a1f] shadow-sm transition hover:-translate-y-0.5 hover:border-[#6b1a1f] hover:from-[#6b1a1f] hover:to-[#8b232a] hover:text-white"
                 >
                   <span>Explore Astro Vastu Service</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -222,7 +224,7 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({ onOpenBooking }) => 
 
       {/* Main Article Body (Left 8 cols) + Sticky Conversion Sidebar (Right 4 cols) */}
       <section className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           {/* LEFT ARTICLE COLUMN */}
           <article className="lg:col-span-8 space-y-8 text-[15.5px] leading-[1.78] text-[#352b22]">
             {/* Collapsible Table of Contents Accordion */}
@@ -322,40 +324,40 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({ onOpenBooking }) => 
               </div>
             </section>
 
-            {/* HIGH-CONVERSION IN-ARTICLE CTA #1 — Eye-Catching Service Spotlight within blog aesthetic */}
-            <div className="relative overflow-hidden rounded-2xl border border-[#cfa053]/65 bg-gradient-to-br from-[#4d1418] via-[#6b1e23] to-[#3a0f12] p-6 text-[#fff9ef] shadow-md sm:p-7">
+            {/* HIGH-CONVERSION IN-ARTICLE CTA #1 — Balanced Service Spotlight */}
+            <div className="relative overflow-hidden rounded-2xl border border-[#cfa053]/75 bg-gradient-to-r from-[#4a1317] via-[#681c22] to-[#390e11] p-5 text-[#fff9ef] shadow-md sm:p-6">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[#f4c465]/15 blur-2xl"
+                className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#f4c465]/15 blur-2xl"
               />
               <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-                <div className="max-w-xl space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#f5cf86]">
+                <div className="max-w-lg space-y-1.5">
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#f5cf86]">
                     <Sparkles className="h-3.5 w-3.5" />
                     <span>Personalised Astro Vastu Audit</span>
                   </div>
-                  <h3 className="font-display text-xl font-bold leading-snug text-white sm:text-2xl">
-                    Not Sure If Your Main Door Is Supporting or Blocking Household Prosperity?
+                  <h3 className="font-display text-xl font-bold leading-snug text-white sm:text-[1.375rem]">
+                    Not Sure If Your Main Door Supports or Blocks Growth?
                   </h3>
-                  <p className="text-sm leading-relaxed text-[#f7e7d3]">
-                    Our Astro Vastu experts inspect your floor plan, entrance pada degree, and primary homeowner Kundli together — delivering non-demolition corrections tailored to your home.
+                  <p className="text-[13.5px] leading-relaxed text-[#f7e7d3]">
+                    Get your floor plan, entrance pada &amp; homeowner Kundli evaluated together with tailored non-demolition remedies.
                   </p>
                 </div>
 
-                <div className="flex shrink-0 flex-col gap-2.5 sm:flex-row md:flex-col">
+                <div className="flex shrink-0 flex-wrap gap-2.5 sm:flex-col">
                   <a
                     href="https://acharyaganesh.com/services/astro-vastu"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#e5a93c] to-[#f4ca74] px-5 py-3 text-sm font-bold text-[#331305] shadow transition hover:brightness-105 whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border-2 border-[#ffe29e] bg-gradient-to-r from-[#df9e2f] via-[#f5cd74] to-[#e4a63a] px-5 py-2.5 text-xs font-bold text-[#2b0d03] shadow-[0_4px_14px_rgba(229,169,60,0.35)] transition hover:-translate-y-0.5 hover:brightness-105 whitespace-nowrap sm:text-[13px]"
                   >
-                    <span>Visit Astro Vastu Service</span>
+                    <span>Explore Astro Vastu Service</span>
                     <ArrowRight className="h-4 w-4" />
                   </a>
                   <button
                     type="button"
                     onClick={onOpenBooking}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#f5cf86]/50 bg-white/10 px-4 py-2.5 text-xs font-semibold text-[#fff5e4] transition hover:bg-white/15 cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#f5cf86]/60 bg-white/10 px-4 py-2 text-xs font-semibold text-[#fff5e4] transition hover:border-[#ffe29e] hover:bg-white/20 cursor-pointer whitespace-nowrap"
                   >
                     <Calendar className="h-3.5 w-3.5 text-[#f5cf86]" />
                     <span>Book 1-on-1 Consultation</span>
@@ -440,85 +442,94 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({ onOpenBooking }) => 
               </ul>
             </section>
 
-            {/* HIGH-CONVERSION IN-ARTICLE CTA #2 — Interactive Quick Entrance Finder & Service Matcher */}
-            <div className="rounded-2xl border border-[#d6b37d] bg-gradient-to-br from-[#faf0df] via-[#f7e9d1] to-[#f1dcb8] p-5 shadow-sm sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#dec398] pb-3.5">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#6b1e23] text-[#f5cf86]">
+            {/* HIGH-CONVERSION IN-ARTICLE CTA #2 — Engaging Interactive Entrance Checker */}
+            <div className="overflow-hidden rounded-2xl border border-[#cfa053]/80 bg-[#faf1e2] shadow-md">
+              <div className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-[#4b1519] via-[#6b1e23] to-[#4b1519] px-5 py-3.5 text-white sm:px-6">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#f5cf86]/50 bg-white/10 text-[#f5cf86]">
                     <Compass className="h-5 w-5" />
                   </span>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8d4910]">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#f5cf86]">
                       Interactive Entrance Checker
                     </p>
-                    <h3 className="font-display text-lg font-bold text-[#3f1f08] sm:text-xl">
-                      Select Your Main Door Facing to See Practical Guidance
+                    <h3 className="font-display text-lg font-bold leading-tight text-white sm:text-xl">
+                      Select Your Main Door Facing for Instant Guidance
                     </h3>
                   </div>
                 </div>
+                <span className="rounded border border-[#f5cf86]/45 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-[#fde4b3]">
+                  Tap Direction Below
+                </span>
               </div>
 
-              {/* Direction Switcher Tabs */}
-              <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Main door facing direction">
-                {ENTRANCE_DIAGNOSTICS.map((option) => {
-                  const isActive = option.id === activeDiagnostic.id;
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => setSelectedDirectionId(option.id)}
-                      className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition cursor-pointer sm:text-sm ${
-                        isActive
-                          ? 'bg-[#6b1e23] text-[#fff8ee] shadow-sm'
-                          : 'border border-[#d9be94] bg-[#fffaf2] text-[#593a1f] hover:border-[#b5651d]'
-                      }`}
-                    >
-                      {option.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Dynamic Output + High-Conversion Action Row */}
-              <div className="mt-4 rounded-xl border border-[#e3cba4] bg-[#fffbf4] p-4 sm:p-5">
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-[#8b4513]">
-                  <span>Nature: {activeDiagnostic.nature}</span>
-                  <span aria-hidden="true" className="text-[#c6a678]">·</span>
-                  <span>Zone Focus: {activeDiagnostic.planetaryInfluence}</span>
+              <div className="p-5 sm:p-6">
+                {/* Direction Switcher Tabs */}
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="tablist" aria-label="Main door facing direction">
+                  {ENTRANCE_DIAGNOSTICS.map((option) => {
+                    const isActive = option.id === activeDiagnostic.id;
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        onClick={() => setSelectedDirectionId(option.id)}
+                        className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 text-xs font-bold transition cursor-pointer sm:text-[13px] ${
+                          isActive
+                            ? 'border-2 border-[#c88524] bg-[#6b1e23] text-[#fff8ee] shadow-sm'
+                            : 'border border-[#d8bd93] bg-[#fffaf2] text-[#593a1f] hover:border-[#b5651d] hover:bg-[#fff4e0]'
+                        }`}
+                      >
+                        <Compass className={`h-3.5 w-3.5 shrink-0 ${isActive ? 'text-[#f5cf86]' : 'text-[#b5651d]'}`} />
+                        <span>{option.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
-                <p className="mt-2 text-sm leading-relaxed text-[#3d2d1f]">
-                  {activeDiagnostic.guidance}
-                </p>
 
-                <div className="mt-4 flex flex-wrap items-center gap-3">
-                  <a
-                    href={activeDiagnostic.recommendedServiceHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#b5651d] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#995315] sm:text-sm"
-                  >
-                    <span>{activeDiagnostic.recommendedServiceLabel}</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </a>
+                {/* Dynamic Output + Bordered CTA Buttons */}
+                <div className="mt-4 rounded-xl border border-[#dec398] bg-[#fffcf6] p-4 shadow-sm sm:p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#efe1ca] pb-2.5">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold text-[#7d1d24]">
+                      <span>Result: {activeDiagnostic.nature}</span>
+                      <span aria-hidden="true" className="text-[#c6a678]">·</span>
+                      <span className="text-[#8b4513]">{activeDiagnostic.planetaryInfluence}</span>
+                    </div>
+                  </div>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#3d2d1f]">
+                    {activeDiagnostic.guidance}
+                  </p>
 
-                  <a
-                    href="https://acharyaganesh.com/reports"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#cca46b] bg-[#fbf3e4] px-3.5 py-2.5 text-xs font-semibold text-[#5a2e0b] transition hover:bg-[#f4e4c9] sm:text-sm"
-                  >
-                    <span>Order Personalised Report</span>
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
+                  <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                    <a
+                      href={activeDiagnostic.recommendedServiceHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-lg border-2 border-[#f4ca74] bg-gradient-to-r from-[#b5651d] to-[#984d10] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:brightness-105 sm:text-[13px]"
+                    >
+                      <span>{activeDiagnostic.recommendedServiceLabel}</span>
+                      <ArrowRight className="h-3.5 w-3.5 text-[#fde2a5]" />
+                    </a>
 
-                  <AppLink
-                    href="/#services-offered"
-                    className="text-xs font-semibold text-[#7d1d24] underline decoration-[#cfa053] underline-offset-4 transition hover:text-[#b5651d] sm:text-sm"
-                  >
-                    Explore All Services →
-                  </AppLink>
+                    <a
+                      href="https://acharyaganesh.com/reports"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#cfa053] bg-[#fbf3e4] px-3.5 py-2 text-xs font-bold text-[#5a2e0b] transition hover:bg-[#f3e1c2] sm:text-[13px]"
+                    >
+                      <span>Order Personalised Report</span>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+
+                    <AppLink
+                      href="/#services-offered"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#d6b37d] bg-white px-3.5 py-2 text-xs font-semibold text-[#7d1d24] transition hover:border-[#7d1d24] hover:bg-[#fdf5ee] sm:text-[13px]"
+                    >
+                      <span>All Services</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </AppLink>
+                  </div>
                 </div>
               </div>
             </div>
@@ -570,83 +581,93 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({ onOpenBooking }) => 
               </p>
             </section>
 
-            {/* HIGH-CONVERSION IN-ARTICLE CTA #3 — Multi-Service & High-Intent Page Hub */}
-            <div className="overflow-hidden rounded-2xl border border-[#cfa053]/65 bg-[#fffaf2] shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-2 bg-[#5b181d] px-5 py-3.5 text-white">
-                <div className="flex items-center gap-2">
-                  <Layers className="h-4 w-4 text-[#f4c977]" />
-                  <span className="font-display text-base font-bold sm:text-lg">
-                    Take the Next Step With Acharya Ganesh
+            {/* HIGH-CONVERSION IN-ARTICLE CTA #3 — Engaging Dark Indigo & Gold Resource Showcase */}
+            <div className="relative overflow-hidden rounded-2xl border border-[#d6ab60]/80 bg-gradient-to-br from-[#141e38] via-[#1c2b4f] to-[#11192f] p-5 text-white shadow-lg sm:p-6">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[#e6b355]/15 blur-2xl"
+              />
+              <div className="relative flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3.5">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#f4c977]/45 bg-[#f4c977]/15 text-[#f4c977]">
+                    <Layers className="h-4 w-4" />
                   </span>
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#f4c977]">
+                      Acharya Ganesh Services &amp; Tools
+                    </p>
+                    <h3 className="font-display text-lg font-bold text-white sm:text-xl">
+                      Take the Next Step With Personalised Guidance
+                    </h3>
+                  </div>
                 </div>
-                <span className="text-xs font-medium text-[#f7dfb4]">
-                  50,000+ Clients Guided · 17+ Years Experience
+                <span className="rounded border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-[#fde7be]">
+                  50,000+ Clients · 17+ Yrs
                 </span>
               </div>
 
-              <div className="p-5 sm:p-6">
-                <p className="text-sm leading-relaxed text-[#4f3c2b]">
-                  Combine traditional Vastu Shastra with accurate Jyotish analysis. Choose the consultation, written report, or live Panchang resource tailored to your property goal:
-                </p>
-
-                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {HIGH_CONVERSION_DESTINATIONS.map((dest) => {
-                    const cardBody = (
-                      <>
+              <div className="relative mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {HIGH_CONVERSION_DESTINATIONS.map((dest, idx) => {
+                  const IconComp =
+                    idx === 0 ? Compass : idx === 1 ? FileText : idx === 2 ? TrendingUp : Calendar;
+                  const cardBody = (
+                    <>
+                      <div>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-[#9c5115]">
+                          <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#f4c977]">
+                            <IconComp className="h-3.5 w-3.5" />
                             {dest.tag}
                           </span>
-                          <ArrowRight className="h-4 w-4 text-[#8d1d24] transition-transform group-hover:translate-x-0.5" />
                         </div>
-                        <h4 className="mt-1 font-display text-base font-bold text-[#3f1f08]">
+                        <h4 className="mt-1.5 font-display text-base font-bold text-white">
                           {dest.title}
                         </h4>
-                        <p className="mt-1 text-xs leading-relaxed text-[#5c4836]">
+                        <p className="mt-1 text-xs leading-relaxed text-[#dbe3f4]">
                           {dest.subtitle}
                         </p>
-                        <span className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-[#7d1d24] underline decoration-[#cfa053] underline-offset-4">
-                          {dest.ctaLabel}
-                        </span>
-                      </>
-                    );
+                      </div>
+                      <span className="mt-3 inline-flex w-fit items-center gap-1.5 rounded-md border border-[#f4c977]/65 bg-[#f4c977]/15 px-3 py-1.5 text-[11px] font-bold text-[#fde5b0] transition group-hover:border-[#ffe29e] group-hover:bg-[#f4c977] group-hover:text-[#1e1204]">
+                        <span>{dest.ctaLabel}</span>
+                        <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+                      </span>
+                    </>
+                  );
 
-                    return dest.external ? (
-                      <a
-                        key={dest.title}
-                        href={dest.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group flex flex-col justify-between rounded-xl border border-[#e5d3b7] bg-[#faf2e4] p-4 transition hover:border-[#b5651d] hover:bg-[#f6ebd7]"
-                      >
-                        {cardBody}
-                      </a>
-                    ) : (
-                      <AppLink
-                        key={dest.title}
-                        href={dest.href}
-                        className="group flex flex-col justify-between rounded-xl border border-[#e5d3b7] bg-[#faf2e4] p-4 transition hover:border-[#b5651d] hover:bg-[#f6ebd7]"
-                      >
-                        {cardBody}
-                      </AppLink>
-                    );
-                  })}
-                </div>
+                  return dest.external ? (
+                    <a
+                      key={dest.title}
+                      href={dest.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex flex-col justify-between rounded-xl border border-white/15 bg-white/[0.07] p-4 transition hover:-translate-y-0.5 hover:border-[#f4c977]/60 hover:bg-white/[0.12]"
+                    >
+                      {cardBody}
+                    </a>
+                  ) : (
+                    <AppLink
+                      key={dest.title}
+                      href={dest.href}
+                      className="group flex flex-col justify-between rounded-xl border border-white/15 bg-white/[0.07] p-4 transition hover:-translate-y-0.5 hover:border-[#f4c977]/60 hover:bg-white/[0.12]"
+                    >
+                      {cardBody}
+                    </AppLink>
+                  );
+                })}
+              </div>
 
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#ebd9be] pt-4">
-                  <div className="flex items-center gap-2 text-xs font-medium text-[#5e4733]">
-                    <ShieldCheck className="h-4 w-4 text-[#28a745]" />
-                    <span>Zero unnecessary demolition · Authentic Vedic + Lal Kitab methodology</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={onOpenBooking}
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#6b1e23] px-4 py-2.5 text-xs font-bold text-[#fff8ee] shadow transition hover:bg-[#521418] cursor-pointer"
-                  >
-                    <span>Book Personal Consultation</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
+              <div className="relative mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-4">
+                <div className="flex items-center gap-2 text-xs font-medium text-[#e4eaf7]">
+                  <ShieldCheck className="h-4 w-4 text-[#4ade80]" />
+                  <span>Zero unnecessary demolition · Authentic Vedic + Lal Kitab methodology</span>
                 </div>
+                <button
+                  type="button"
+                  onClick={onOpenBooking}
+                  className="inline-flex items-center gap-2 rounded-lg border-2 border-[#ffe29e] bg-gradient-to-r from-[#df9e2f] via-[#f4ca74] to-[#e5a93c] px-4 py-2 text-xs font-bold text-[#2b0d03] shadow transition hover:-translate-y-0.5 hover:brightness-105 cursor-pointer"
+                >
+                  <Calendar className="h-3.5 w-3.5" />
+                  <span>Book Personal Consultation</span>
+                </button>
               </div>
             </div>
 
@@ -714,37 +735,98 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({ onOpenBooking }) => 
                 })}
               </ul>
 
-              {/* Final Compact High-Conversion Banner right under Checklist */}
-              <div className="mt-5 flex flex-col items-start justify-between gap-4 rounded-xl border border-[#dec195] bg-[#f6e8d2] p-5 sm:flex-row sm:items-center">
-                <div>
-                  <p className="font-display text-lg font-bold text-[#4b2509]">
-                    Ready for a Custom Home & Entrance Evaluation?
-                  </p>
-                  <p className="mt-0.5 text-sm text-[#5c4532]">
-                    Explore our Services page or check your lucky Moon Sign alignment today.
-                  </p>
+              {/* Bottom High-Conversion Finale CTA — Balanced Goldilocks Proportions */}
+              <div className="relative mt-7 overflow-hidden rounded-2xl border border-[#cfa053]/80 bg-gradient-to-r from-[#3f1014] via-[#5d181e] to-[#2e0b0e] p-5 text-[#fff8ed] shadow-lg sm:p-6">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-[#f4c465]/15 blur-2xl"
+                />
+
+                <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+                  <div className="max-w-lg space-y-2">
+                    <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#f6d284]">
+                      <Sparkles className="h-3.5 w-3.5" />
+                      <span>Astro Vastu Evaluation · Zero Demolition</span>
+                    </div>
+                    <h3 className="font-display text-xl font-bold leading-snug text-white sm:text-[1.45rem]">
+                      Ready for a Custom Home &amp; Entrance Evaluation?
+                    </h3>
+                    <p className="text-[13.5px] leading-relaxed text-[#f7e5cf]">
+                      Get your exact main door pada, 16-zone floor plan, and homeowner Kundli evaluated together for calm family harmony and steady prosperity.
+                    </p>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs font-medium text-[#fde4b3]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-[#f4c977]" />
+                        Custom Entrance Remedies
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-[#f4c977]" />
+                        Zero Structural Changes
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex shrink-0 flex-wrap gap-2.5 sm:flex-col">
+                    <a
+                      href="https://acharyaganesh.com/services/astro-vastu"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-lg border-2 border-[#ffe29e] bg-gradient-to-r from-[#df9e2f] via-[#f5cd74] to-[#e4a63a] px-5 py-2.5 text-xs font-bold text-[#2b0d03] shadow-[0_4px_14px_rgba(229,169,60,0.4)] transition hover:-translate-y-0.5 hover:brightness-105 whitespace-nowrap sm:text-[13px]"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="sacred-sheen-glide pointer-events-none absolute inset-y-0 w-12 bg-white/35 blur-sm"
+                      />
+                      <span className="relative">Explore Astro Vastu Service</span>
+                      <ArrowRight className="relative h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={onOpenBooking}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#f4ca74]/60 bg-white/10 px-4 py-2 text-xs font-semibold text-[#fff5e4] transition hover:border-[#ffe29e] hover:bg-white/20 cursor-pointer whitespace-nowrap"
+                    >
+                      <Calendar className="h-3.5 w-3.5 text-[#f4ca74]" />
+                      <span>Book 1-on-1 Consultation</span>
+                    </button>
+                  </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+
+                <div className="relative mt-4 flex flex-wrap items-center gap-2 border-t border-white/15 pt-3.5 text-[11px] font-semibold text-[#f5d79b]">
+                  <span className="text-[#f4cb77]">Explore more:</span>
                   <AppLink
                     href="/#services-offered"
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#b5651d] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#955013]"
+                    className="rounded border border-white/20 bg-white/10 px-2.5 py-1 text-white transition hover:border-[#f4ca74] hover:bg-white/20"
                   >
-                    <span>Explore Services</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    All Services →
+                  </AppLink>
+                  <a
+                    href="https://acharyaganesh.com/reports"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded border border-white/20 bg-white/10 px-2.5 py-1 text-white transition hover:border-[#f4ca74] hover:bg-white/20"
+                  >
+                    Personalised Reports →
+                  </a>
+                  <AppLink
+                    href="/panchang/today/"
+                    className="rounded border border-white/20 bg-white/10 px-2.5 py-1 text-white transition hover:border-[#f4ca74] hover:bg-white/20"
+                  >
+                    Griha Pravesh Muhurat →
                   </AppLink>
                   <AppLink
                     href="/horoscope/"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#c89d60] bg-[#fffaf2] px-3.5 py-2.5 text-xs font-semibold text-[#5a2e0b] transition hover:bg-[#fff2dc]"
+                    className="rounded border border-white/20 bg-white/10 px-2.5 py-1 text-white transition hover:border-[#f4ca74] hover:bg-white/20"
                   >
-                    <span>Check Horoscope</span>
+                    Horoscope →
                   </AppLink>
                 </div>
               </div>
             </section>
           </article>
 
-          {/* RIGHT STICKY SIDEBAR */}
-          <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-32">
+          {/* RIGHT SIDEBAR */}
+          <aside className="lg:col-span-4 flex flex-col gap-6">
             {/* 1. Get In Touch Lead Card (matching screenshot) */}
             <div className="rounded-2xl border border-[#e3cfa8] bg-[#f4e7d2] p-5 shadow-sm sm:p-6">
               <h2 className="font-display text-2xl font-bold text-[#4b2509]">Get In Touch</h2>
@@ -935,62 +1017,64 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({ onOpenBooking }) => 
             </div>
 
             {/* 3. Sticky Conversion Card: Direct Links to High-Conversion Pages */}
-            <div className="rounded-2xl border border-[#cfa053]/65 bg-gradient-to-b from-[#4f1519] to-[#320c0f] p-5 text-[#fff8ed] shadow-md">
-              <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#f4cb77]">
-                High-Impact Services
-              </p>
-              <h3 className="mt-1 font-display text-xl font-bold text-white">
-                Turn Vastu Insights Into Practical Home Alignment
-              </h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#f2dfc7]">
-                Redirect straight to our most sought-after consultation & report pages:
-              </p>
+            <div className="lg:sticky lg:top-[178px]">
+              <div className="rounded-xl border border-[#cfa053]/75 bg-gradient-to-b from-[#4f1519] to-[#2e0a0d] p-4 text-[#fff8ed] shadow-lg sm:p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#f4cb77]">
+                    High-Impact Services
+                  </p>
+                  <Sparkles className="h-3.5 w-3.5 text-[#f4cb77]" />
+                </div>
+                <h3 className="mt-1 font-display text-lg font-bold leading-snug text-white">
+                  Turn Vastu Insights Into Practical Home Alignment
+                </h3>
 
-              <div className="mt-4 space-y-2">
-                <a
-                  href="https://acharyaganesh.com/services/astro-vastu"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between rounded-lg border border-white/15 bg-white/10 px-3.5 py-2.5 text-xs font-semibold text-white transition hover:bg-white/20"
+                <div className="mt-3 space-y-1.5">
+                  <a
+                    href="https://acharyaganesh.com/services/astro-vastu"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-xs font-semibold text-white transition hover:border-[#f4cb77]/60 hover:bg-white/20"
+                  >
+                    <span>Astro Vastu Home Audit</span>
+                    <ArrowRight className="h-3.5 w-3.5 text-[#f4cb77]" />
+                  </a>
+                  <a
+                    href="https://acharyaganesh.com/services/wealth-astrology"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-xs font-semibold text-white transition hover:border-[#f4cb77]/60 hover:bg-white/20"
+                  >
+                    <span>Wealth &amp; Property Astrology</span>
+                    <ArrowRight className="h-3.5 w-3.5 text-[#f4cb77]" />
+                  </a>
+                  <a
+                    href="https://acharyaganesh.com/reports"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-xs font-semibold text-white transition hover:border-[#f4cb77]/60 hover:bg-white/20"
+                  >
+                    <span>Personalised Written Reports</span>
+                    <ArrowRight className="h-3.5 w-3.5 text-[#f4cb77]" />
+                  </a>
+                  <AppLink
+                    href="/#services-offered"
+                    className="flex items-center justify-between rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-xs font-semibold text-white transition hover:border-[#f4cb77]/60 hover:bg-white/20"
+                  >
+                    <span>Explore All Services</span>
+                    <ArrowRight className="h-3.5 w-3.5 text-[#f4cb77]" />
+                  </AppLink>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={onOpenBooking}
+                  className="mt-3.5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#e5a93c] to-[#f4ca74] px-3.5 py-2 text-xs font-bold text-[#331305] shadow transition hover:brightness-105 cursor-pointer"
                 >
-                  <span>Astro Vastu Home Audit</span>
-                  <ArrowRight className="h-3.5 w-3.5 text-[#f4cb77]" />
-                </a>
-                <a
-                  href="https://acharyaganesh.com/services/wealth-astrology"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between rounded-lg border border-white/15 bg-white/10 px-3.5 py-2.5 text-xs font-semibold text-white transition hover:bg-white/20"
-                >
-                  <span>Wealth & Property Astrology</span>
-                  <ArrowRight className="h-3.5 w-3.5 text-[#f4cb77]" />
-                </a>
-                <a
-                  href="https://acharyaganesh.com/reports"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between rounded-lg border border-white/15 bg-white/10 px-3.5 py-2.5 text-xs font-semibold text-white transition hover:bg-white/20"
-                >
-                  <span>Personalised Written Reports</span>
-                  <ArrowRight className="h-3.5 w-3.5 text-[#f4cb77]" />
-                </a>
-                <AppLink
-                  href="/#services-offered"
-                  className="flex items-center justify-between rounded-lg border border-white/15 bg-white/10 px-3.5 py-2.5 text-xs font-semibold text-white transition hover:bg-white/20"
-                >
-                  <span>Explore All Services</span>
-                  <ArrowRight className="h-3.5 w-3.5 text-[#f4cb77]" />
-                </AppLink>
+                  <Calendar className="h-3.5 w-3.5" />
+                  <span>Book Consultation With Experts</span>
+                </button>
               </div>
-
-              <button
-                type="button"
-                onClick={onOpenBooking}
-                className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#e5a93c] to-[#f4ca74] px-4 py-2.5 text-xs font-bold text-[#331305] shadow transition hover:brightness-105 cursor-pointer"
-              >
-                <Calendar className="h-3.5 w-3.5" />
-                <span>Book Consultation With Experts</span>
-              </button>
             </div>
           </aside>
         </div>

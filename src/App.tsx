@@ -37,7 +37,7 @@ const AppShell: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground font-sans relative selection:bg-secondary selection:text-heading overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-background text-foreground font-sans relative selection:bg-secondary selection:text-heading overflow-x-clip">
       {/* Top Sticky Header with Promo Marquee, Contact Bar & Primary Navigation */}
       <HomeHeader onOpenBooking={() => handleOpenBooking('executive')} />
 
