@@ -16,6 +16,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ onOpenBooking }) => {
     if (href === '/') return pathname === '/';
     if (href.startsWith('/horoscope/')) return pathname.startsWith('/horoscope/');
     if (href.startsWith('/panchang/')) return pathname.startsWith('/panchang/');
+    if (href.startsWith('/blogs/')) return pathname.startsWith('/blogs/') || pathname.startsWith('/blog/');
     return false;
   };
 

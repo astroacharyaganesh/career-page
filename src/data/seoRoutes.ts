@@ -21,7 +21,8 @@ export type AppRoute =
       signId: ZodiacId;
     }
   | { kind: 'panchang-hub'; pathname: '/panchang/' }
-  | { kind: 'panchang-today'; pathname: '/panchang/today/' };
+  | { kind: 'panchang-today'; pathname: '/panchang/today/' }
+  | { kind: 'blog-post'; pathname: '/blogs/main-door-vastu/' };
 
 export interface BreadcrumbItem {
   label: string;
@@ -60,6 +61,15 @@ export function parseAppRoute(rawPath: string): AppRoute {
 
   if (normalized === '/panchang/today/') {
     return { kind: 'panchang-today', pathname: '/panchang/today/' };
+  }
+
+  if (
+    normalized === '/blogs/main-door-vastu/' ||
+    normalized === '/blogs/' ||
+    normalized === '/blog/main-door-vastu/' ||
+    normalized === '/blog/'
+  ) {
+    return { kind: 'blog-post', pathname: '/blogs/main-door-vastu/' };
   }
 
   const horoscopeDetailMatch = normalized.match(
@@ -223,6 +233,43 @@ export function getRouteSeoMetadata(route: AppRoute): RouteSeoMetadata {
     };
   }
 
+  if (route.kind === 'blog-post') {
+    const canonicalUrl = `${SITE_ORIGIN}/blogs/main-door-vastu/`;
+    const title = 'Main Door Vastu: Entrance Direction, Placement & Remedies | Acharya Ganesh';
+    const description =
+      'Main Door Vastu guide by Hanish Bagga covering ideal entrance direction, placement, common Vastu mistakes, practical remedies and Astro Vastu consultation.';
+    const breadcrumbs: BreadcrumbItem[] = [
+      { label: 'Home', href: '/' },
+      { label: 'Blogs', href: '/blogs/' },
+      { label: 'Main Door Vastu', href: '/blogs/main-door-vastu/' }
+    ];
+
+    return {
+      title,
+      description,
+      canonicalUrl,
+      breadcrumbs,
+      jsonLd: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BlogPosting',
+          headline: 'Main Door Vastu: Entrance Direction, Placement & Remedies',
+          description,
+          mainEntityOfPage: canonicalUrl,
+          author: {
+            '@type': 'Person',
+            name: 'Hanish Bagga'
+          },
+          publisher: {
+            '@type': 'Organization',
+            name: 'Acharya Ganesh'
+          }
+        },
+        buildBreadcrumbSchema(breadcrumbs)
+      ]
+    };
+  }
+
   // Homepage
   const title = 'Best Astrologer Online Consultation India | Acharya Ganesh';
   const description =
@@ -262,7 +309,7 @@ function buildBreadcrumbSchema(items: BreadcrumbItem[]): Record<string, unknown>
 }
 
 export function getAllSitemapPaths(): string[] {
-  const paths = ['/', '/horoscope/', '/panchang/', '/panchang/today/'];
+  const paths = ['/', '/horoscope/', '/panchang/', '/panchang/today/', '/blogs/main-door-vastu/'];
   for (const period of HOROSCOPE_PERIODS) {
     const periodSlug = PERIOD_TO_SLUG[period];
     for (const sign of ZODIAC_HOROSCOPES) {

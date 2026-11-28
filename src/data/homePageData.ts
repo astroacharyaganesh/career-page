@@ -107,6 +107,7 @@ export const HEADER_NAV_LINKS = [
   { label: 'Services', href: '/#services-offered' },
   { label: 'Courses', href: '/#astrology-courses' },
   { label: 'About', href: '/#best-astrologer-india' },
+  { label: 'Blogs', href: '/blogs/main-door-vastu/' },
   { label: 'Contact', href: '/#footer-contact' }
 ];
 

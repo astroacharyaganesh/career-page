@@ -30,7 +30,6 @@ import {
 import { getIndiaCalendarInfo, getPanchangSnapshot } from '../../data/panchangData';
 import { AppLink } from '../AppLink';
 import { MoonSignCalculator } from '../MoonSignCalculator';
-import { HoroscopeVideoForecasts } from '../HoroscopeVideoForecasts';
 import { SacredDividerOrnament, SacredMandalaAccent } from '../SacredMandalaAccent';
 import { SolarLunarArcDial } from '../SolarLunarArcDial';
 
@@ -700,9 +699,6 @@ export const HoroscopePanchangSection: React.FC<HoroscopePanchangSectionProps> =
             </div>
           </div>
         </div>
-
-        {/* Auto-Updated Monthly & Yearly Horoscope YouTube Videos */}
-        <HoroscopeVideoForecasts selectedSignId={selectedSignId} />
 
         {/* Explore More Compact 4-Card Row */}
         <div className="pt-2">

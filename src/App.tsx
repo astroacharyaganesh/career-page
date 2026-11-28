@@ -17,6 +17,7 @@ import { RouterProvider, useAppRouter } from './components/RouterContext';
 import { HoroscopeHubPage } from './components/pages/HoroscopeHubPage';
 import { HoroscopeDetailPage } from './components/pages/HoroscopeDetailPage';
 import { PanchangPage } from './components/pages/PanchangPage';
+import { BlogPostPage } from './components/pages/BlogPostPage';
 import { ConsultationTier } from './types';
 
 interface AppProps {
@@ -83,6 +84,8 @@ const AppShell: React.FC = () => {
         />
       ) : route.kind === 'panchang-today' ? (
         <PanchangPage mode="today" onOpenBooking={() => handleOpenBooking('executive')} />
+      ) : route.kind === 'blog-post' ? (
+        <BlogPostPage onOpenBooking={() => handleOpenBooking('executive')} />
       ) : (
         <PanchangPage mode="hub" onOpenBooking={() => handleOpenBooking('executive')} />
       )}
