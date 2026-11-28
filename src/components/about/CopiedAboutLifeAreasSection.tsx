@@ -21,14 +21,17 @@ interface CopiedAboutLifeAreasSectionProps {
   onOpenBooking: () => void;
 }
 
-const CARD_MEDIA: Record<string, { img: string; icon: React.ComponentType<{ className?: string }> }> = {
-  career: { img: '/ag-images/service-career.webp', icon: TrendingUp },
-  marriage: { img: '/ag-images/service-love.webp', icon: Heart },
-  business: { img: '/ag-images/service-wealth.webp', icon: Briefcase },
-  health: { img: '/ag-images/service-health.webp', icon: Flower2 },
-  property: { img: propertyImg, icon: Home },
-  'astro-vastu': { img: astroVastuImg, icon: Compass },
-  courses: { img: '/ag-images/course-planets-12-signs.webp', icon: GraduationCap }
+const CARD_MEDIA: Record<
+  string,
+  { img: string; icon: React.ComponentType<{ className?: string }>; glyph: string }
+> = {
+  career: { img: '/ag-images/service-career.webp', icon: TrendingUp, glyph: '♄' },
+  marriage: { img: '/ag-images/service-love.webp', icon: Heart, glyph: '♀' },
+  business: { img: '/ag-images/service-wealth.webp', icon: Briefcase, glyph: '☿' },
+  health: { img: '/ag-images/service-health.webp', icon: Flower2, glyph: '☉' },
+  property: { img: propertyImg, icon: Home, glyph: '♂' },
+  'astro-vastu': { img: astroVastuImg, icon: Compass, glyph: '♃' },
+  courses: { img: '/ag-images/course-planets-12-signs.webp', icon: GraduationCap, glyph: '☊' }
 };
 
 export const CopiedAboutLifeAreasSection: React.FC<CopiedAboutLifeAreasSectionProps> = ({
@@ -47,6 +50,94 @@ export const CopiedAboutLifeAreasSection: React.FC<CopiedAboutLifeAreasSectionPr
       return;
     }
     navigate(href);
+  };
+
+  const renderRoyalCard = (
+    item: (typeof section.topRow)[number] | (typeof section.bottomRow)[number],
+    bodyPaddingClass: string
+  ) => {
+    const media = CARD_MEDIA[item.id] || CARD_MEDIA.career;
+    const Icon = media.icon;
+    return (
+      <button
+        key={item.id}
+        type="button"
+        onClick={() => handleCardClick(item.action, item.href)}
+        className="group relative text-center rounded-2xl p-[2px] bg-gradient-to-br from-[#DFB15B] via-[#7A3110] to-[#C8964B] shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 flex flex-col cursor-pointer"
+      >
+        <div className="w-full flex-1 rounded-[14px] overflow-hidden flex flex-col bg-gradient-to-b from-[#FAF0DC] via-[#F9ECCF] to-[#F1DCB5] relative">
+          {/* Top Image Frame with Golden Bottom Rim */}
+          <div className="relative h-44 w-full bg-[#2E1306] overflow-hidden shrink-0">
+            <img
+              src={media.img}
+              alt={`${item.title} Astrology & Vastu Guidance`}
+              className="w-full h-full object-cover group-hover:scale-[1.06] transition-transform duration-500"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#240B04]/70 via-black/15 to-transparent" />
+            <span
+              aria-hidden="true"
+              className="absolute top-3 right-3 w-7 h-7 rounded-full border border-[#F5CF86]/65 bg-[#2A0E05]/85 text-[#F7D78E] text-xs font-bold flex items-center justify-center shadow"
+            >
+              {media.glyph}
+            </span>
+          </div>
+
+          {/* Royal Parchment-Gold Lower Card Panel with Subtle Mandala & Corner Filigree */}
+          <div
+            className={`relative -mt-4 w-full rounded-t-2xl border-t-2 border-[#CFA053] bg-gradient-to-b from-[#FCF4E3] via-[#F8E9CA] to-[#EFE0BE] ${bodyPaddingClass} pt-7 pb-6 flex-1 flex flex-col items-center justify-between`}
+          >
+            {/* Clipped Watermark Layer */}
+            <div className="absolute inset-0 overflow-hidden rounded-t-2xl pointer-events-none" aria-hidden="true">
+              <svg
+                viewBox="0 0 160 160"
+                className="absolute inset-0 m-auto w-36 h-36 stroke-[#8B4513] fill-none opacity-[0.06]"
+                strokeWidth="1"
+              >
+                <circle cx="80" cy="80" r="70" />
+                <circle cx="80" cy="80" r="52" strokeDasharray="3,3" />
+                <polygon points="80,14 146,80 80,146 14,80" />
+              </svg>
+            </div>
+
+            {/* Royal Brass Corner Ticks */}
+            <span
+              aria-hidden="true"
+              className="absolute bottom-2.5 left-2.5 w-3.5 h-3.5 border-b-2 border-l-2 border-[#B57B2E]/65 rounded-bl-sm pointer-events-none"
+            />
+            <span
+              aria-hidden="true"
+              className="absolute bottom-2.5 right-2.5 w-3.5 h-3.5 border-b-2 border-r-2 border-[#B57B2E]/65 rounded-br-sm pointer-events-none"
+            />
+
+            {/* Floating Mahogany & Gold Emblem Seal (Compact & Unclipped) */}
+            <div className="absolute -top-5 left-1/2 -translate-x-1/2 z-20 w-10 h-10 rounded-xl border-2 border-[#F5CF86] bg-gradient-to-br from-[#521C09] via-[#3A1306] to-[#260B03] text-[#F9DDA0] flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:from-[#7A2C10] group-hover:to-[#4A1908] transition">
+              <Icon className="w-4 h-4 stroke-[2]" />
+            </div>
+
+            <div className="relative z-10 space-y-2">
+              <h3 className="font-serif-display text-xl sm:text-2xl font-bold text-[#2D1408]">
+                {item.title}
+              </h3>
+
+              <div className="flex items-center justify-center gap-2" aria-hidden="true">
+                <span className="h-[1px] w-7 bg-[#C58E3C]/65" />
+                <span className="text-[10px] text-[#9A5B1C]">✦</span>
+                <span className="h-[1px] w-7 bg-[#C58E3C]/65" />
+              </div>
+
+              <p className="text-xs sm:text-sm text-[#4A2713] leading-relaxed">
+                {item.description}
+              </p>
+            </div>
+
+            <span className="relative z-10 mt-5 inline-flex items-center gap-1.5 rounded-xl border border-[#CFA053] bg-gradient-to-r from-[#451708] via-[#5F220D] to-[#451708] px-4 py-2 text-xs font-bold text-[#FCE6B6] shadow-sm group-hover:from-[#6A260E] group-hover:to-[#8B3616] group-hover:border-[#F5CF86] transition whitespace-nowrap">
+              <span>{item.ctaLabel}</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#F5CF86] transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </div>
+        </div>
+      </button>
+    );
   };
 
   return (
@@ -109,94 +200,12 @@ export const CopiedAboutLifeAreasSection: React.FC<CopiedAboutLifeAreasSectionPr
 
         {/* Row 1: 4 Cards (Career, Marriage, Business, Health) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-          {section.topRow.map((item) => {
-            const media = CARD_MEDIA[item.id] || CARD_MEDIA.career;
-            const Icon = media.icon;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleCardClick(item.action, item.href)}
-                className="group text-center rounded-2xl bg-[#FFFEFC] border border-[#E5D2B9] shadow-sm hover:shadow-xl hover:border-[#C58E3C] transition overflow-hidden flex flex-col cursor-pointer"
-              >
-                <div className="relative h-44 w-full bg-[#2E1306] overflow-hidden shrink-0">
-                  <img
-                    src={media.img}
-                    alt={`${item.title} Astrology & Vastu Guidance`}
-                    className="w-full h-full object-cover group-hover:scale-[1.05] transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
-                </div>
-
-                {/* Curved Ivory Content Sheet with Floating Centered Icon */}
-                <div className="relative -mt-4 w-full rounded-t-2xl bg-[#FFFEFC] px-5 pt-8 pb-6 flex-1 flex flex-col items-center justify-between">
-                  <div className="absolute -top-6 left-1/2 -translate-x-1/2 w-12 h-12 rounded-xl border-2 border-[#E2C59B] bg-[#FAF0E2] text-[#7A350C] flex items-center justify-center shadow-md group-hover:bg-[#3B1508] group-hover:text-[#F5CF86] group-hover:border-[#CFA053] transition">
-                    <Icon className="w-5 h-5 stroke-[1.9]" />
-                  </div>
-
-                  <div className="space-y-2">
-                    <h3 className="font-serif-display text-xl sm:text-2xl font-bold text-[#2D1408]">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-                      {item.description}
-                    </p>
-                  </div>
-
-                  <span className="mt-5 inline-flex items-center gap-1.5 rounded-xl border border-[#DFC295] bg-[#FAF1E3] px-4 py-2 text-xs font-bold text-[#6E300E] group-hover:bg-[#3B1508] group-hover:text-[#F5CF86] group-hover:border-[#7A350C] transition whitespace-nowrap">
-                    <span>{item.ctaLabel}</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                  </span>
-                </div>
-              </button>
-            );
-          })}
+          {section.topRow.map((item) => renderRoyalCard(item, 'px-5'))}
         </div>
 
         {/* Row 2: 3 Wider Centered Cards (Property, Astro Vastu, Courses) */}
         <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 max-w-5xl mx-auto">
-          {section.bottomRow.map((item) => {
-            const media = CARD_MEDIA[item.id] || CARD_MEDIA.property;
-            const Icon = media.icon;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleCardClick(item.action, item.href)}
-                className="group text-center rounded-2xl bg-[#FFFEFC] border border-[#E5D2B9] shadow-sm hover:shadow-xl hover:border-[#C58E3C] transition overflow-hidden flex flex-col cursor-pointer"
-              >
-                <div className="relative h-44 w-full bg-[#2E1306] overflow-hidden shrink-0">
-                  <img
-                    src={media.img}
-                    alt={`${item.title} Services and Courses`}
-                    className="w-full h-full object-cover group-hover:scale-[1.05] transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
-                </div>
-
-                {/* Curved Ivory Content Sheet with Floating Centered Icon */}
-                <div className="relative -mt-4 w-full rounded-t-2xl bg-[#FFFEFC] px-6 pt-8 pb-6 flex-1 flex flex-col items-center justify-between">
-                  <div className="absolute -top-6 left-1/2 -translate-x-1/2 w-12 h-12 rounded-xl border-2 border-[#E2C59B] bg-[#FAF0E2] text-[#7A350C] flex items-center justify-center shadow-md group-hover:bg-[#3B1508] group-hover:text-[#F5CF86] group-hover:border-[#CFA053] transition">
-                    <Icon className="w-5 h-5 stroke-[1.9]" />
-                  </div>
-
-                  <div className="space-y-2">
-                    <h3 className="font-serif-display text-xl sm:text-2xl font-bold text-[#2D1408]">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-                      {item.description}
-                    </p>
-                  </div>
-
-                  <span className="mt-5 inline-flex items-center gap-1.5 rounded-xl border border-[#DFC295] bg-[#FAF1E3] px-4 py-2 text-xs font-bold text-[#6E300E] group-hover:bg-[#3B1508] group-hover:text-[#F5CF86] group-hover:border-[#7A350C] transition whitespace-nowrap">
-                    <span>{item.ctaLabel}</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                  </span>
-                </div>
-              </button>
-            );
-          })}
+          {section.bottomRow.map((item) => renderRoyalCard(item, 'px-6'))}
         </div>
 
         {/* Bottom 3 Action Buttons */}
