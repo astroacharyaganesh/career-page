@@ -106,7 +106,7 @@ export const HEADER_NAV_LINKS = [
   { label: 'Panchang', href: '/panchang/' },
   { label: 'Services', href: '/#services-offered' },
   { label: 'Courses', href: '/#astrology-courses' },
-  { label: 'About', href: '/#best-astrologer-india' },
+  { label: 'About', href: '/about-us/' },
   { label: 'Blogs', href: '/blogs/main-door-vastu/' },
   { label: 'Contact', href: '/#footer-contact' }
 ];
@@ -587,7 +587,7 @@ export const FOOTER_QUICK_LINKS = [
   { label: 'Panchang & Muhurat', href: '/panchang/' },
   { label: 'Courses', href: '/#astrology-courses' },
   { label: 'Services', href: '/#services-offered' },
-  { label: 'About', href: 'https://acharyaganesh.com/about-us' },
+  { label: 'About', href: '/about-us/' },
   { label: 'Reports', href: 'https://acharyaganesh.com/reports' },
   { label: 'Online Puja', href: 'https://acharyaganesh.com/online-puja' },
   { label: 'FAQs', href: '/#home-faqs' }

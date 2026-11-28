@@ -386,3 +386,441 @@ export const DEFAULT_ABOUT_PAGE_DATA: AboutPageCmsData = {
       'Astrology offers guidance, not guarantees. It does not replace medical, legal or financial advice.'
   }
 };
+
+export type KnowHowTabId = 'EXPERTISE' | 'APPROACH' | 'JOURNEY' | 'VALUES' | 'ALL SERVICES';
+
+export interface KnowHowCardItem {
+  badge: string;
+  title: string;
+  description: string;
+  linkLabel: string;
+  href: string;
+  opensBooking?: boolean;
+}
+
+export interface OrbitalServiceItem {
+  id: string;
+  label: string;
+  glyph: string;
+  summary: string;
+}
+
+export const COPIED_ABOUT_PAGE_DATA = {
+  hero: {
+    eyebrow: 'Founder & Director',
+    h1: 'Hanish Bagga: Vedic Astrologer and Astro Vastu Expert',
+    expertiseHeading: 'Areas of Expertise',
+    expertiseList: [
+      { glyph: '♄', title: 'Muhurta', subtitle: 'Timing Choices' },
+      { glyph: '☉', title: 'Vedic Astrology', subtitle: 'Charts & Dashas' },
+      { glyph: '♃', title: 'Kundli Analysis', subtitle: 'Birth-Chart Reading' },
+      { glyph: '☿', title: 'Astro Vastu', subtitle: 'Space & Chart' },
+      { glyph: '☊', title: 'Lal Kitab', subtitle: 'Traditional Approach' }
+    ],
+    promiseBullets: [
+      '1-On-1 Consultations, Not Generic Reports',
+      'Guidance Based On Your Own Birth Chart',
+      'In Person In Indirapuram, Or By Phone Or Video',
+      'Clear Advice And Practical Remedies'
+    ],
+    profileCard: {
+      nameLine: 'Hanish Bagga (Acharya Ganesh)',
+      roleLine: 'Astro Vastu Expert',
+      stats: [
+        { value: '50,000', label: 'Happy Clients' },
+        { value: '170K+', label: 'YouTube Subscribers' },
+        { value: '17+', label: 'YEARS EXPERIENCE' }
+      ],
+      metaRows: [
+        { label: 'Consultation Services', value: 'Know Your Next Move' },
+        { label: 'Consultation Options', value: 'In-Person & Online' }
+      ],
+      checkmarks: [
+        '1-on-1 Private Consultation',
+        'Reasoning Explained in Plain Language',
+        'Honest About What Astrology Can and Cannot Do'
+      ]
+    },
+    form: {
+      title: 'Book Your Consultation',
+      subtitle: 'Share your birth inquiry and preferred service for a private 1-on-1 slot.',
+      services: ['Astrology', 'Vastu', 'Astro-Vastu', 'Consultation', 'Courses', 'Other']
+    }
+  },
+  whoIs: {
+    eyebrow: 'About Hanish Bagga',
+    heading: 'Who Is Hanish Bagga?',
+    subtitle: 'A practising Vedic astrologer who explains what he sees in plain language.',
+    bio: 'Hanish Bagga is the Founder and Director of Acharya Ganesh. He grew up in Rajasthan, where respect for ancient wisdom and for the influence of the planets shaped his early interest in astrology. Over more than 17 years he has studied and practised Vedic astrology, Vastu and Lal Kitab. His specialty is Astro Vastu, which brings a person’s birth chart together with Vastu principles to look at the places where they live and work.',
+    highlights: [
+      {
+        title: 'Training and Practice',
+        description:
+          'More than 17 years of studying and practising Vedic astrology, Vastu and Lal Kitab.'
+      },
+      {
+        title: 'Specialty Astro Vastu',
+        description:
+          'Reads a home, shop or workplace together with the owner’s birth chart.'
+      },
+      {
+        title: 'One-to-One Consultations',
+        description:
+          'Takes consultations in person in Indirapuram or online by phone or video.'
+      },
+      {
+        title: 'Teaching',
+        description:
+          'Shares free lessons on YouTube and teaches through Acharya Ganesh courses.'
+      }
+    ],
+    primaryCta: 'Book 1-on-1 Analysis',
+    secondaryCta: 'Ask via WhatsApp'
+  },
+  method: {
+    eyebrow: 'The Hanish Bagga Method',
+    heading: 'How Hanish Bagga Approaches a Reading',
+    subtitle: 'A consistent method that starts with your own chart and your own question.',
+    cards: [
+      {
+        step: '01',
+        title: 'Your Chart, Not a Template',
+        description:
+          'Every consultation starts from your own date, time and place of birth, studied through your birth chart, divisional charts and running dasha, never a generic Sun-sign summary.'
+      },
+      {
+        step: '02',
+        title: 'Reasoning You Can Follow',
+        description:
+          'He explains what he sees and why, so you can judge the reasoning for yourself instead of simply accepting a conclusion.'
+      },
+      {
+        step: '03',
+        title: 'Plain Language',
+        description:
+          'Technical terms such as dasha, Dashamsha and transit are explained as they come up, so the session stays easy to follow.'
+      },
+      {
+        step: '04',
+        title: 'One-to-One Attention',
+        description:
+          'Each session is a private discussion with the founder, in person in Indirapuram or by phone or video, not a computer-generated printout.'
+      }
+    ]
+  },
+  featuredVideo: {
+    eyebrow: 'Featured Video',
+    heading: 'Watch Hanish Bagga Explain Vedic Career Astrology',
+    videoId: '-U90Rct9rPw',
+    videoTitle: 'मंगल + केतु एक साथ! जानिए आपकी राशि में क्या होगा | 12 राशियों का राशिफल 2026',
+    channelName: 'Acharya Ganesh Official',
+    subscribersLabel: '170K+ Subscribers',
+    channelUrl: 'https://www.youtube.com/@acharyaganeshchannel',
+    ctaLabel: 'Book 1-on-1 Consultation with Hanish Bagga'
+  },
+  trustSection: {
+    eyebrow: 'TRUST • REACH • EXPERIENCE',
+    heading: 'Why People Trust Acharya Ganesh',
+    subtitle:
+      'Real client feedback, educational reach and years of personalised guidance reflect the experience behind Acharya Ganesh.',
+    cards: [
+      {
+        tag: 'CLIENT TRUST',
+        title: 'Trusted by Real Clients',
+        highlight: 'Verified Google Reviews',
+        description:
+          '5.0 rating backed by honest 1-on-1 birth chart consultations across career, relationships, finance, and property decisions.',
+        ctaLabel: 'Read Google Reviews',
+        href: 'https://www.google.com/search?q=Acharya+Ganesh+Indirapuram+reviews',
+        external: true
+      },
+      {
+        tag: 'YOUTUBE COMMUNITY',
+        title: 'Insights You Can Watch & Learn',
+        highlight: '170K+ YouTube Community',
+        description:
+          'Free Vedic astrology lessons, planetary transit breakdowns, and Astro Vastu principles explained in clear, everyday Hindi and English.',
+        ctaLabel: 'Watch on YouTube',
+        href: 'https://www.youtube.com/@acharyaganeshchannel',
+        external: true
+      },
+      {
+        tag: 'EXPERIENCE',
+        title: '17+ Years of Trusted Guidance',
+        highlight: '50,000+ Consultations',
+        description:
+          'Over 17 years of clinical chart analysis combining classical Parashari principles, Lal Kitab wisdom, and spatial Astro Vastu.',
+        ctaLabel: 'Explore Our Journey',
+        href: '#proven-impact-media',
+        external: false
+      }
+    ]
+  },
+  knowHow: {
+    eyebrow: 'OUR VEDIC KNOW HOW',
+    heading: 'Our Expertise, Rooted in Tradition',
+    tabs: ['EXPERTISE', 'APPROACH', 'JOURNEY', 'VALUES', 'ALL SERVICES'] as KnowHowTabId[],
+    tabPanels: {
+      EXPERTISE: [
+        {
+          badge: '01 · Core Discipline',
+          title: 'Vedic Astrology',
+          description: 'Birth Charts, Planetary Periods, and Classical Insights.',
+          linkLabel: 'Book Chart Analysis',
+          href: '/#services-offered',
+          opensBooking: true
+        },
+        {
+          badge: '02 · Specialty',
+          title: 'Astro Vastu',
+          description: 'Connecting Personal Horoscopes With Spaces And Directions.',
+          linkLabel: 'Explore Main Door Vastu Guide',
+          href: '/blogs/main-door-vastu/'
+        },
+        {
+          badge: '03 · Remedial Heritage',
+          title: 'Lal Kitab',
+          description: 'Traditional Interpretations Focused On Accessible Remedial Practices.',
+          linkLabel: 'Request Lal Kitab Guidance',
+          href: '/#services-offered',
+          opensBooking: true
+        },
+        {
+          badge: '04 · Structured Learning',
+          title: 'Vedic Astrology Courses',
+          description: 'Learn Astrology Through Practical, Expert-Led Lessons.',
+          linkLabel: 'Explore Courses',
+          href: 'https://acharyaganesh.com/courses'
+        }
+      ],
+      APPROACH: [
+        {
+          badge: 'Method 01',
+          title: 'Multi-Chart Verification',
+          description:
+            'Every career or marriage reading cross-checks the Lagna (D1), Navamsha (D9), and Dashamsha (D10) before offering advice.',
+          linkLabel: 'Book 1-on-1 Session',
+          href: '/#services-offered',
+          opensBooking: true
+        },
+        {
+          badge: 'Method 02',
+          title: 'Dasha & Transit Timing',
+          description:
+            'Pinpoints favourable windows to act, wait, relocate, or initiate auspicious Muhurta events.',
+          linkLabel: 'Check Today’s Panchang',
+          href: '/panchang/today/'
+        },
+        {
+          badge: 'Method 03',
+          title: 'Space-to-Chart Alignment',
+          description:
+            'Balances 16 Vastu zones and home entrances specifically against the homeowner’s planetary placements.',
+          linkLabel: 'Read Vastu Insights',
+          href: '/blogs/main-door-vastu/'
+        },
+        {
+          badge: 'Method 04',
+          title: 'Reasoning in Plain Language',
+          description:
+            'Zero confusing jargon—every planetary house, aspect, and remedy reason is explained transparently.',
+          linkLabel: 'Schedule Consultation',
+          href: '/#services-offered',
+          opensBooking: true
+        }
+      ],
+      JOURNEY: [
+        {
+          badge: 'Roots',
+          title: 'Rajasthan Heritage',
+          description:
+            'Grew up in Rajasthan surrounded by traditional respect for Jyotish Shastra and planetary wisdom.',
+          linkLabel: 'See Milestones',
+          href: '#proven-impact-media'
+        },
+        {
+          badge: '17+ Years',
+          title: '25,000+ Vedic Rules Tested',
+          description:
+            'Applied classical Parashari, Vastu, and Lal Kitab principles against over 50,000 real birth charts.',
+          linkLabel: 'Read Client Stories',
+          href: '#client-stories'
+        },
+        {
+          badge: '170K+ Learners',
+          title: 'Acharya Ganesh Digital Campus',
+          description:
+            'Built an educational community across YouTube and structured live courses for aspiring astrologers.',
+          linkLabel: 'Watch Featured Teaching',
+          href: '#featured-video'
+        },
+        {
+          badge: 'Indirapuram & Global',
+          title: 'In-Person & Worldwide Consultations',
+          description:
+            'Personal chamber in Indirapuram, Ghaziabad alongside private video sessions across USA, UK, UAE & India.',
+          linkLabel: 'Book Private Slot',
+          href: '/#services-offered',
+          opensBooking: true
+        }
+      ],
+      VALUES: [
+        {
+          badge: 'Integrity',
+          title: 'No Fear, No False Promises',
+          description:
+            'Honest assessment of planetary strengths and challenges without fear-mongering or unnecessary rituals.',
+          linkLabel: 'What to Expect',
+          href: '#what-to-expect'
+        },
+        {
+          badge: 'Confidentiality',
+          title: '100% Private Birth Details',
+          description:
+            'Your birth data, personal questions, and family matters remain strictly confidential.',
+          linkLabel: 'Book Privately',
+          href: '/#services-offered',
+          opensBooking: true
+        },
+        {
+          badge: 'Practicality',
+          title: 'Simple, Followable Remedies',
+          description:
+            'Remedies focus on behavioural alignment, mantras, Vastu adjustments, and practical charity—never heavy upselling.',
+          linkLabel: 'Talk to Acharya Ganesh',
+          href: '#contact-connect'
+        },
+        {
+          badge: 'Clarity',
+          title: 'Written Summary & Remedy Chart',
+          description:
+            'Every session includes key takeaways and your personalised remedy plan so nothing is forgotten.',
+          linkLabel: 'See 3-Step Process',
+          href: '#how-it-works'
+        }
+      ],
+      'ALL SERVICES': [
+        {
+          badge: 'Consultation',
+          title: 'Kundli, Career & Business Reading',
+          description:
+            'In-depth D1 & D10 career timing, job switch guidance, partnership checks, and financial planning.',
+          linkLabel: 'Book Career Reading',
+          href: '/#services-offered',
+          opensBooking: true
+        },
+        {
+          badge: 'Relationships',
+          title: 'Matchmaking & Marriage Guidance',
+          description:
+            'Beyond basic Gun Milan—navamsa synastry, longevity, compatibility, and harmonious timing.',
+          linkLabel: 'Book Relationship Slot',
+          href: '/#services-offered',
+          opensBooking: true
+        },
+        {
+          badge: 'Spatial Alignment',
+          title: 'Residential & Commercial Astro Vastu',
+          description:
+            'Floor-plan direction audit, main door entrance alignment, and non-destructive Vastu balance.',
+          linkLabel: 'Explore Main Door Vastu',
+          href: '/blogs/main-door-vastu/'
+        },
+        {
+          badge: 'Daily Guidance',
+          title: 'Muhurta, Panchang & Rashifal',
+          description:
+            'Choose auspicious timings for Griha Pravesh, business launch, travel, or major commitments.',
+          linkLabel: 'Open Today’s Panchang',
+          href: '/panchang/today/'
+        }
+      ]
+    } as Record<KnowHowTabId, KnowHowCardItem[]>,
+    ctaBanner: {
+      eyebrow: 'PERSONALISED VEDIC GUIDANCE',
+      heading: 'Your Next Step Starts Here',
+      body: 'Have Questions About Your Life? Let’s Find Answers Together.',
+      buttonLabel: 'Book a Consultation Now'
+    }
+  },
+  howItWorks: {
+    eyebrow: 'HOW IT WORKS',
+    heading: 'Your Reading in 3 Easy Steps',
+    subtitle: 'Simple and private.',
+    steps: [
+      {
+        number: '01',
+        phase: 'Phase 1',
+        title: 'Book Your Slot',
+        description: 'Slots open 7 days a week.'
+      },
+      {
+        number: '02',
+        phase: 'Phase 2',
+        title: 'Share Your Birth Details',
+        description: 'Keep Your Birth Time Ready. Your Details Stay Private.'
+      },
+      {
+        number: '03',
+        phase: 'Phase 3',
+        title: 'Get Your Guidance',
+        description: 'You Also Get a Remedy Chart and a Session Summary.'
+      }
+    ]
+  },
+  whatToExpect: {
+    eyebrow: 'WHAT TO EXPECT',
+    heading: 'What to Expect in Every Session',
+    subtitle: 'Clear Guidance in a Calm, Respectful Setting. Things You Get',
+    items: [
+      { title: 'CLEAR EXPLANATION', description: 'Simple words. No confusion.' },
+      { title: 'PERSONALISED READING', description: 'Your chart, your answers' },
+      { title: 'RIGHT TIMING', description: 'Know when to act' },
+      { title: 'PRACTICAL REMEDIES', description: 'Simple steps you can follow' },
+      { title: 'HONEST GUIDANCE', description: 'No fear. No false promises.' },
+      { title: 'PRIVATE SESSION', description: 'Your details stay confidential' },
+      { title: 'SESSION SUMMARY', description: 'Key takeaways, clearly noted' },
+      { title: 'NO PRESSURE', description: 'Guidance without unnecessary selling' }
+    ],
+    planetarySymbols: ['☉︎', '☽︎', '☿︎', '♀︎', '♂︎', '♃︎', '♄︎', '♅︎', '♆︎', '♇︎', '☊︎', '☋︎'],
+    orbitalServices: [
+      {
+        id: 'vedic',
+        label: 'Vedic Astrology',
+        glyph: '☉︎',
+        summary: 'Complete Lagna, Navamsha & Dashamsha interpretation rooted in classical Jyotish.'
+      },
+      {
+        id: 'astro-vastu',
+        label: 'Astro Vastu',
+        glyph: '☿︎',
+        summary: 'Aligns entrances, workspaces and home directions with your individual birth chart.'
+      },
+      {
+        id: 'kundli',
+        label: 'Kundli Analysis',
+        glyph: '♃︎',
+        summary: 'Detailed planetary strength, yogas, doshas, and Vimshottari Dasha timeline review.'
+      },
+      {
+        id: 'career',
+        label: 'Career Guidance',
+        glyph: '♄︎',
+        summary: 'Clear windows for job transitions, business launches, promotions, and stability.'
+      },
+      {
+        id: 'marriage',
+        label: 'Marriage Guidance',
+        glyph: '♀︎',
+        summary: 'Deep compatibility, relationship timing, and practical harmony solutions.'
+      },
+      {
+        id: 'muhurta',
+        label: 'Muhurta',
+        glyph: '☽︎',
+        summary: 'Elect auspicious planetary dates for Griha Pravesh, ventures, and milestones.'
+      }
+    ] as OrbitalServiceItem[]
+  }
+};
+

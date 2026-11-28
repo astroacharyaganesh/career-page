@@ -18,6 +18,7 @@ import { HoroscopeHubPage } from './components/pages/HoroscopeHubPage';
 import { HoroscopeDetailPage } from './components/pages/HoroscopeDetailPage';
 import { PanchangPage } from './components/pages/PanchangPage';
 import { BlogPostPage } from './components/pages/BlogPostPage';
+import { AboutPage } from './components/pages/AboutPage';
 import { ConsultationTier } from './types';
 
 interface AppProps {
@@ -86,6 +87,8 @@ const AppShell: React.FC = () => {
         <PanchangPage mode="today" onOpenBooking={() => handleOpenBooking('executive')} />
       ) : route.kind === 'blog-post' ? (
         <BlogPostPage onOpenBooking={() => handleOpenBooking('executive')} />
+      ) : route.kind === 'about-us' ? (
+        <AboutPage onOpenBooking={() => handleOpenBooking('executive')} />
       ) : (
         <PanchangPage mode="hub" onOpenBooking={() => handleOpenBooking('executive')} />
       )}

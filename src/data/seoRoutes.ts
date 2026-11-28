@@ -22,7 +22,8 @@ export type AppRoute =
     }
   | { kind: 'panchang-hub'; pathname: '/panchang/' }
   | { kind: 'panchang-today'; pathname: '/panchang/today/' }
-  | { kind: 'blog-post'; pathname: '/blogs/main-door-vastu/' };
+  | { kind: 'blog-post'; pathname: '/blogs/main-door-vastu/' }
+  | { kind: 'about-us'; pathname: '/about-us/' };
 
 export interface BreadcrumbItem {
   label: string;
@@ -70,6 +71,14 @@ export function parseAppRoute(rawPath: string): AppRoute {
     normalized === '/blog/'
   ) {
     return { kind: 'blog-post', pathname: '/blogs/main-door-vastu/' };
+  }
+
+  if (
+    normalized === '/about-us/' ||
+    normalized === '/services/about-us/' ||
+    normalized === '/about/'
+  ) {
+    return { kind: 'about-us', pathname: '/about-us/' };
   }
 
   const horoscopeDetailMatch = normalized.match(
@@ -270,6 +279,39 @@ export function getRouteSeoMetadata(route: AppRoute): RouteSeoMetadata {
     };
   }
 
+  if (route.kind === 'about-us') {
+    const canonicalUrl = `${SITE_ORIGIN}/about-us/`;
+    const title = 'About Acharya Ganesh – Hanish Bagga | Astro Vastu Expert';
+    const description =
+      'For 17+ years, Acharya Ganesh (Hanish Bagga) has read birth charts one-on-one to help people decide on career, marriage, money and home with clarity.';
+    const breadcrumbs: BreadcrumbItem[] = [
+      { label: 'Home', href: '/' },
+      { label: 'About Us', href: '/about-us/' }
+    ];
+
+    return {
+      title,
+      description,
+      canonicalUrl,
+      breadcrumbs,
+      jsonLd: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'AboutPage',
+          name: title,
+          description,
+          url: canonicalUrl,
+          mainEntity: {
+            '@type': 'Person',
+            name: 'Hanish Bagga',
+            jobTitle: 'Astro Vastu Expert'
+          }
+        },
+        buildBreadcrumbSchema(breadcrumbs)
+      ]
+    };
+  }
+
   // Homepage
   const title = 'Best Astrologer Online Consultation India | Acharya Ganesh';
   const description =
@@ -309,7 +351,7 @@ function buildBreadcrumbSchema(items: BreadcrumbItem[]): Record<string, unknown>
 }
 
 export function getAllSitemapPaths(): string[] {
-  const paths = ['/', '/horoscope/', '/panchang/', '/panchang/today/', '/blogs/main-door-vastu/'];
+  const paths = ['/', '/horoscope/', '/panchang/', '/panchang/today/', '/blogs/main-door-vastu/', '/about-us/'];
   for (const period of HOROSCOPE_PERIODS) {
     const periodSlug = PERIOD_TO_SLUG[period];
     for (const sign of ZODIAC_HOROSCOPES) {
