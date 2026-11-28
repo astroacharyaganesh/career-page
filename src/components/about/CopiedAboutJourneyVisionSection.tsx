@@ -55,7 +55,7 @@ export const CopiedAboutJourneyVisionSection: React.FC = () => {
             >
               {brandJourney.heading}
             </h2>
-            <p className="text-sm sm:text-base text-stone-600 leading-relaxed">
+            <p className="inline-block rounded-2xl border border-[#DFC7A9] bg-white/90 px-5 py-3 text-sm sm:text-base text-stone-700 leading-relaxed shadow-2xs">
               {brandJourney.subtitle}
             </p>
           </div>

@@ -8,6 +8,7 @@ import { CopiedAboutPreBookingFaqSection } from '../about/CopiedAboutPreBookingF
 import { CopiedAboutKnowHowSection } from '../about/CopiedAboutKnowHowSection';
 import { CopiedAboutExpectWheelSection } from '../about/CopiedAboutExpectWheelSection';
 import { CopiedAboutJourneyVisionSection } from '../about/CopiedAboutJourneyVisionSection';
+import { CopiedAboutLifeAreasSection } from '../about/CopiedAboutLifeAreasSection';
 import { AboutImpactAndMediaSection } from '../about/AboutImpactAndMediaSection';
 import { AboutClientStoriesSection } from '../about/AboutClientStoriesSection';
 import { ContactConnectSection } from '../ContactConnectSection';
@@ -36,6 +37,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onOpenBooking }) => {
 
       {/* 5. Brand Journey (How We Started) & Vision & Mission */}
       <CopiedAboutJourneyVisionSection />
+
+      {/* 6. Our Services & Courses: Real Expertise Across Life Areas */}
+      <CopiedAboutLifeAreasSection onOpenBooking={onOpenBooking} />
 
       {/* 6 & 7. Featured Video (-U90Rct9rPw) & Why People Trust Acharya Ganesh */}
       <CopiedAboutVideoTrustSection onOpenBooking={onOpenBooking} />

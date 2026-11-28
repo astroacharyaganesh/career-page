@@ -966,8 +966,81 @@ export const COPIED_ABOUT_PAGE_DATA = {
         }
       ]
     }
+  },
+  lifeAreasShowcase: {
+    brandHeader: 'ACHARYA GANESH · HANISH BAGGA',
+    eyebrow: 'OUR SERVICES & COURSES',
+    heading: 'Real Expertise Across Life Areas',
+    subtitle:
+      'Discover our expert consultation services and learning opportunities to bring clarity, balance, and growth to every important area of life.',
+    topRow: [
+      {
+        id: 'career',
+        title: 'Career',
+        description: 'Find the right career direction and unlock better growth opportunities.',
+        ctaLabel: 'Explore Career Service',
+        action: 'booking' as const,
+        href: '/#services-offered'
+      },
+      {
+        id: 'marriage',
+        title: 'Marriage',
+        description:
+          'Get clarity on relationship compatibility, timing, and a harmonious married life.',
+        ctaLabel: 'Explore Marriage Service',
+        action: 'booking' as const,
+        href: '/#services-offered'
+      },
+      {
+        id: 'business',
+        title: 'Business',
+        description:
+          'Make confident business decisions with the right timing and strategic guidance.',
+        ctaLabel: 'Explore Business Service',
+        action: 'booking' as const,
+        href: '/#services-offered'
+      },
+      {
+        id: 'health',
+        title: 'Health',
+        description:
+          'Understand health tendencies and get guidance for a more balanced, energetic life.',
+        ctaLabel: 'Explore Health Service',
+        action: 'booking' as const,
+        href: '/#services-offered'
+      }
+    ],
+    bottomRow: [
+      {
+        id: 'property',
+        title: 'Property',
+        description: 'Take the right decisions for buying, selling, or investing in property.',
+        ctaLabel: 'Explore Property Service',
+        action: 'booking' as const,
+        href: '/#services-offered'
+      },
+      {
+        id: 'astro-vastu',
+        title: 'Astro Vastu',
+        description:
+          'Align your home or workspace with positive energies for peace, prosperity, and growth.',
+        ctaLabel: 'Explore Astro Vastu',
+        action: 'route' as const,
+        href: '/blogs/main-door-vastu/'
+      },
+      {
+        id: 'courses',
+        title: 'Courses',
+        description:
+          'Learn astrology and Astro Vastu through structured courses, workshops, and guided lessons.',
+        ctaLabel: 'Explore Courses',
+        action: 'external' as const,
+        href: 'https://acharyaganesh.com/courses'
+      }
+    ]
   }
 };
+
 
 
 
