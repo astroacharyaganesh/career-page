@@ -929,14 +929,42 @@ export const COPIED_ABOUT_PAGE_DATA = {
     heading: 'Vision & Mission',
     subtitle: 'The guiding principles that drive our work and every consultation we offer.',
     vision: {
+      tagline: 'Long-Term Aspiration',
       title: 'Our Vision',
-      description:
-        'To be a trusted and leading platform for Vedic Astrology and Astro Vastu, empowering people with timeless spiritual wisdom, clarity and balance for a more harmonious and fulfilled life.'
+      lead: '“A trusted sanctuary where timeless Vedic wisdom illuminates modern life.”',
+      points: [
+        {
+          label: 'Trusted Guidance',
+          text: 'Become the most credible platform for authentic Vedic Astrology & Astro Vastu.'
+        },
+        {
+          label: 'Timeless Wisdom',
+          text: 'Bridge ancient Jyotish insights with clear, grounded everyday understanding.'
+        },
+        {
+          label: 'Balanced Living',
+          text: 'Empower seekers worldwide toward inner harmony, purpose, and fulfillment.'
+        }
+      ]
     },
     mission: {
+      tagline: 'Every Consultation',
       title: 'Our Mission',
-      description:
-        'To provide authentic, practical and ethical guidance through Vedic Astrology and Astro Vastu, helping people gain clarity, make better life decisions, and move towards greater peace, success and well-being.'
+      lead: '“Practical, ethical, chart-based guidance built around your real-life questions.”',
+      points: [
+        {
+          label: 'Ethical Practice',
+          text: 'Deliver honest, fear-free readings anchored in your personal birth chart.'
+        },
+        {
+          label: 'Clear Decisions',
+          text: 'Equip you with right timing and direction across career, family, and space.'
+        },
+        {
+          label: 'Lasting Peace',
+          text: 'Offer simple, practical remedies that nurture confidence, stability, and growth.'
+        }
+      ]
     }
   }
 };

@@ -152,7 +152,7 @@ export const CopiedAboutJourneyVisionSection: React.FC = () => {
           {/* 2 Split Editorial Cards: Our Vision (Light Parchment) & Our Mission (Deep Mahogany) */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-7">
             {/* Left Card: Our Vision */}
-            <article className="relative rounded-2xl border-2 border-[#E6C594]/80 bg-[#FBF6EE] text-[#2B1207] overflow-hidden shadow-2xl min-h-[270px] flex items-center">
+            <article className="relative rounded-2xl border-2 border-[#E6C594]/80 bg-[#FBF6EE] text-[#2B1207] overflow-hidden shadow-2xl min-h-[320px] flex items-center">
               <img
                 src={visionBgImg}
                 alt="Telescope and Vedic celestial chart representing Vision"
@@ -163,27 +163,50 @@ export const CopiedAboutJourneyVisionSection: React.FC = () => {
                 className="absolute inset-0 pointer-events-none"
                 style={{
                   background:
-                    'linear-gradient(95deg, #FBF6EE 0%, #FBF6EE 42%, rgba(251,246,238,0.88) 58%, rgba(251,246,238,0.18) 100%)'
+                    'linear-gradient(95deg, #FBF6EE 0%, #FBF6EE 48%, rgba(251,246,238,0.92) 64%, rgba(251,246,238,0.22) 100%)'
                 }}
               />
 
-              <div className="relative z-10 p-6 sm:p-8 max-w-[78%] sm:max-w-[66%] space-y-3.5">
-                <div className="w-11 h-11 rounded-xl bg-[#F5E4C8] border border-[#DFBE8D] flex items-center justify-center text-[#7A350C] shadow-xs">
-                  <Eye className="w-5 h-5 stroke-[1.9]" />
+              <div className="relative z-10 p-6 sm:p-8 max-w-[88%] sm:max-w-[74%] space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-xl bg-[#F5E4C8] border border-[#DFBE8D] flex items-center justify-center text-[#7A350C] shadow-xs shrink-0">
+                    <Eye className="w-5 h-5 stroke-[1.9]" />
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#9A4E1A]">
+                      {visionMission.vision.tagline}
+                    </p>
+                    <h3 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#2D1408] leading-none mt-0.5">
+                      {visionMission.vision.title}
+                    </h3>
+                  </div>
                 </div>
 
-                <h3 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#2D1408] leading-tight">
-                  {visionMission.vision.title}
-                </h3>
-
-                <p className="text-xs sm:text-sm text-[#422211] leading-relaxed font-medium">
-                  {visionMission.vision.description}
+                <p className="font-sans text-sm sm:text-[15px] font-semibold text-[#4A2009] tracking-[-0.01em] leading-relaxed border-b border-[#DFBE8D]/70 pb-3">
+                  {visionMission.vision.lead}
                 </p>
+
+                <ul className="space-y-2.5">
+                  {visionMission.vision.points.map((pt) => (
+                    <li key={pt.label} className="flex items-start gap-2.5">
+                      <span
+                        aria-hidden="true"
+                        className="w-5 h-5 rounded-md bg-[#F2DFBE] border border-[#D9B176] text-[#7A350C] text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5"
+                      >
+                        ✦
+                      </span>
+                      <p className="text-xs sm:text-[13px] text-[#3E200F] leading-snug">
+                        <strong className="font-bold text-[#231006]">{pt.label}:</strong>{' '}
+                        {pt.text}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </article>
 
             {/* Right Card: Our Mission */}
-            <article className="relative rounded-2xl border-2 border-[#CFA053]/65 bg-[#3A1508] text-amber-50 overflow-hidden shadow-2xl min-h-[270px] flex items-center">
+            <article className="relative rounded-2xl border-2 border-[#CFA053]/65 bg-[#3A1508] text-amber-50 overflow-hidden shadow-2xl min-h-[320px] flex items-center">
               <img
                 src={missionBgImg}
                 alt="Illuminated mountain pathway and Vedic chakra representing Mission"
@@ -194,22 +217,45 @@ export const CopiedAboutJourneyVisionSection: React.FC = () => {
                 className="absolute inset-0 pointer-events-none"
                 style={{
                   background:
-                    'linear-gradient(95deg, #3A1508 0%, #3A1508 42%, rgba(58,21,8,0.88) 60%, rgba(58,21,8,0.20) 100%)'
+                    'linear-gradient(95deg, #3A1508 0%, #3A1508 48%, rgba(58,21,8,0.92) 64%, rgba(58,21,8,0.22) 100%)'
                 }}
               />
 
-              <div className="relative z-10 p-6 sm:p-8 max-w-[78%] sm:max-w-[66%] space-y-3.5">
-                <div className="w-11 h-11 rounded-xl bg-[#5B2510]/90 border border-[#E5B869]/50 flex items-center justify-center text-[#F5CF86] shadow-xs">
-                  <Flower2 className="w-5 h-5 stroke-[1.9]" />
+              <div className="relative z-10 p-6 sm:p-8 max-w-[88%] sm:max-w-[74%] space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-xl bg-[#5B2510]/90 border border-[#E5B869]/50 flex items-center justify-center text-[#F5CF86] shadow-xs shrink-0">
+                    <Flower2 className="w-5 h-5 stroke-[1.9]" />
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#F5CF86]">
+                      {visionMission.mission.tagline}
+                    </p>
+                    <h3 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#FFF9EE] leading-none mt-0.5">
+                      {visionMission.mission.title}
+                    </h3>
+                  </div>
                 </div>
 
-                <h3 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#FFF9EE] leading-tight">
-                  {visionMission.mission.title}
-                </h3>
-
-                <p className="text-xs sm:text-sm text-amber-100/90 leading-relaxed">
-                  {visionMission.mission.description}
+                <p className="font-sans text-sm sm:text-[15px] font-medium text-[#FCE6BA] tracking-[-0.01em] leading-relaxed border-b border-[#CFA053]/35 pb-3">
+                  {visionMission.mission.lead}
                 </p>
+
+                <ul className="space-y-2.5">
+                  {visionMission.mission.points.map((pt) => (
+                    <li key={pt.label} className="flex items-start gap-2.5">
+                      <span
+                        aria-hidden="true"
+                        className="w-5 h-5 rounded-md bg-[#5C2611] border border-[#E5B869]/45 text-[#F5CF86] text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5"
+                      >
+                        ✦
+                      </span>
+                      <p className="text-xs sm:text-[13px] text-amber-100/90 leading-snug">
+                        <strong className="font-bold text-[#FFE8B8]">{pt.label}:</strong>{' '}
+                        {pt.text}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </article>
           </div>
