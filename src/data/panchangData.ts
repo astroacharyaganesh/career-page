@@ -426,3 +426,250 @@ export function getPanchangSnapshot(locationId: string = 'new-delhi'): PanchangD
     ]
   };
 }
+
+export type ChoghadiyaQuality = 'best' | 'good' | 'neutral' | 'avoid';
+
+export interface ChoghadiyaSlot {
+  id: string;
+  slotIndex: number;
+  name: string;
+  hindiName: string;
+  ruler: string;
+  quality: ChoghadiyaQuality;
+  qualityLabel: string;
+  timeRange: string;
+  bestFor: string;
+}
+
+export interface DailyChoghadiyaSchedule {
+  daySlots: ChoghadiyaSlot[];
+  nightSlots: ChoghadiyaSlot[];
+}
+
+interface ChoghadiyaMeta {
+  name: string;
+  hindiName: string;
+  ruler: string;
+  quality: ChoghadiyaQuality;
+  qualityLabel: string;
+  bestFor: string;
+}
+
+const DAY_CHOGHADIYA_RING: ChoghadiyaMeta[] = [
+  {
+    name: 'Udveg',
+    hindiName: 'उद्वेग',
+    ruler: 'Sun',
+    quality: 'avoid',
+    qualityLabel: 'Routine Only',
+    bestFor: 'Government correspondence & administrative tasks; avoid fresh personal ceremonies.'
+  },
+  {
+    name: 'Char',
+    hindiName: 'चर',
+    ruler: 'Venus',
+    quality: 'neutral',
+    qualityLabel: 'Travel & Movement',
+    bestFor: 'Journeys, vehicle delivery, logistics, and dynamic outreach.'
+  },
+  {
+    name: 'Labh',
+    hindiName: 'लाभ',
+    ruler: 'Mercury',
+    quality: 'best',
+    qualityLabel: 'Auspicious · Gain',
+    bestFor: 'Business launch, financial deals, education, and commercial agreements.'
+  },
+  {
+    name: 'Amrit',
+    hindiName: 'अमृत',
+    ruler: 'Moon',
+    quality: 'best',
+    qualityLabel: 'Most Auspicious',
+    bestFor: 'All major commencements, Griha Pravesh, worship, and auspicious vows.'
+  },
+  {
+    name: 'Kaal',
+    hindiName: 'काल',
+    ruler: 'Saturn',
+    quality: 'avoid',
+    qualityLabel: 'Pause New Starts',
+    bestFor: 'Long-term maintenance and clearing backlogs; avoid joyful beginnings.'
+  },
+  {
+    name: 'Shubh',
+    hindiName: 'शुभ',
+    ruler: 'Jupiter',
+    quality: 'good',
+    qualityLabel: 'Favourable',
+    bestFor: 'Ceremonies, blessings, counselling, academic work, and family decisions.'
+  },
+  {
+    name: 'Rog',
+    hindiName: 'रोग',
+    ruler: 'Mars',
+    quality: 'avoid',
+    qualityLabel: 'Pause New Starts',
+    bestFor: 'Physical discipline and routine chores; defer medical elective launches or disputes.'
+  }
+];
+
+const NIGHT_CHOGHADIYA_RING: ChoghadiyaMeta[] = [
+  DAY_CHOGHADIYA_RING[5], // Shubh
+  DAY_CHOGHADIYA_RING[3], // Amrit
+  DAY_CHOGHADIYA_RING[1], // Char
+  DAY_CHOGHADIYA_RING[6], // Rog
+  DAY_CHOGHADIYA_RING[4], // Kaal
+  DAY_CHOGHADIYA_RING[2], // Labh
+  DAY_CHOGHADIYA_RING[0]  // Udveg
+];
+
+const WEEKDAY_DAY_START_INDEX: Record<string, number> = {
+  Sunday: 0,    // Udveg
+  Monday: 3,    // Amrit
+  Tuesday: 6,   // Rog
+  Wednesday: 2, // Labh
+  Thursday: 5,  // Shubh
+  Friday: 1,    // Char
+  Saturday: 4   // Kaal
+};
+
+const WEEKDAY_NIGHT_START_INDEX: Record<string, number> = {
+  Sunday: 0,    // Shubh
+  Monday: 2,    // Char
+  Tuesday: 4,   // Kaal
+  Wednesday: 6, // Udveg
+  Thursday: 1,  // Amrit
+  Friday: 3,    // Rog
+  Saturday: 5   // Labh
+};
+
+export function getDailyChoghadiya(locationId: string = 'new-delhi'): DailyChoghadiyaSchedule {
+  const cal = getIndiaCalendarInfo();
+  const loc =
+    PANCHANG_LOCATIONS.find((item) => item.id === locationId) || PANCHANG_LOCATIONS[0];
+  const offset = loc.offsetMinutes;
+
+  const isRefDay = cal.year === 2026 && cal.month === 11 && cal.day === 18;
+  const baseSunrise = isRefDay ? 6 * 60 + 42 : 6 * 60 + 25 + ((cal.month >= 10 || cal.month <= 2) ? 18 : -22);
+  const baseSunset = isRefDay ? 17 * 60 + 28 : 17 * 60 + 45 + ((cal.month >= 10 || cal.month <= 2) ? -16 : 38);
+
+  const daySpan = baseSunset - baseSunrise;
+  const nightSpan = 1440 - daySpan;
+
+  const dayStartIdx = WEEKDAY_DAY_START_INDEX[cal.weekday] ?? 2;
+  const nightStartIdx = WEEKDAY_NIGHT_START_INDEX[cal.weekday] ?? 6;
+
+  const daySlots: ChoghadiyaSlot[] = Array.from({ length: 8 }, (_, idx) => {
+    const startMin = baseSunrise + Math.round((daySpan * idx) / 8);
+    const endMin = baseSunrise + Math.round((daySpan * (idx + 1)) / 8);
+    const meta = DAY_CHOGHADIYA_RING[(dayStartIdx + idx) % DAY_CHOGHADIYA_RING.length];
+    return {
+      id: `day-${idx}`,
+      slotIndex: idx + 1,
+      ...meta,
+      timeRange: formatRange(startMin, endMin, offset)
+    };
+  });
+
+  const nightSlots: ChoghadiyaSlot[] = Array.from({ length: 8 }, (_, idx) => {
+    const startMin = baseSunset + Math.round((nightSpan * idx) / 8);
+    const endMin = baseSunset + Math.round((nightSpan * (idx + 1)) / 8);
+    const meta = NIGHT_CHOGHADIYA_RING[(nightStartIdx + idx) % NIGHT_CHOGHADIYA_RING.length];
+    return {
+      id: `night-${idx}`,
+      slotIndex: idx + 1,
+      ...meta,
+      timeRange: formatRange(startMin, endMin, offset)
+    };
+  });
+
+  return { daySlots, nightSlots };
+}
+
+export interface PanchangActivityGuide {
+  id: string;
+  label: string;
+  hindiTag: string;
+  primaryWindowLabel: string;
+  primaryWindowTime: string;
+  secondaryWindow: string;
+  avoidWindow: string;
+  guidance: string;
+  choghadiyaPreference: string;
+}
+
+export function getPanchangActivityGuides(
+  panchang: PanchangDaySnapshot,
+  choghadiya: DailyChoghadiyaSchedule
+): PanchangActivityGuide[] {
+  const bestDaySlot =
+    choghadiya.daySlots.find((s) => s.name === 'Amrit') ||
+    choghadiya.daySlots.find((s) => s.name === 'Labh') ||
+    choghadiya.daySlots[0];
+  const shubhSlot =
+    choghadiya.daySlots.find((s) => s.name === 'Shubh') ||
+    choghadiya.daySlots.find((s) => s.name === 'Labh') ||
+    choghadiya.daySlots[1];
+  const travelSlot =
+    choghadiya.daySlots.find((s) => s.name === 'Char') ||
+    bestDaySlot;
+
+  return [
+    {
+      id: 'business',
+      label: 'Business & Finance',
+      hindiTag: 'व्यापार व धन',
+      primaryWindowLabel: `${bestDaySlot.name} Choghadiya (${bestDaySlot.ruler})`,
+      primaryWindowTime: bestDaySlot.timeRange,
+      secondaryWindow: `Abhijit Muhurat (${panchang.abhijitMuhurat})`,
+      avoidWindow: `Rahu Kaal (${panchang.rahuKaal})`,
+      guidance: `Ideal for invoicing, vendor onboarding, commercial investments, and ledger openings during ${panchang.nakshatra.split(' (')[0]} Nakshatra.`,
+      choghadiyaPreference: 'Labh & Amrit Choghadiya'
+    },
+    {
+      id: 'property',
+      label: 'Property & Vehicle',
+      hindiTag: 'भूमि व वाहन',
+      primaryWindowLabel: 'Abhijit Muhurat',
+      primaryWindowTime: panchang.abhijitMuhurat,
+      secondaryWindow: `Amrit Kaal (${panchang.amritKaal})`,
+      avoidWindow: `Rahu Kaal (${panchang.rahuKaal}) · Yamaganda (${panchang.yamaganda})`,
+      guidance: `Favourable for token advances, vehicle delivery, and site inspections when ${panchang.yoga} Yoga supports steady foundations.`,
+      choghadiyaPreference: 'Amrit, Shubh & Char'
+    },
+    {
+      id: 'travel',
+      label: 'Travel & Journey',
+      hindiTag: 'यात्रा निर्देश',
+      primaryWindowLabel: `${travelSlot.name} Choghadiya`,
+      primaryWindowTime: travelSlot.timeRange,
+      secondaryWindow: `Vijaya Muhurat (${panchang.vijayaMuhurat})`,
+      avoidWindow: `Disha Shool: ${panchang.dishaShool}`,
+      guidance: `Begin urgent journeys in Char or Amrit Choghadiya and observe the traditional ${panchang.weekday} Disha Shool remedy before stepping out.`,
+      choghadiyaPreference: 'Char & Amrit Choghadiya'
+    },
+    {
+      id: 'puja',
+      label: 'Puja & Sankalpa',
+      hindiTag: 'पूजा व संकल्प',
+      primaryWindowLabel: 'Brahma Muhurat',
+      primaryWindowTime: panchang.brahmaMuhurat,
+      secondaryWindow: `Godhuli Sandhya (${panchang.godhuliMuhurat})`,
+      avoidWindow: `Gulika Kaal (${panchang.gulikaKaal})`,
+      guidance: `Conscious prayer, mantra japa, and Rudrabhishek align harmoniously with ${panchang.tithi.split(' (')[0]} and Moon in ${panchang.chandraRashi.split(' ')[0]}.`,
+      choghadiyaPreference: 'Shubh & Amrit Choghadiya'
+    },
+    {
+      id: 'contracts',
+      label: 'Contracts & Legal',
+      hindiTag: 'अनुबंध व कार्य',
+      primaryWindowLabel: `${shubhSlot.name} Choghadiya`,
+      primaryWindowTime: shubhSlot.timeRange,
+      secondaryWindow: `Vijaya Muhurat (${panchang.vijayaMuhurat})`,
+      avoidWindow: `Rahu Kaal (${panchang.rahuKaal})`,
+      guidance: `Execute agreements, partnership deeds, or career offer acceptances outside Rahu Kaal and Yamaganda for smoother long-term clarity.`,
+      choghadiyaPreference: 'Labh & Shubh Choghadiya'
+    }
+  ];
+}

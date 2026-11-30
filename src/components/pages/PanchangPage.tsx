@@ -4,19 +4,30 @@ import {
   BookOpen,
   CalendarDays,
   CheckCircle2,
+  Clock,
   Compass,
   Download,
   Flame,
   MapPin,
+  Moon,
+  ShieldAlert,
   Sparkles,
   Sun,
+  Sunrise,
+  Sunset,
   X,
   XCircle,
   ZoomIn
 } from 'lucide-react';
 import hanishPortrait from '../../assets/images/regenerated_image_1787726256429.png';
 import { ZODIAC_HOROSCOPES, getPeriodHref } from '../../data/horoscopeData';
-import { PANCHANG_LOCATIONS, getPanchangSnapshot } from '../../data/panchangData';
+import {
+  ChoghadiyaSlot,
+  PANCHANG_LOCATIONS,
+  getDailyChoghadiya,
+  getPanchangActivityGuides,
+  getPanchangSnapshot
+} from '../../data/panchangData';
 import { BreadcrumbItem } from '../../data/seoRoutes';
 import { AppLink } from '../AppLink';
 import { Breadcrumbs } from '../Breadcrumbs';
@@ -28,8 +39,14 @@ interface PanchangPageProps {
   onOpenBooking: () => void;
 }
 
+type ChoghadiyaPeriodTab = 'day' | 'night';
+type ChoghadiyaFilterTab = 'all' | 'auspicious' | 'travel';
+
 export const PanchangPage: React.FC<PanchangPageProps> = ({ mode, onOpenBooking }) => {
   const [selectedLocationId, setSelectedLocationId] = useState<string>('new-delhi');
+  const [selectedActivityId, setSelectedActivityId] = useState<string>('business');
+  const [choghadiyaPeriod, setChoghadiyaPeriod] = useState<ChoghadiyaPeriodTab>('day');
+  const [choghadiyaFilter, setChoghadiyaFilter] = useState<ChoghadiyaFilterTab>('all');
   const [isPatrikaZoomed, setIsPatrikaZoomed] = useState(false);
 
   useEffect(() => {
@@ -44,8 +61,26 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({ mode, onOpenBooking 
   }, [isPatrikaZoomed]);
 
   const panchang = getPanchangSnapshot(selectedLocationId);
+  const choghadiya = getDailyChoghadiya(selectedLocationId);
+  const activityGuides = getPanchangActivityGuides(panchang, choghadiya);
+  const activeGuide =
+    activityGuides.find((item) => item.id === selectedActivityId) || activityGuides[0];
+
   const currentLocation =
     PANCHANG_LOCATIONS.find((loc) => loc.id === selectedLocationId) || PANCHANG_LOCATIONS[0];
+
+  const rawSlots: ChoghadiyaSlot[] =
+    choghadiyaPeriod === 'day' ? choghadiya.daySlots : choghadiya.nightSlots;
+
+  const filteredSlots = rawSlots.filter((slot) => {
+    if (choghadiyaFilter === 'auspicious') {
+      return slot.quality === 'best' || slot.quality === 'good';
+    }
+    if (choghadiyaFilter === 'travel') {
+      return slot.name === 'Char' || slot.name === 'Amrit';
+    }
+    return true;
+  });
 
   const breadcrumbs: BreadcrumbItem[] =
     mode === 'today'
@@ -60,53 +95,64 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({ mode, onOpenBooking 
         ];
 
   return (
-    <div className="bg-[#f9f3e7] text-[#2c221a]">
-      {/* Celestial Royal Header Banner */}
-      <section className="relative overflow-hidden bg-gradient-to-r from-[#09142b] via-[#13254a] to-[#3f1c16] border-b border-[#d6a956] py-8 sm:py-10">
+    <div className="bg-[#fbf7ef] text-[#2a1d17]">
+      {/* Dawn Sindoor & Copper-Gold Temple Almanac Hero (Distinct from Midnight Navy Horoscope Hero) */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#4d0f10] via-[#6e1a13] to-[#2c0b09] border-b border-[#d4a24c]">
+        {/* Subtle Radiating Surya Sunrise Mandala Geometry */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-14 -top-14 text-[#f4ce7c] opacity-30"
+          className="pointer-events-none absolute -right-16 -top-16 text-[#f8cf7a] opacity-25"
         >
-          <SacredMandalaAccent className="w-[340px] h-[340px]" />
+          <SacredMandalaAccent className="w-[380px] h-[380px]" />
         </div>
         <svg
           aria-hidden="true"
-          viewBox="0 0 1200 260"
+          viewBox="0 0 1440 340"
           preserveAspectRatio="xMidYMid slice"
-          className="pointer-events-none absolute inset-0 h-full w-full opacity-55"
+          className="pointer-events-none absolute inset-0 h-full w-full opacity-50"
           fill="none"
         >
-          <path d="M80 220 Q 600 -20 1120 200" stroke="#f2c872" strokeOpacity="0.28" strokeWidth="1" strokeDasharray="4 6" />
-          <circle cx="440" cy="46" r="1.6" fill="#fde9b5" className="qna-star-twinkle" />
-          <circle cx="780" cy="42" r="1.8" fill="#fde9b5" className="qna-star-twinkle" />
+          <defs>
+            <radialGradient id="panchangSunriseWash" cx="76%" cy="22%" r="46%">
+              <stop offset="0%" stopColor="#ffcf6b" stopOpacity="0.34" />
+              <stop offset="55%" stopColor="#b84a20" stopOpacity="0.12" />
+              <stop offset="100%" stopColor="#2c0b09" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <rect width="1440" height="340" fill="url(#panchangSunriseWash)" />
+          <circle cx="1140" cy="94" r="145" stroke="#f5ce7c" strokeOpacity="0.24" strokeWidth="1" strokeDasharray="5 7" />
+          <circle cx="1140" cy="94" r="215" stroke="#e4a94f" strokeOpacity="0.14" strokeWidth="1" />
+          <path d="M0 292 Q 720 220 1440 292" stroke="#f2c872" strokeOpacity="0.22" strokeWidth="1" />
         </svg>
 
-        <div className="relative z-10 max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+        <div className="relative z-10 max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 pt-7 sm:pt-9 pb-7 space-y-6">
           <Breadcrumbs items={breadcrumbs} variant="dark" />
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="max-w-3xl">
-              <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#fae091] mb-2">
+              <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#fce09b] mb-2.5">
                 <CalendarDays className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{panchang.vikramSamvat} · {panchang.hinduMonth}, {panchang.paksha}</span>
+                <span>
+                  पञ्चाङ्ग · {panchang.vikramSamvat} · {panchang.hinduMonth}, {panchang.paksha}
+                </span>
               </p>
 
-              <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold text-[#fffcf4] leading-tight">
+              <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-[2.85rem] font-bold text-[#fffcf5] leading-[1.13] [text-wrap:balance]">
                 {mode === 'today'
-                  ? `Today’s Panchang – ${panchang.dateFormatted}`
-                  : 'Vedic Panchang & Today’s Muhurat Guide'}
+                  ? `Today’s Vedic Panchang — ${panchang.dateFormatted}`
+                  : 'Sacred Vedic Panchang, Choghadiya & Muhurat Almanac'}
               </h1>
 
-              <p className="mt-2.5 text-sm sm:text-base text-[#f2e8d5] leading-relaxed">
-                {panchang.fullDateHeading} · Accurate Tithi, Nakshatra, Yoga, Karana, Sunrise, Sunset, Auspicious Muhurat &amp; Rahu Kaal curated by Acharya Ganesh.
+              <p className="mt-3 text-sm sm:text-base text-[#f6e8d4] leading-relaxed max-w-2xl">
+                {panchang.fullDateHeading} · Live city-calibrated Tithi, Nakshatra, Yoga, Karana, Day &amp; Night Choghadiya, and Auspicious Muhurat curated by Acharya Ganesh.
               </p>
             </div>
 
-            {/* Interactive Location Selector */}
+            {/* Interactive City Selector & Dedicated Mode Switch */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 self-start lg:self-auto">
-              <label className="flex items-center gap-2.5 rounded-xl border border-[#cfa053]/75 bg-[#0e1b36]/85 px-3.5 py-2 text-xs text-[#fff8e9]">
-                <MapPin className="w-4 h-4 text-[#f5d384] shrink-0" aria-hidden="true" />
-                <span className="font-semibold text-[#f5d384] whitespace-nowrap">City:</span>
+              <label className="flex items-center gap-2.5 rounded-xl border border-[#dfb164]/75 bg-[#2d0b0a]/90 px-3.5 py-2.5 text-xs text-[#fff8e9] shadow-sm">
+                <MapPin className="w-4 h-4 text-[#f8d47c] shrink-0" aria-hidden="true" />
+                <span className="font-semibold text-[#f8d47c] whitespace-nowrap">City:</span>
                 <select
                   aria-label="Select City for Panchang Timings"
                   value={selectedLocationId}
@@ -114,98 +160,257 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({ mode, onOpenBooking 
                   className="bg-transparent font-semibold text-[#fff8e9] focus:outline-none cursor-pointer pr-2"
                 >
                   {PANCHANG_LOCATIONS.map((loc) => (
-                    <option key={loc.id} value={loc.id} className="bg-[#0e1b36] text-[#fff8e9]">
+                    <option key={loc.id} value={loc.id} className="bg-[#340c0c] text-[#fff8e9]">
                       {loc.name}, {loc.state}
                     </option>
                   ))}
                 </select>
               </label>
 
-              {mode === 'hub' && (
+              {mode === 'hub' ? (
                 <AppLink
                   href="/panchang/today/"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#b57b1d] bg-gradient-to-b from-[#fae091] via-[#e6b34d] to-[#c98b24] px-4 py-2.5 text-xs font-bold text-[#460709] whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#b57b1d] bg-gradient-to-b from-[#fae091] via-[#e6b34d] to-[#c98b24] hover:brightness-105 px-4 py-2.5 text-xs font-bold text-[#460709] whitespace-nowrap shrink-0 transition-all"
                 >
-                  <span>Dedicated Today View</span>
+                  <span>Today’s Focused View</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </AppLink>
+              ) : (
+                <AppLink
+                  href="/panchang/"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#dfb164]/75 bg-[#39100f]/90 hover:bg-[#4b1614] px-4 py-2.5 text-xs font-semibold text-[#fce09b] whitespace-nowrap shrink-0 transition-colors"
+                >
+                  <span>Full Almanac Overview</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </AppLink>
               )}
             </div>
           </div>
+
+          {/* Operational Sunrise & Key Muhurat Ribbon (Hairline Ledger Strip) */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 rounded-xl border border-[#d4a24c]/55 bg-[#290908]/75 divide-y sm:divide-y-0 sm:divide-x divide-[#d4a24c]/30 backdrop-blur-xs">
+            <div className="px-4 py-3 flex items-center gap-3">
+              <Sunrise className="w-4 h-4 text-[#f9cb67] shrink-0" aria-hidden="true" />
+              <div className="min-w-0">
+                <span className="block text-[11px] font-medium text-[#e9d2b5]">Sunrise (सूर्योदय)</span>
+                <span className="block text-sm font-bold text-[#fffcf5] tabular-nums">{panchang.sunrise}</span>
+              </div>
+            </div>
+
+            <div className="px-4 py-3 flex items-center gap-3">
+              <Sunset className="w-4 h-4 text-[#f09b59] shrink-0" aria-hidden="true" />
+              <div className="min-w-0">
+                <span className="block text-[11px] font-medium text-[#e9d2b5]">Sunset (सूर्यास्त)</span>
+                <span className="block text-sm font-bold text-[#fffcf5] tabular-nums">{panchang.sunset}</span>
+              </div>
+            </div>
+
+            <div className="px-4 py-3 flex items-center gap-3">
+              <Moon className="w-4 h-4 text-[#f3d9a4] shrink-0" aria-hidden="true" />
+              <div className="min-w-0">
+                <span className="block text-[11px] font-medium text-[#e9d2b5]">Moonrise (चन्द्रोदय)</span>
+                <span className="block text-sm font-bold text-[#fffcf5] tabular-nums">{panchang.moonrise}</span>
+              </div>
+            </div>
+
+            <div className="px-4 py-3 flex items-center gap-3">
+              <CheckCircle2 className="w-4 h-4 text-[#7ee0b4] shrink-0" aria-hidden="true" />
+              <div className="min-w-0">
+                <span className="block text-[11px] font-medium text-[#c8edd9]">Abhijit (अभिजित)</span>
+                <span className="block text-sm font-bold text-[#fffcf5] tabular-nums truncate">
+                  {panchang.abhijitMuhurat}
+                </span>
+              </div>
+            </div>
+
+            <div className="col-span-2 sm:col-span-1 px-4 py-3 flex items-center gap-3">
+              <ShieldAlert className="w-4 h-4 text-[#f59ea5] shrink-0" aria-hidden="true" />
+              <div className="min-w-0">
+                <span className="block text-[11px] font-medium text-[#f5cdd1]">Rahu Kaal (राहु काल)</span>
+                <span className="block text-sm font-bold text-[#fffcf5] tabular-nums truncate">
+                  {panchang.rahuKaal}
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Main Panchang Body */}
+      {/* Main Panchang Almanac Canvas */}
       <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10">
-        {/* Core Panchang Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Five Limbs + Hindu Calendar Metadata */}
-          <section
-            aria-labelledby="five-limbs-heading"
-            className="lg:col-span-7 rounded-2xl border border-[#cfa458] bg-[#fffdf9] p-5 sm:p-6 shadow-[0_14px_34px_-16px_rgba(92,58,20,0.16)] space-y-5"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[#e5d5bc]">
-              <div>
-                <h2 id="five-limbs-heading" className="font-serif-display text-2xl font-bold text-[#4a0d14]">
-                  Core Five Limbs (Panchanga)
-                </h2>
-                <p className="text-xs text-[#544333] mt-0.5">
-                  Timings calibrated for <strong className="text-[#4a0d14]">{currentLocation.name}</strong> ({panchang.fullDateHeading})
+        {/* Interactive Engagement Section 1: Plan Your Day Muhurat Activity Finder */}
+        <section
+          aria-labelledby="activity-muhurat-heading"
+          className="rounded-2xl border border-[#d6b37c] bg-[#fffdf8] p-5 sm:p-6 shadow-[0_12px_30px_-18px_rgba(92,38,16,0.18)] space-y-5"
+        >
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#ebdcc3]">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8d4b12]">
+                मुहूर्त मार्गदर्शक · Interactive Activity Finder
+              </p>
+              <h2
+                id="activity-muhurat-heading"
+                className="font-serif-display text-2xl sm:text-[1.7rem] font-bold text-[#4a0d10] mt-0.5 [text-wrap:balance]"
+              >
+                What Are You Planning Today in {currentLocation.name}?
+              </h2>
+            </div>
+
+            {/* Interactive Segmented Tabs */}
+            <div
+              role="tablist"
+              aria-label="Select activity for today's Muhurat timing"
+              className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[#e3cfb0] bg-[#f7efe0] p-1.5"
+            >
+              {activityGuides.map((guide) => {
+                const isActive = guide.id === activeGuide.id;
+                return (
+                  <button
+                    key={guide.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setSelectedActivityId(guide.id)}
+                    className={`rounded-lg px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                      isActive
+                        ? 'bg-[#631413] text-[#fffcf4] shadow-xs'
+                        : 'text-[#4d3726] hover:bg-[#efe0c8] hover:text-[#350d0c]'
+                    }`}
+                  >
+                    {guide.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="rounded-xl border border-[#8cc5ac] bg-[#eef8f3] p-4 space-y-1">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0e523d]">
+                  <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Best Window Today</span>
+                </span>
+                <p className="text-sm font-bold text-[#073325]">{activeGuide.primaryWindowLabel}</p>
+                <p className="text-base font-extrabold text-[#063a2a] tabular-nums">
+                  {activeGuide.primaryWindowTime}
                 </p>
               </div>
-              <span className="text-xs font-bold text-[#143068]">
+
+              <div className="rounded-xl border border-[#dfc18f] bg-[#fdf7ea] p-4 space-y-1">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#88510f]">
+                  <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Secondary Support</span>
+                </span>
+                <p className="text-sm font-bold text-[#3f240a]">{activeGuide.choghadiyaPreference}</p>
+                <p className="text-xs font-semibold text-[#5e3a16] tabular-nums">
+                  {activeGuide.secondaryWindow}
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-[#df9ea6] bg-[#fdf0f2] p-4 space-y-1">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#7c1d26]">
+                  <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Caution / Avoid</span>
+                </span>
+                <p className="text-xs font-bold text-[#520b12] tabular-nums leading-snug">
+                  {activeGuide.avoidWindow}
+                </p>
+              </div>
+            </div>
+
+            <div className="lg:col-span-4 flex flex-col justify-between gap-3 rounded-xl border border-[#e5d2b2] bg-[#faf3e4] p-4">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6e121b]">
+                  {activeGuide.hindiTag} · Jyotish Advisory
+                </p>
+                <p className="mt-1 text-xs sm:text-[13px] text-[#3d2d20] leading-relaxed">
+                  {activeGuide.guidance}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onOpenBooking}
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#b57b1d] bg-gradient-to-b from-[#fae091] via-[#e6b34d] to-[#c98b24] hover:brightness-105 px-4 py-2 text-xs font-bold text-[#460709] cursor-pointer whitespace-nowrap transition-all"
+              >
+                <span>Check Personal Kundli Muhurat</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Core Panchang Grid: Five Limbs + Dawn Surya Dial + Shubh/Ashubh Split */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Five Limbs + Dawn Sky Dome */}
+          <section
+            aria-labelledby="five-limbs-heading"
+            className="lg:col-span-7 rounded-2xl border border-[#d6b37c] bg-[#fffdf9] p-5 sm:p-6 shadow-[0_14px_34px_-18px_rgba(92,38,16,0.16)] space-y-5"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[#ead9bd]">
+              <div>
+                <h2 id="five-limbs-heading" className="font-serif-display text-2xl font-bold text-[#4a0d10]">
+                  Core Five Limbs (पञ्चाङ्ग)
+                </h2>
+                <p className="text-xs text-[#5b4736] mt-0.5">
+                  Calibrated for <strong className="text-[#4a0d10]">{currentLocation.name}</strong> ·{' '}
+                  {panchang.weekday} ({panchang.ritu})
+                </p>
+              </div>
+              <span className="text-xs font-bold text-[#6e1a13]">
                 {panchang.shakaSamvat}
               </span>
             </div>
 
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
-              <div className="rounded-xl border border-[#e0cfa9] bg-white hover:border-[#b98735] hover:-translate-y-0.5 p-3.5 transition-all duration-200">
-                <dt className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#4a0d14] mb-1.5">
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#f7ebd4] text-[#8c520d]">
+              <div className="rounded-xl border border-[#e3cfa8] bg-[#fffaf2] hover:border-[#b98735] p-3.5 transition-colors">
+                <dt className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#6e1a13] mb-1.5">
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#f5e3c6] text-[#7a3b0e]">
                     <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                   </span>
                   <span>तिथि · Tithi</span>
                 </dt>
-                <dd className="font-bold text-[#1f160e]">{panchang.tithi}</dd>
-                <dd className="text-xs text-[#544333] mt-1">{panchang.tithiDetails}</dd>
+                <dd className="font-bold text-[#22150e] tabular-nums">{panchang.tithi}</dd>
+                <dd className="text-xs text-[#594636] mt-1 leading-relaxed">{panchang.tithiDetails}</dd>
               </div>
 
-              <div className="rounded-xl border border-[#e0cfa9] bg-white hover:border-[#b98735] hover:-translate-y-0.5 p-3.5 transition-all duration-200">
-                <dt className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#4a0d14] mb-1.5">
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#f7ebd4] text-[#8c520d]">
+              <div className="rounded-xl border border-[#e3cfa8] bg-[#fffaf2] hover:border-[#b98735] p-3.5 transition-colors">
+                <dt className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#6e1a13] mb-1.5">
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#f5e3c6] text-[#7a3b0e]">
                     <Sun className="w-3.5 h-3.5" aria-hidden="true" />
                   </span>
                   <span>नक्षत्र · Nakshatra</span>
                 </dt>
-                <dd className="font-bold text-[#1f160e]">{panchang.nakshatra}</dd>
-                <dd className="text-xs text-[#544333] mt-1">{panchang.nakshatraDetails}</dd>
+                <dd className="font-bold text-[#22150e] tabular-nums">{panchang.nakshatra}</dd>
+                <dd className="text-xs text-[#594636] mt-1 leading-relaxed">{panchang.nakshatraDetails}</dd>
               </div>
 
-              <div className="rounded-xl border border-[#e0cfa9] bg-white hover:border-[#b98735] hover:-translate-y-0.5 p-3.5 transition-all duration-200">
-                <dt className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#4a0d14] mb-1.5">
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#f7ebd4] text-[#8c520d]">
+              <div className="rounded-xl border border-[#e3cfa8] bg-[#fffaf2] hover:border-[#b98735] p-3.5 transition-colors">
+                <dt className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#6e1a13] mb-1.5">
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#f5e3c6] text-[#7a3b0e]">
                     <Flame className="w-3.5 h-3.5" aria-hidden="true" />
                   </span>
                   <span>योग · Yoga</span>
                 </dt>
-                <dd className="font-bold text-[#1f160e]">{panchang.yoga}</dd>
-                <dd className="text-xs text-[#544333] mt-1">{panchang.yogaDetails}</dd>
+                <dd className="font-bold text-[#22150e]">{panchang.yoga}</dd>
+                <dd className="text-xs text-[#594636] mt-1 leading-relaxed">{panchang.yogaDetails}</dd>
               </div>
 
-              <div className="rounded-xl border border-[#e0cfa9] bg-white hover:border-[#b98735] hover:-translate-y-0.5 p-3.5 transition-all duration-200">
-                <dt className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#4a0d14] mb-1.5">
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#f7ebd4] text-[#8c520d]">
+              <div className="rounded-xl border border-[#e3cfa8] bg-[#fffaf2] hover:border-[#b98735] p-3.5 transition-colors">
+                <dt className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#6e1a13] mb-1.5">
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#f5e3c6] text-[#7a3b0e]">
                     <Compass className="w-3.5 h-3.5" aria-hidden="true" />
                   </span>
                   <span>करण · Karana</span>
                 </dt>
-                <dd className="font-bold text-[#1f160e]">{panchang.karana}</dd>
-                <dd className="text-xs text-[#544333] mt-1">{panchang.karanaDetails}</dd>
+                <dd className="font-bold text-[#22150e] tabular-nums">{panchang.karana}</dd>
+                <dd className="text-xs text-[#594636] mt-1 leading-relaxed">{panchang.karanaDetails}</dd>
               </div>
             </dl>
 
-            {/* Animated Surya–Chandra Sky-Dome Horizon Transit Dial */}
+            {/* Warm Sandhya-Crimson Surya–Chandra Sky-Dome Dial */}
             <SolarLunarArcDial
+              theme="sandhya"
               sunrise={panchang.sunrise}
               sunset={panchang.sunset}
               moonrise={panchang.moonrise}
@@ -214,20 +419,25 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({ mode, onOpenBooking 
               chandraRashi={panchang.chandraRashi}
             />
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-1">
-              <div className="rounded-xl border border-[#e0cfa9] bg-white px-3.5 py-2.5">
-                <span className="text-[#544333] block">Hindu Month &amp; Paksha</span>
-                <span className="font-bold text-[#3a0c10]">
-                  {panchang.hinduMonth} · {panchang.paksha}
+            {/* 4-Column Samvat, Vara & Rashi Metadata Strip */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs pt-1">
+              <div className="rounded-xl border border-[#e3cfa8] bg-[#fffaf2] px-3.5 py-2.5">
+                <span className="text-[#5d4a39] block">वार · Vara</span>
+                <span className="font-bold text-[#4a0d10]">{panchang.weekday}</span>
+              </div>
+              <div className="rounded-xl border border-[#e3cfa8] bg-[#fffaf2] px-3.5 py-2.5">
+                <span className="text-[#5d4a39] block">मास व पक्ष</span>
+                <span className="font-bold text-[#4a0d10]">
+                  {panchang.hinduMonth} · {panchang.paksha.replace(' Paksha', '')}
                 </span>
               </div>
-              <div className="rounded-xl border border-[#e0cfa9] bg-white px-3.5 py-2.5">
-                <span className="text-[#544333] block">Surya Rashi (Sun Sign)</span>
-                <span className="font-bold text-[#3a0c10]">{panchang.suryaRashi}</span>
+              <div className="rounded-xl border border-[#e3cfa8] bg-[#fffaf2] px-3.5 py-2.5">
+                <span className="text-[#5d4a39] block">Surya Rashi</span>
+                <span className="font-bold text-[#4a0d10]">{panchang.suryaRashi}</span>
               </div>
-              <div className="rounded-xl border border-[#e0cfa9] bg-white px-3.5 py-2.5">
-                <span className="text-[#544333] block">Chandra Rashi (Moon Sign)</span>
-                <span className="font-bold text-[#3a0c10]">{panchang.chandraRashi}</span>
+              <div className="rounded-xl border border-[#e3cfa8] bg-[#fffaf2] px-3.5 py-2.5">
+                <span className="text-[#5d4a39] block">Chandra Rashi</span>
+                <span className="font-bold text-[#4a0d10]">{panchang.chandraRashi}</span>
               </div>
             </div>
           </section>
@@ -239,16 +449,16 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({ mode, onOpenBooking 
             </h2>
 
             {/* Auspicious Panel */}
-            <div className="rounded-2xl border border-[#82c3aa] bg-[#e9f5ef] p-5 shadow-xs space-y-3">
-              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#add8c5]">
+            <div className="rounded-2xl border border-[#82c3aa] bg-[#ebf7f1] p-5 space-y-3">
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#b1dac7]">
                 <h3 className="flex items-center gap-2 font-serif-display text-xl font-bold text-[#083d2c]">
                   <CheckCircle2 className="w-5 h-5 text-[#0b4b38]" aria-hidden="true" />
-                  <span>Auspicious Timings (Shubh)</span>
+                  <span>Auspicious Timings (शुभ मुहूर्त)</span>
                 </h3>
                 <span className="text-[11px] font-bold text-[#0e523d]">Favourable</span>
               </div>
 
-              <dl className="divide-y divide-[#b8ded0] text-sm">
+              <dl className="divide-y divide-[#c2e4d4] text-sm">
                 <div className="py-2 flex items-center justify-between gap-3">
                   <dt className="font-semibold text-[#11362a]">Abhijit Muhurat</dt>
                   <dd className="font-bold text-[#063325] tabular-nums">{panchang.abhijitMuhurat}</dd>
@@ -273,16 +483,16 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({ mode, onOpenBooking 
             </div>
 
             {/* Inauspicious Panel */}
-            <div className="rounded-2xl border border-[#d898a0] bg-[#faecee] p-5 shadow-xs space-y-3">
-              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#e5bcc1]">
+            <div className="rounded-2xl border border-[#db9fa6] bg-[#fcf0f2] p-5 space-y-3">
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#eac3c8]">
                 <h3 className="flex items-center gap-2 font-serif-display text-xl font-bold text-[#520b12]">
                   <XCircle className="w-5 h-5 text-[#7c121c]" aria-hidden="true" />
-                  <span>Inauspicious Timings (Ashubh)</span>
+                  <span>Inauspicious Periods (अशुभ काल)</span>
                 </h3>
                 <span className="text-[11px] font-bold text-[#7c1d26]">Pause New Starts</span>
               </div>
 
-              <dl className="divide-y divide-[#e8c6ca] text-sm">
+              <dl className="divide-y divide-[#edd0d4] text-sm">
                 <div className="py-2 flex items-center justify-between gap-3">
                   <dt className="font-semibold text-[#420c11]">Rahu Kaal</dt>
                   <dd className="font-bold text-[#520b12] tabular-nums">{panchang.rahuKaal}</dd>
@@ -297,12 +507,146 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({ mode, onOpenBooking 
                 </div>
               </dl>
 
-              <p className="text-xs text-[#4d1218] pt-1">
-                <span className="font-bold">Disha Shool:</span> {panchang.dishaShool}
+              <p className="text-xs text-[#4d1218] pt-1 leading-relaxed">
+                <span className="font-bold">Disha Shool (दिशा शूल):</span> {panchang.dishaShool}
               </p>
             </div>
           </section>
         </div>
+
+        {/* Interactive Engagement Section 2: City-Calibrated Day & Night Choghadiya Timetable */}
+        <section
+          aria-labelledby="choghadiya-heading"
+          className="rounded-2xl border border-[#d6b37c] bg-[#fffdf8] p-5 sm:p-6 shadow-[0_14px_34px_-18px_rgba(92,38,16,0.16)] space-y-5"
+        >
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-4 border-b border-[#ebdcc3]">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#8d4b12]">
+                दैनिक चौघड़िया सारणी · 8 Day &amp; 8 Night Muhurat Intervals
+              </p>
+              <h2 id="choghadiya-heading" className="font-serif-display text-2xl sm:text-[1.75rem] font-bold text-[#4a0d10] mt-0.5">
+                Today’s Choghadiya for {currentLocation.name}
+              </h2>
+              <p className="text-xs sm:text-sm text-[#5b4736] mt-1">
+                Every interval updates automatically from local Sunrise ({panchang.sunrise}) and Sunset ({panchang.sunset}).
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              {/* Day vs Night Segmented Toggle */}
+              <div
+                role="tablist"
+                aria-label="Choghadiya Day or Night View"
+                className="inline-flex items-center gap-1 rounded-xl border border-[#e3cfb0] bg-[#f7efe0] p-1"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={choghadiyaPeriod === 'day'}
+                  onClick={() => setChoghadiyaPeriod('day')}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    choghadiyaPeriod === 'day'
+                      ? 'bg-[#631413] text-[#fffcf4] shadow-xs'
+                      : 'text-[#4d3726] hover:bg-[#efe0c8]'
+                  }`}
+                >
+                  <Sun className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Day Choghadiya</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={choghadiyaPeriod === 'night'}
+                  onClick={() => setChoghadiyaPeriod('night')}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    choghadiyaPeriod === 'night'
+                      ? 'bg-[#631413] text-[#fffcf4] shadow-xs'
+                      : 'text-[#4d3726] hover:bg-[#efe0c8]'
+                  }`}
+                >
+                  <Moon className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Night Choghadiya</span>
+                </button>
+              </div>
+
+              {/* Purpose Filter Buttons */}
+              <div
+                role="group"
+                aria-label="Filter Choghadiya Slots"
+                className="inline-flex items-center gap-1 rounded-xl border border-[#e3cfb0] bg-[#f7efe0] p-1"
+              >
+                {(
+                  [
+                    { id: 'all', label: 'All 8' },
+                    { id: 'auspicious', label: 'Shubh / Amrit / Labh' },
+                    { id: 'travel', label: 'Travel' }
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={choghadiyaFilter === item.id}
+                    onClick={() => setChoghadiyaFilter(item.id)}
+                    className={`rounded-lg px-3 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                      choghadiyaFilter === item.id
+                        ? 'bg-[#fffdf9] text-[#4a0d10] shadow-xs border border-[#d6b37c]'
+                        : 'text-[#5b4736] hover:text-[#4a0d10]'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {filteredSlots.map((slot) => {
+              const isAuspicious = slot.quality === 'best' || slot.quality === 'good';
+              const isTravel = slot.quality === 'neutral';
+              const cardClasses = isAuspicious
+                ? 'border-[#8cc5ac] bg-[#eef8f3]'
+                : isTravel
+                  ? 'border-[#dfc18f] bg-[#fdf7ea]'
+                  : 'border-[#e2b4ba] bg-[#fcf2f3]';
+              const labelClasses = isAuspicious
+                ? 'text-[#0b4b38]'
+                : isTravel
+                  ? 'text-[#88510f]'
+                  : 'text-[#7c1d26]';
+
+              return (
+                <div
+                  key={slot.id}
+                  className={`rounded-xl border p-4 flex flex-col justify-between gap-2.5 ${cardClasses}`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold text-[#5b4736] tabular-nums">
+                        Slot {String(slot.slotIndex).padStart(2, '0')} · {slot.ruler}
+                      </span>
+                      <span className={`font-bold whitespace-nowrap ${labelClasses}`}>
+                        {slot.qualityLabel}
+                      </span>
+                    </div>
+
+                    <h3 className="mt-1.5 font-serif-display text-lg font-bold text-[#261812]">
+                      {slot.name} ({slot.hindiName})
+                    </h3>
+
+                    <p className="mt-1 text-sm font-bold text-[#4a0d10] tabular-nums">
+                      {slot.timeRange}
+                    </p>
+                  </div>
+
+                  <p className="text-xs text-[#4a392a] leading-relaxed border-t border-black/10 pt-2">
+                    {slot.bestFor}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
 
         {/* Daily Hindi Patrika Showcase (आज का पंचांग Image Poster) */}
         <section
@@ -329,9 +673,10 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({ mode, onOpenBooking 
                     src="/assets/aistudio/18_nov.jpg_797e2c23.jpeg"
                     alt="Acharya Ganesh Aaj Ka Panchang — 18 November 2026 Hindi Patrika with Tithi, Nakshatra, Rahu Kaal and Vikram Samvat 2083 details"
                     loading="lazy"
+                    referrerPolicy="no-referrer"
                     className="w-full h-auto max-h-[500px] object-contain mx-auto transition-transform duration-300 group-hover:scale-[1.015]"
                   />
-                  <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full border border-[#cfa053] bg-[#0e1b36]/85 px-3 py-1.5 text-[11px] font-semibold text-[#fae091] shadow-sm backdrop-blur-xs">
+                  <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg border border-[#cfa053] bg-[#470e10]/90 px-3 py-1.5 text-[11px] font-semibold text-[#fae091] shadow-sm backdrop-blur-xs">
                     <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>View Full Patrika</span>
                   </span>
@@ -342,7 +687,7 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({ mode, onOpenBooking 
             {/* Editorial Companion Details */}
             <div className="lg:col-span-7 space-y-5">
               <div className="space-y-2 border-b border-[#e2cfa9] pb-4">
-                <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#9e6b16]">
+                <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#8d4b12]">
                   <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Acharya Ganesh · Daily Hindi Edition</span>
                 </p>
@@ -353,7 +698,8 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({ mode, onOpenBooking 
                   आज का पंचांग — Official Daily Patrika Card
                 </h2>
                 <p className="text-sm text-[#4a392a] leading-relaxed">
-                  Save or share today’s traditional Devanagari Panchang patrika curated by <strong className="text-[#4a1117]">Acharya Ganesh</strong>. Designed for quick morning reference before puja, sankalpa, travel, and family scheduling.
+                  Save or share today’s traditional Devanagari Panchang patrika curated by{' '}
+                  <strong className="text-[#4a1117]">Acharya Ganesh</strong>. Designed for quick morning reference before puja, sankalpa, travel, and family scheduling.
                 </p>
               </div>
 
@@ -402,7 +748,7 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({ mode, onOpenBooking 
                 <button
                   type="button"
                   onClick={() => setIsPatrikaZoomed(true)}
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-[#b57b1d] bg-gradient-to-b from-[#fae091] via-[#e6b34d] to-[#c98b24] hover:brightness-105 px-5 py-2.5 text-xs sm:text-sm font-bold text-[#460709] shadow-sm transition-all cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#b57b1d] bg-gradient-to-b from-[#fae091] via-[#e6b34d] to-[#c98b24] hover:brightness-105 px-5 py-2.5 text-xs sm:text-sm font-bold text-[#460709] shadow-sm transition-all cursor-pointer whitespace-nowrap"
                 >
                   <ZoomIn className="w-4 h-4" aria-hidden="true" />
                   <span>Open Full-Size Patrika</span>
@@ -411,7 +757,7 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({ mode, onOpenBooking 
                 <a
                   href="/assets/aistudio/18_nov.jpg_797e2c23.jpeg"
                   download="acharya-ganesh-aaj-ka-panchang.jpg"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-[#cfa053] bg-[#fffdf8] hover:bg-[#f6ead3] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#6e121b] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#cfa053] bg-[#fffdf8] hover:bg-[#f6ead3] px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#6e121b] transition-colors whitespace-nowrap"
                 >
                   <Download className="w-4 h-4" aria-hidden="true" />
                   <span>Save Patrika Image</span>
@@ -422,17 +768,17 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({ mode, onOpenBooking 
         </section>
 
         {/* Important Daily Notes + Detailed Panchang Significance */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <section
             aria-labelledby="daily-notes-heading"
-            className="lg:col-span-5 rounded-2xl border border-[#d6b989] bg-[#fdfaf4] p-5 sm:p-6 shadow-xs space-y-4"
+            className="lg:col-span-5 rounded-2xl border border-[#d6b37c] bg-[#fffdf8] p-5 sm:p-6 space-y-4"
           >
-            <h2 id="daily-notes-heading" className="font-serif-display text-2xl font-bold text-[#4a1117]">
+            <h2 id="daily-notes-heading" className="font-serif-display text-2xl font-bold text-[#4a0d10]">
               Important Daily Notes
             </h2>
             <div className="space-y-3">
               {panchang.importantDailyNotes.map((note) => (
-                <div key={note.title} className="rounded-xl border border-[#e3d2b8] bg-[#fffdf8] p-3.5">
+                <div key={note.title} className="rounded-xl border border-[#e3cfa8] bg-[#fffaf2] p-3.5">
                   <h3 className="text-xs font-bold uppercase tracking-[0.11em] text-[#6e121b]">
                     {note.title}
                   </h3>
@@ -444,12 +790,12 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({ mode, onOpenBooking 
 
           <section
             aria-labelledby="panchang-significance-heading"
-            className="lg:col-span-7 rounded-2xl border border-[#d6b989] bg-[#fdfaf4] p-5 sm:p-6 shadow-xs space-y-4"
+            className="lg:col-span-7 rounded-2xl border border-[#d6b37c] bg-[#fffdf8] p-5 sm:p-6 space-y-4"
           >
-            <h2 id="panchang-significance-heading" className="font-serif-display text-2xl font-bold text-[#4a1117]">
+            <h2 id="panchang-significance-heading" className="font-serif-display text-2xl font-bold text-[#4a0d10]">
               Detailed Panchang &amp; Vedic Significance
             </h2>
-            <div className="space-y-3.5 text-sm sm:text-[15px] text-[#31261d] leading-relaxed">
+            <div className="space-y-3.5 text-sm sm:text-[15px] text-[#31261d] leading-relaxed max-w-prose">
               {panchang.detailedSignificance.map((para, idx) => (
                 <p key={idx}>{para}</p>
               ))}
@@ -459,20 +805,21 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({ mode, onOpenBooking 
               <img
                 src={hanishPortrait}
                 alt="Hanish Bagga — Muhurat & Kundli Specialist"
-                className="h-16 w-16 shrink-0 rounded-full border border-[#cfa053] bg-[#0e1b36] object-cover object-top"
+                referrerPolicy="no-referrer"
+                className="h-16 w-16 shrink-0 rounded-full border border-[#cfa053] bg-[#470e10] object-cover object-top"
               />
               <div className="flex-1 text-center sm:text-left">
                 <p className="text-xs font-bold uppercase tracking-wider text-[#6e121b]">
                   Need a Custom Subh Muhurat?
                 </p>
-                <p className="text-xs text-[#5d4d3e] mt-0.5">
+                <p className="text-xs text-[#5d4d3e] mt-0.5 leading-relaxed">
                   Consult Hanish Bagga for marriage, griha pravesh, business launch, or property registration Muhurat matched to your Janma Kundli.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={onOpenBooking}
-                className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#b57b1d] bg-gradient-to-b from-[#fae091] via-[#e6b34d] to-[#c98b24] px-5 py-2.5 text-xs font-bold text-[#460709] cursor-pointer hover:brightness-105 whitespace-nowrap"
+                className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-[#b57b1d] bg-gradient-to-b from-[#fae091] via-[#e6b34d] to-[#c98b24] px-5 py-2.5 text-xs font-bold text-[#460709] cursor-pointer hover:brightness-105 whitespace-nowrap transition-all"
               >
                 <span>Consult Hanish Bagga</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -482,14 +829,14 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({ mode, onOpenBooking 
         </div>
 
         {/* Crawlable 12-Sign Daily Horoscope Strip */}
-        <section aria-labelledby="panchang-signs-bridge" className="rounded-2xl border border-[#d6b989] bg-[#fdfaf4] p-5 sm:p-6">
+        <section aria-labelledby="panchang-signs-bridge" className="rounded-2xl border border-[#d6b37c] bg-[#fffdf8] p-5 sm:p-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-            <h2 id="panchang-signs-bridge" className="font-serif-display text-2xl font-bold text-[#4a1117]">
+            <h2 id="panchang-signs-bridge" className="font-serif-display text-2xl font-bold text-[#4a0d10]">
               Read Today’s Horoscope for Your Rashi
             </h2>
             <AppLink
               href="/horoscope/"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6e121b] hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6e121b] hover:underline whitespace-nowrap"
             >
               <span>All Horoscope Periods</span>
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -501,7 +848,7 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({ mode, onOpenBooking 
               <AppLink
                 key={sign.id}
                 href={getPeriodHref('Daily', sign.id)}
-                className="group flex items-center gap-2.5 rounded-xl border border-[#e3d2b8] bg-[#fffaf1] hover:border-[#b98735] hover:bg-[#f6ead3] px-3 py-2.5 transition-colors"
+                className="group flex items-center gap-2.5 rounded-xl border border-[#e3cfa8] bg-[#fffaf1] hover:border-[#b98735] hover:bg-[#f6ead3] px-3 py-2.5 transition-colors"
               >
                 <span aria-hidden="true" className="text-lg text-[#7c2418] group-hover:scale-110 transition-transform">
                   {sign.glyph}
@@ -523,22 +870,22 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({ mode, onOpenBooking 
           aria-modal="true"
           aria-label="Acharya Ganesh Aaj Ka Panchang Full View"
           onClick={() => setIsPatrikaZoomed(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#091224]/85 p-4 sm:p-6 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#230707]/85 p-4 sm:p-6 backdrop-blur-xs"
         >
           <div
             onClick={(e) => e.stopPropagation()}
             className="relative flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border-2 border-[#d4a24c] bg-[#fdfaf3] shadow-2xl"
           >
-            <div className="flex items-center justify-between gap-3 border-b border-[#e5d5bc] bg-[#0e1b36] px-4 py-3 text-[#fff8e9]">
+            <div className="flex items-center justify-between gap-3 border-b border-[#e5d5bc] bg-[#470e10] px-4 py-3 text-[#fff8e9]">
               <div>
                 <p className="text-xs font-bold text-[#f5d384]">आज का पंचांग · Acharya Ganesh</p>
-                <p className="text-[11px] text-[#e6dac4]">18 नवम्बर 2026 · विक्रम सम्वत 2083</p>
+                <p className="text-[11px] text-[#f2dfc4]">18 नवम्बर 2026 · विक्रम सम्वत 2083</p>
               </div>
               <div className="flex items-center gap-2">
                 <a
                   href="/assets/aistudio/18_nov.jpg_797e2c23.jpeg"
                   download="acharya-ganesh-aaj-ka-panchang.jpg"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#cfa053] bg-[#fff8e9]/10 hover:bg-[#fff8e9]/20 px-3 py-1 text-xs font-semibold text-[#fae091]"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#cfa053] bg-[#fff8e9]/10 hover:bg-[#fff8e9]/20 px-3 py-1.5 text-xs font-semibold text-[#fae091]"
                 >
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Save</span>
@@ -547,7 +894,7 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({ mode, onOpenBooking 
                   type="button"
                   onClick={() => setIsPatrikaZoomed(false)}
                   aria-label="Close full-size Patrika"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#cfa053]/60 text-[#fff8e9] hover:bg-white/15 cursor-pointer"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#cfa053]/60 text-[#fff8e9] hover:bg-white/15 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -558,6 +905,7 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({ mode, onOpenBooking 
               <img
                 src="/assets/aistudio/18_nov.jpg_797e2c23.jpeg"
                 alt="Acharya Ganesh Aaj Ka Panchang Full View"
+                referrerPolicy="no-referrer"
                 className="mx-auto w-full h-auto rounded-xl border border-[#c79948]"
               />
             </div>
