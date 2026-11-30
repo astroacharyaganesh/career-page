@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
   CalendarDays,
+  Check,
   CheckCircle2,
   Clock,
   Compass,
@@ -10,6 +11,7 @@ import {
   Flame,
   MapPin,
   Moon,
+  Search,
   ShieldAlert,
   Sparkles,
   Sun,
@@ -24,9 +26,11 @@ import { ZODIAC_HOROSCOPES, getPeriodHref } from '../../data/horoscopeData';
 import {
   ChoghadiyaSlot,
   PANCHANG_LOCATIONS,
+  PanchangLocation,
   getDailyChoghadiya,
   getPanchangActivityGuides,
-  getPanchangSnapshot
+  getPanchangSnapshot,
+  searchPanchangLocations
 } from '../../data/panchangData';
 import { BreadcrumbItem } from '../../data/seoRoutes';
 import { AppLink } from '../AppLink';
@@ -44,10 +48,41 @@ type ChoghadiyaFilterTab = 'all' | 'auspicious' | 'travel';
 
 export const PanchangPage: React.FC<PanchangPageProps> = ({ mode, onOpenBooking }) => {
   const [selectedLocationId, setSelectedLocationId] = useState<string>('new-delhi');
+  const [cityInputValue, setCityInputValue] = useState<string>('New Delhi, Delhi NCR');
+  const [hasTypedCityQuery, setHasTypedCityQuery] = useState<boolean>(false);
+  const [isCitySuggestionsOpen, setIsCitySuggestionsOpen] = useState<boolean>(false);
+  const [highlightedCityIndex, setHighlightedCityIndex] = useState<number>(0);
+
   const [selectedActivityId, setSelectedActivityId] = useState<string>('business');
   const [choghadiyaPeriod, setChoghadiyaPeriod] = useState<ChoghadiyaPeriodTab>('day');
   const [choghadiyaFilter, setChoghadiyaFilter] = useState<ChoghadiyaFilterTab>('all');
   const [isPatrikaZoomed, setIsPatrikaZoomed] = useState(false);
+
+  const cityComboboxRef = useRef<HTMLDivElement>(null);
+  const cityInputRef = useRef<HTMLInputElement>(null);
+
+  const currentLocation =
+    PANCHANG_LOCATIONS.find((loc) => loc.id === selectedLocationId) || PANCHANG_LOCATIONS[0];
+
+  const citySuggestions = searchPanchangLocations(
+    hasTypedCityQuery ? cityInputValue : '',
+    10
+  );
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        cityComboboxRef.current &&
+        !cityComboboxRef.current.contains(event.target as Node)
+      ) {
+        setIsCitySuggestionsOpen(false);
+        setHasTypedCityQuery(false);
+        setCityInputValue(`${currentLocation.name}, ${currentLocation.state}`);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [currentLocation.name, currentLocation.state]);
 
   useEffect(() => {
     if (!isPatrikaZoomed) return;
@@ -60,14 +95,59 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({ mode, onOpenBooking 
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isPatrikaZoomed]);
 
+  const handleSelectCity = (loc: PanchangLocation) => {
+    setSelectedLocationId(loc.id);
+    setCityInputValue(`${loc.name}, ${loc.state}`);
+    setHasTypedCityQuery(false);
+    setIsCitySuggestionsOpen(false);
+    setHighlightedCityIndex(0);
+  };
+
+  const handleClearCityInput = () => {
+    setCityInputValue('');
+    setHasTypedCityQuery(true);
+    setIsCitySuggestionsOpen(true);
+    setHighlightedCityIndex(0);
+    cityInputRef.current?.focus();
+  };
+
+  const handleCityInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (!isCitySuggestionsOpen) {
+        setIsCitySuggestionsOpen(true);
+        setHighlightedCityIndex(0);
+      } else if (citySuggestions.length > 0) {
+        setHighlightedCityIndex((prev) => (prev + 1) % citySuggestions.length);
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (isCitySuggestionsOpen && citySuggestions.length > 0) {
+        setHighlightedCityIndex(
+          (prev) => (prev - 1 + citySuggestions.length) % citySuggestions.length
+        );
+      }
+    } else if (e.key === 'Enter') {
+      if (isCitySuggestionsOpen && citySuggestions.length > 0) {
+        e.preventDefault();
+        const chosen = citySuggestions[highlightedCityIndex] || citySuggestions[0];
+        if (chosen) {
+          handleSelectCity(chosen);
+        }
+      }
+    } else if (e.key === 'Escape') {
+      setIsCitySuggestionsOpen(false);
+      setHasTypedCityQuery(false);
+      setCityInputValue(`${currentLocation.name}, ${currentLocation.state}`);
+      cityInputRef.current?.blur();
+    }
+  };
+
   const panchang = getPanchangSnapshot(selectedLocationId);
   const choghadiya = getDailyChoghadiya(selectedLocationId);
   const activityGuides = getPanchangActivityGuides(panchang, choghadiya);
   const activeGuide =
     activityGuides.find((item) => item.id === selectedActivityId) || activityGuides[0];
-
-  const currentLocation =
-    PANCHANG_LOCATIONS.find((loc) => loc.id === selectedLocationId) || PANCHANG_LOCATIONS[0];
 
   const rawSlots: ChoghadiyaSlot[] =
     choghadiyaPeriod === 'day' ? choghadiya.daySlots : choghadiya.nightSlots;
@@ -97,33 +177,31 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({ mode, onOpenBooking 
   return (
     <div className="bg-[#fbf7ef] text-[#2a1d17]">
       {/* Dawn Sindoor & Copper-Gold Temple Almanac Hero (Distinct from Midnight Navy Horoscope Hero) */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#4d0f10] via-[#6e1a13] to-[#2c0b09] border-b border-[#d4a24c]">
-        {/* Subtle Radiating Surya Sunrise Mandala Geometry */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-16 text-[#f8cf7a] opacity-25"
-        >
-          <SacredMandalaAccent className="w-[380px] h-[380px]" />
+      <section className="relative bg-gradient-to-br from-[#4d0f10] via-[#6e1a13] to-[#2c0b09] border-b border-[#d4a24c]">
+        {/* Clipped Background Radiating Surya Sunrise Mandala Geometry */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -right-16 -top-16 text-[#f8cf7a] opacity-25">
+            <SacredMandalaAccent className="w-[380px] h-[380px]" />
+          </div>
+          <svg
+            viewBox="0 0 1440 340"
+            preserveAspectRatio="xMidYMid slice"
+            className="h-full w-full opacity-50"
+            fill="none"
+          >
+            <defs>
+              <radialGradient id="panchangSunriseWash" cx="76%" cy="22%" r="46%">
+                <stop offset="0%" stopColor="#ffcf6b" stopOpacity="0.34" />
+                <stop offset="55%" stopColor="#b84a20" stopOpacity="0.12" />
+                <stop offset="100%" stopColor="#2c0b09" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            <rect width="1440" height="340" fill="url(#panchangSunriseWash)" />
+            <circle cx="1140" cy="94" r="145" stroke="#f5ce7c" strokeOpacity="0.24" strokeWidth="1" strokeDasharray="5 7" />
+            <circle cx="1140" cy="94" r="215" stroke="#e4a94f" strokeOpacity="0.14" strokeWidth="1" />
+            <path d="M0 292 Q 720 220 1440 292" stroke="#f2c872" strokeOpacity="0.22" strokeWidth="1" />
+          </svg>
         </div>
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 1440 340"
-          preserveAspectRatio="xMidYMid slice"
-          className="pointer-events-none absolute inset-0 h-full w-full opacity-50"
-          fill="none"
-        >
-          <defs>
-            <radialGradient id="panchangSunriseWash" cx="76%" cy="22%" r="46%">
-              <stop offset="0%" stopColor="#ffcf6b" stopOpacity="0.34" />
-              <stop offset="55%" stopColor="#b84a20" stopOpacity="0.12" />
-              <stop offset="100%" stopColor="#2c0b09" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          <rect width="1440" height="340" fill="url(#panchangSunriseWash)" />
-          <circle cx="1140" cy="94" r="145" stroke="#f5ce7c" strokeOpacity="0.24" strokeWidth="1" strokeDasharray="5 7" />
-          <circle cx="1140" cy="94" r="215" stroke="#e4a94f" strokeOpacity="0.14" strokeWidth="1" />
-          <path d="M0 292 Q 720 220 1440 292" stroke="#f2c872" strokeOpacity="0.22" strokeWidth="1" />
-        </svg>
 
         <div className="relative z-10 max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 pt-7 sm:pt-9 pb-7 space-y-6">
           <Breadcrumbs items={breadcrumbs} variant="dark" />
@@ -148,24 +226,120 @@ export const PanchangPage: React.FC<PanchangPageProps> = ({ mode, onOpenBooking 
               </p>
             </div>
 
-            {/* Interactive City Selector & Dedicated Mode Switch */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 self-start lg:self-auto">
-              <label className="flex items-center gap-2.5 rounded-xl border border-[#dfb164]/75 bg-[#2d0b0a]/90 px-3.5 py-2.5 text-xs text-[#fff8e9] shadow-sm">
-                <MapPin className="w-4 h-4 text-[#f8d47c] shrink-0" aria-hidden="true" />
-                <span className="font-semibold text-[#f8d47c] whitespace-nowrap">City:</span>
-                <select
-                  aria-label="Select City for Panchang Timings"
-                  value={selectedLocationId}
-                  onChange={(e) => setSelectedLocationId(e.target.value)}
-                  className="bg-transparent font-semibold text-[#fff8e9] focus:outline-none cursor-pointer pr-2"
-                >
-                  {PANCHANG_LOCATIONS.map((loc) => (
-                    <option key={loc.id} value={loc.id} className="bg-[#340c0c] text-[#fff8e9]">
-                      {loc.name}, {loc.state}
-                    </option>
-                  ))}
-                </select>
-              </label>
+            {/* Searchable City Autocomplete Input & Dedicated Mode Switch */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 self-start lg:self-auto w-full sm:w-auto">
+              <div ref={cityComboboxRef} className="relative w-full sm:w-[295px]">
+                <div className="flex items-center gap-2 rounded-xl border border-[#dfb164]/80 bg-[#2d0b0a]/95 px-3 py-2 text-xs text-[#fff8e9] shadow-sm focus-within:border-[#fae091] focus-within:ring-1 focus-within:ring-[#fae091]/60">
+                  <MapPin className="w-4 h-4 text-[#f8d47c] shrink-0" aria-hidden="true" />
+                  <label htmlFor="panchang-city-search" className="font-semibold text-[#f8d47c] whitespace-nowrap shrink-0">
+                    City:
+                  </label>
+                  <input
+                    ref={cityInputRef}
+                    id="panchang-city-search"
+                    type="text"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded={isCitySuggestionsOpen}
+                    aria-controls="panchang-city-suggestions"
+                    aria-activedescendant={
+                      isCitySuggestionsOpen && citySuggestions[highlightedCityIndex]
+                        ? `city-option-${citySuggestions[highlightedCityIndex].id}`
+                        : undefined
+                    }
+                    placeholder="Type city name (e.g. New Delhi)"
+                    value={cityInputValue}
+                    onFocus={(e) => {
+                      setIsCitySuggestionsOpen(true);
+                      setHighlightedCityIndex(0);
+                      e.currentTarget.select();
+                    }}
+                    onChange={(e) => {
+                      setCityInputValue(e.target.value);
+                      setHasTypedCityQuery(true);
+                      setIsCitySuggestionsOpen(true);
+                      setHighlightedCityIndex(0);
+                    }}
+                    onKeyDown={handleCityInputKeyDown}
+                    className="w-full min-w-0 bg-transparent font-semibold text-[#fff8e9] placeholder-[#cbb497] focus:outline-none py-0.5"
+                  />
+                  {cityInputValue ? (
+                    <button
+                      type="button"
+                      onClick={handleClearCityInput}
+                      aria-label="Clear city search"
+                      className="inline-flex h-5 w-5 items-center justify-center rounded-md text-[#e7cda1] hover:bg-white/10 hover:text-[#fffcf4] cursor-pointer shrink-0"
+                    >
+                      <X className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  ) : (
+                    <Search className="w-3.5 h-3.5 text-[#cbb497] shrink-0" aria-hidden="true" />
+                  )}
+                </div>
+
+                {isCitySuggestionsOpen && (
+                  <div
+                    id="panchang-city-suggestions"
+                    role="listbox"
+                    aria-label="Matching Indian cities"
+                    className="absolute left-0 right-0 top-full mt-2 z-40 max-h-72 overflow-y-auto rounded-xl border border-[#cfa053] bg-[#2a0909] py-1.5 shadow-[0_18px_38px_-10px_rgba(20,4,4,0.7)]"
+                  >
+                    <div className="px-3 py-1.5 border-b border-[#cfa053]/25 flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.14em] text-[#e7c888]">
+                      <span>{hasTypedCityQuery ? 'Matching Cities' : 'Popular Cities — Type to Search'}</span>
+                      <span>{citySuggestions.length} shown</span>
+                    </div>
+
+                    {citySuggestions.length > 0 ? (
+                      citySuggestions.map((loc, idx) => {
+                        const isSelected = loc.id === selectedLocationId;
+                        const isHighlighted = idx === highlightedCityIndex;
+                        return (
+                          <button
+                            key={loc.id}
+                            id={`city-option-${loc.id}`}
+                            type="button"
+                            role="option"
+                            aria-selected={isSelected}
+                            onMouseEnter={() => setHighlightedCityIndex(idx)}
+                            onMouseDown={(e) => {
+                              e.preventDefault();
+                              handleSelectCity(loc);
+                            }}
+                            className={`w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer ${
+                              isHighlighted
+                                ? 'bg-[#5c1614] text-[#fffcf4]'
+                                : 'text-[#f6e8d4] hover:bg-[#49110f]'
+                            }`}
+                          >
+                            <span className="min-w-0 truncate">
+                              <strong className="font-semibold text-[#fff8e9]">{loc.name}</strong>
+                              <span className="text-[#d9bfa1]">, {loc.state}</span>
+                            </span>
+                            {isSelected && (
+                              <Check className="w-3.5 h-3.5 text-[#f8d47c] shrink-0" aria-hidden="true" />
+                            )}
+                          </button>
+                        );
+                      })
+                    ) : (
+                      <div className="px-3.5 py-3 text-xs text-[#e9d2b5]">
+                        No exact city match for “{cityInputValue.trim()}”. Try typing a major nearby city such as{' '}
+                        <button
+                          type="button"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            handleSelectCity(PANCHANG_LOCATIONS[0]);
+                          }}
+                          className="font-semibold text-[#fae091] underline cursor-pointer"
+                        >
+                          New Delhi
+                        </button>
+                        , Jaipur, Lucknow, or Mumbai.
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
 
               {mode === 'hub' ? (
                 <AppLink

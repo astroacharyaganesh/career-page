@@ -47,15 +47,99 @@ export interface PanchangDaySnapshot {
 
 export const PANCHANG_LOCATIONS: PanchangLocation[] = [
   { id: 'new-delhi', name: 'New Delhi', state: 'Delhi NCR', offsetMinutes: 0 },
+  { id: 'noida', name: 'Noida', state: 'Uttar Pradesh', offsetMinutes: -1 },
+  { id: 'gurugram', name: 'Gurugram', state: 'Haryana', offsetMinutes: 1 },
   { id: 'ghaziabad', name: 'Ghaziabad (Indirapuram)', state: 'Uttar Pradesh', offsetMinutes: -1 },
+  { id: 'faridabad', name: 'Faridabad', state: 'Haryana', offsetMinutes: 0 },
   { id: 'jaipur', name: 'Jaipur', state: 'Rajasthan', offsetMinutes: 6 },
   { id: 'varanasi', name: 'Varanasi', state: 'Uttar Pradesh', offsetMinutes: -23 },
   { id: 'mumbai', name: 'Mumbai', state: 'Maharashtra', offsetMinutes: 29 },
   { id: 'bengaluru', name: 'Bengaluru', state: 'Karnataka', offsetMinutes: 18 },
   { id: 'hyderabad', name: 'Hyderabad', state: 'Telangana', offsetMinutes: 14 },
   { id: 'chennai', name: 'Chennai', state: 'Tamil Nadu', offsetMinutes: 8 },
-  { id: 'kolkata', name: 'Kolkata', state: 'West Bengal', offsetMinutes: -44 }
+  { id: 'kolkata', name: 'Kolkata', state: 'West Bengal', offsetMinutes: -44 },
+  { id: 'pune', name: 'Pune', state: 'Maharashtra', offsetMinutes: 26 },
+  { id: 'ahmedabad', name: 'Ahmedabad', state: 'Gujarat', offsetMinutes: 24 },
+  { id: 'surat', name: 'Surat', state: 'Gujarat', offsetMinutes: 27 },
+  { id: 'vadodara', name: 'Vadodara', state: 'Gujarat', offsetMinutes: 23 },
+  { id: 'rajkot', name: 'Rajkot', state: 'Gujarat', offsetMinutes: 30 },
+  { id: 'lucknow', name: 'Lucknow', state: 'Uttar Pradesh', offsetMinutes: -15 },
+  { id: 'kanpur', name: 'Kanpur', state: 'Uttar Pradesh', offsetMinutes: -12 },
+  { id: 'prayagraj', name: 'Prayagraj', state: 'Uttar Pradesh', offsetMinutes: -19 },
+  { id: 'ayodhya', name: 'Ayodhya', state: 'Uttar Pradesh', offsetMinutes: -20 },
+  { id: 'mathura', name: 'Mathura', state: 'Uttar Pradesh', offsetMinutes: -2 },
+  { id: 'agra', name: 'Agra', state: 'Uttar Pradesh', offsetMinutes: -3 },
+  { id: 'meerut', name: 'Meerut', state: 'Uttar Pradesh', offsetMinutes: -2 },
+  { id: 'gorakhpur', name: 'Gorakhpur', state: 'Uttar Pradesh', offsetMinutes: -25 },
+  { id: 'chandigarh', name: 'Chandigarh', state: 'Chandigarh & Punjab', offsetMinutes: 2 },
+  { id: 'amritsar', name: 'Amritsar', state: 'Punjab', offsetMinutes: 9 },
+  { id: 'ludhiana', name: 'Ludhiana', state: 'Punjab', offsetMinutes: 5 },
+  { id: 'jalandhar', name: 'Jalandhar', state: 'Punjab', offsetMinutes: 7 },
+  { id: 'dehradun', name: 'Dehradun', state: 'Uttarakhand', offsetMinutes: -3 },
+  { id: 'haridwar', name: 'Haridwar', state: 'Uttarakhand', offsetMinutes: -4 },
+  { id: 'rishikesh', name: 'Rishikesh', state: 'Uttarakhand', offsetMinutes: -4 },
+  { id: 'shimla', name: 'Shimla', state: 'Himachal Pradesh', offsetMinutes: 0 },
+  { id: 'jammu', name: 'Jammu', state: 'Jammu & Kashmir', offsetMinutes: 9 },
+  { id: 'srinagar', name: 'Srinagar', state: 'Jammu & Kashmir', offsetMinutes: 10 },
+  { id: 'udaipur', name: 'Udaipur', state: 'Rajasthan', offsetMinutes: 14 },
+  { id: 'jodhpur', name: 'Jodhpur', state: 'Rajasthan', offsetMinutes: 17 },
+  { id: 'kota', name: 'Kota', state: 'Rajasthan', offsetMinutes: 6 },
+  { id: 'bhopal', name: 'Bhopal', state: 'Madhya Pradesh', offsetMinutes: 5 },
+  { id: 'indore', name: 'Indore', state: 'Madhya Pradesh', offsetMinutes: 10 },
+  { id: 'ujjain', name: 'Ujjain', state: 'Madhya Pradesh', offsetMinutes: 11 },
+  { id: 'gwalior', name: 'Gwalior', state: 'Madhya Pradesh', offsetMinutes: -4 },
+  { id: 'jabalpur', name: 'Jabalpur', state: 'Madhya Pradesh', offsetMinutes: -8 },
+  { id: 'raipur', name: 'Raipur', state: 'Chhattisgarh', offsetMinutes: -14 },
+  { id: 'patna', name: 'Patna', state: 'Bihar', offsetMinutes: -32 },
+  { id: 'gaya', name: 'Gaya', state: 'Bihar', offsetMinutes: -31 },
+  { id: 'ranchi', name: 'Ranchi', state: 'Jharkhand', offsetMinutes: -33 },
+  { id: 'jamshedpur', name: 'Jamshedpur', state: 'Jharkhand', offsetMinutes: -36 },
+  { id: 'bhubaneswar', name: 'Bhubaneswar', state: 'Odisha', offsetMinutes: -30 },
+  { id: 'puri', name: 'Puri', state: 'Odisha', offsetMinutes: -31 },
+  { id: 'guwahati', name: 'Guwahati', state: 'Assam', offsetMinutes: -58 },
+  { id: 'nagpur', name: 'Nagpur', state: 'Maharashtra', offsetMinutes: 2 },
+  { id: 'nashik', name: 'Nashik', state: 'Maharashtra', offsetMinutes: 25 },
+  { id: 'visakhapatnam', name: 'Visakhapatnam', state: 'Andhra Pradesh', offsetMinutes: -19 },
+  { id: 'vijayawada', name: 'Vijayawada', state: 'Andhra Pradesh', offsetMinutes: -8 },
+  { id: 'tirupati', name: 'Tirupati', state: 'Andhra Pradesh', offsetMinutes: 6 },
+  { id: 'coimbatore', name: 'Coimbatore', state: 'Tamil Nadu', offsetMinutes: 16 },
+  { id: 'madurai', name: 'Madurai', state: 'Tamil Nadu', offsetMinutes: 12 },
+  { id: 'kochi', name: 'Kochi', state: 'Kerala', offsetMinutes: 22 },
+  { id: 'thiruvananthapuram', name: 'Thiruvananthapuram', state: 'Kerala', offsetMinutes: 21 },
+  { id: 'mysuru', name: 'Mysuru', state: 'Karnataka', offsetMinutes: 19 },
+  { id: 'mangaluru', name: 'Mangaluru', state: 'Karnataka', offsetMinutes: 25 },
+  { id: 'goa-panaji', name: 'Panaji (Goa)', state: 'Goa', offsetMinutes: 28 }
 ];
+
+export function searchPanchangLocations(query: string, limit: number = 10): PanchangLocation[] {
+  const normalized = query.trim().toLowerCase();
+  if (!normalized) {
+    return PANCHANG_LOCATIONS.slice(0, limit);
+  }
+
+  const startsWithCity: PanchangLocation[] = [];
+  const wordMatchCity: PanchangLocation[] = [];
+  const containsCity: PanchangLocation[] = [];
+  const stateMatch: PanchangLocation[] = [];
+
+  for (const loc of PANCHANG_LOCATIONS) {
+    const nameLower = loc.name.toLowerCase();
+    const stateLower = loc.state.toLowerCase();
+    const fullLower = `${nameLower}, ${stateLower}`;
+
+    if (nameLower.startsWith(normalized)) {
+      startsWithCity.push(loc);
+    } else if (nameLower.includes(` ${normalized}`) || nameLower.includes(`(${normalized}`)) {
+      wordMatchCity.push(loc);
+    } else if (nameLower.includes(normalized)) {
+      containsCity.push(loc);
+    } else if (stateLower.includes(normalized) || fullLower.includes(normalized)) {
+      stateMatch.push(loc);
+    }
+  }
+
+  return [...startsWithCity, ...wordMatchCity, ...containsCity, ...stateMatch].slice(0, limit);
+}
 
 const IST_MONTH_NAMES = [
   'January',
