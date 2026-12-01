@@ -161,7 +161,20 @@ const CONSULTATION_MODES: { label: ConsultationMode; icon: 'office' | 'phone' | 
   { label: 'Video', icon: 'video' }
 ];
 
-const ZODIAC_GLYPHS = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
+const ZODIAC_GLYPHS = [
+  '♈\uFE0E',
+  '♉\uFE0E',
+  '♊\uFE0E',
+  '♋\uFE0E',
+  '♌\uFE0E',
+  '♍\uFE0E',
+  '♎\uFE0E',
+  '♏\uFE0E',
+  '♐\uFE0E',
+  '♑\uFE0E',
+  '♒\uFE0E',
+  '♓\uFE0E'
+];
 
 const LaurelHalfSvg: React.FC<{ side: 'left' | 'right'; colorClass?: string }> = ({
   side,
@@ -383,22 +396,25 @@ export const AstrologersPage: React.FC<AstrologersPageProps> = ({ onOpenBooking 
             <div className="lg:col-span-6 flex flex-col items-center justify-end">
               <ScrollParallax
                 yRange={12}
-                className="relative w-[270px] h-[250px] sm:w-[340px] sm:h-[310px] lg:w-[390px] lg:h-[345px] mx-auto flex items-end justify-center"
+                className="relative w-[280px] h-[270px] sm:w-[350px] sm:h-[330px] lg:w-[400px] lg:h-[375px] mx-auto"
               >
-                <div className="pointer-events-none absolute inset-x-0 top-0 mx-auto w-[250px] h-[250px] sm:w-[310px] sm:h-[310px] lg:w-[355px] lg:h-[355px]">
-                  <ZodiacChakraBackdrop />
-                </div>
+                <div className="relative w-full h-full flex items-end justify-center">
+                  <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[270px] h-[270px] sm:w-[330px] sm:h-[330px] lg:w-[375px] lg:h-[375px]">
+                    <ZodiacChakraBackdrop />
+                  </div>
 
-                <div className="relative z-10 w-[235px] sm:w-[295px] lg:w-[335px] h-full flex items-end justify-center">
-                  <img
-                    src={hanishPortrait}
-                    alt="Acharya Hanish Bagga, Founder and Lead Mentor at Acharya Ganesh"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-contain object-bottom drop-shadow-[0_14px_30px_rgba(0,0,0,0.65)]"
-                  />
+                  <div className="relative z-10 w-[240px] sm:w-[295px] lg:w-[340px] h-[94%] mx-auto flex items-end justify-center">
+                    <img
+                      src={hanishPortrait}
+                      alt="Acharya Hanish Bagga, Founder and Lead Mentor at Acharya Ganesh"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-contain object-bottom translate-x-[3%] drop-shadow-[0_14px_30px_rgba(0,0,0,0.65)]"
+                    />
+                  </div>
+
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#08152E] via-[#08152E]/65 to-transparent"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-12 bg-gradient-to-t from-[#08152E] via-[#08152E]/65 to-transparent"
                   />
                 </div>
               </ScrollParallax>
@@ -662,56 +678,79 @@ export const AstrologersPage: React.FC<AstrologersPageProps> = ({ onOpenBooking 
               </figure>
             </ScrollReveal>
 
-            {/* Session Breakdown & Direct Selection */}
+            {/* High-Conversion Outcome Content & Direct Booking CTA */}
             <ScrollReveal variant="up" delay="75" className="lg:col-span-6 space-y-5">
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#7A131D]">
-                  Personalised Kundli Counsel
+                  Clarity Over Confusion
                 </p>
                 <h3 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#2E1A11] leading-snug">
-                  Dedicated Team Sessions Tailored to Your Questions
+                  Stop Guessing Important Decisions—Get Clear Vedic Direction
                 </h3>
                 <p className="text-sm sm:text-base text-[#4A3525] leading-relaxed">
-                  Whether you need clarity on a single urgent decision or a detailed 45-minute life and career review, our
-                  panel examines your birth chart manually using classical Parashari, Dashamsha, and Lal Kitab principles.
+                  Facing uncertainty in career growth, business timing, marriage compatibility, or financial stability?
+                  One focused session with our trained astrologers pinpoints the planetary reason behind your situation and
+                  gives you a clear, confident path forward.
                 </p>
               </div>
 
-              <div className="space-y-2.5">
-                {CONSULTATION_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => openTeamConsultationModal(undefined, opt.id)}
-                    className="w-full text-left rounded-xl bg-[#FDF9F0] border border-[#DFBE76] hover:border-[#7A131D] px-4 py-3 flex items-center justify-between gap-4 transition-all hover:shadow-md cursor-pointer group"
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {[
+                  {
+                    title: 'Exact Timing Windows',
+                    desc: 'Know when to act, switch roles, launch, or pause based on your running Dasha.'
+                  },
+                  {
+                    title: 'Root-Cause Kundli Reading',
+                    desc: 'Honest, manual chart analysis without automated software printouts.'
+                  },
+                  {
+                    title: 'Practical, Doable Remedies',
+                    desc: 'Simple everyday remedies—no expensive rituals or fear-driven advice.'
+                  },
+                  {
+                    title: '100% Private & Supported',
+                    desc: 'Strict confidentiality with coordinator callback within 1 hour of booking.'
+                  }
+                ].map((point) => (
+                  <div
+                    key={point.title}
+                    className="rounded-xl bg-[#FDF9F0] border border-[#DFBE76] p-3.5 space-y-1 shadow-[0_6px_16px_-12px_rgba(92,46,10,0.2)]"
                   >
-                    <div>
-                      <div className="font-serif-display text-base sm:text-lg font-bold text-[#2E1A11] group-hover:text-[#7A131D] transition-colors">
-                        {opt.title}
-                      </div>
-                      <div className="text-xs sm:text-sm text-[#5A4230]">{opt.description}</div>
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-[#7A131D] shrink-0" />
+                      <h4 className="font-serif-display text-sm sm:text-[15px] font-bold text-[#2E1A11]">
+                        {point.title}
+                      </h4>
                     </div>
-                    <div className="shrink-0 rounded-lg bg-[#FBE5AF] border border-[#E5B84B] px-3 py-1.5 font-serif-display text-sm sm:text-base font-bold text-[#7A131D] tabular-nums">
-                      {opt.price}
-                    </div>
-                  </button>
+                    <p className="text-xs text-[#5A4230] leading-relaxed pl-6">{point.desc}</p>
+                  </div>
                 ))}
+              </div>
+
+              <div className="rounded-xl bg-[#EFE0BE]/65 border border-[#D8B264] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#4A2510] tabular-nums">
+                <span>40,000+ Consultations Completed</span>
+                <span className="hidden sm:inline text-[#C88F26]">•</span>
+                <span>4.9/5 Google Rating</span>
+                <span className="hidden sm:inline text-[#C88F26]">•</span>
+                <span>Slots Available Today</span>
               </div>
 
               <div className="pt-1 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => openTeamConsultationModal()}
-                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#650F17] via-[#891621] to-[#650F17] hover:brightness-110 text-white text-sm font-semibold inline-flex items-center gap-2 shadow-md transition-all cursor-pointer"
+                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#650F17] via-[#891621] to-[#650F17] hover:brightness-110 active:scale-[0.98] text-white text-sm font-semibold inline-flex items-center gap-2 shadow-md transition-all cursor-pointer"
                 >
-                  <span>Book Team Consultation</span>
+                  <span>Book Your Private Consultation</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
                 <a
-                  href="#choose-consultation"
-                  className="px-5 py-3 rounded-xl border border-[#C88F26] bg-[#FDF9F0] text-sm font-semibold text-[#6B121B] hover:bg-[#F7E7C4] transition-colors"
+                  href="tel:+917300004325"
+                  className="px-5 py-3 rounded-xl border border-[#C88F26] bg-[#FDF9F0] text-sm font-semibold text-[#6B121B] hover:bg-[#F7E7C4] transition-colors inline-flex items-center gap-2"
                 >
-                  Compare Modes
+                  <Phone className="w-4 h-4" />
+                  <span>Call +91 73000-04325</span>
                 </a>
               </div>
             </ScrollReveal>
