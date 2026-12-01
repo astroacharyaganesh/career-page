@@ -52,11 +52,33 @@ interface ConsultationOption {
 type ConsultationMode = 'Office (Indirapuram)' | 'Phone' | 'Video';
 
 const HERO_PILLARS = [
-  { id: 'trained', label: 'Trained &\nCertified', icon: 'award' as const },
-  { id: 'experience', label: 'Real\nExperience', icon: 'star' as const },
-  { id: 'confidential', label: 'Confidential\nConsultations', icon: 'lock' as const },
-  { id: 'remedies', label: 'Practical\nRemedies', icon: 'sparkles' as const }
+  {
+    id: 'trained',
+    title: 'Trained & Certified',
+    subtitle: 'Classical Vedic scholars',
+    icon: 'award' as const
+  },
+  {
+    id: 'experience',
+    title: 'Real Experience',
+    subtitle: '40,000+ chart readings',
+    icon: 'star' as const
+  },
+  {
+    id: 'confidential',
+    title: 'Confidential Counsel',
+    subtitle: '100% private sessions',
+    icon: 'lock' as const
+  },
+  {
+    id: 'remedies',
+    title: 'Practical Remedies',
+    subtitle: 'Simple & doable steps',
+    icon: 'sparkles' as const
+  }
 ];
+
+const TEAM_POSTER_IMAGE = '/assets/aistudio/WhatsApp_Image_2026-12-01_at_5.06.39_PM_5eda1958.jpeg';
 
 const COMMITMENT_ITEMS = [
   { id: 'accurate', label: 'Accurate Analysis', icon: 'target' as const },
@@ -296,86 +318,153 @@ export const AstrologersPage: React.FC<AstrologersPageProps> = ({ onOpenBooking 
     <main className="flex-1 bg-[#FAF1E2] text-[#2B1B12] relative">
       <ScrollProgressThread />
 
-      {/* 1. DARK CELESTIAL HERO BANNER */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#071124] via-[#0F2449] to-[#08152E] text-white border-b-2 border-[#D4A446]/60">
-        {/* Atmospheric celestial radial highlights & subtle star dust */}
+      {/* 1. CENTERED DARK CELESTIAL HERO BANNER */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#071124] via-[#0F2449] to-[#08152E] text-white border-b-2 border-[#D4A446]/60">
+        {/* Centered celestial aura & fine starfield */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_52%_75%_at_76%_48%,rgba(242,190,71,0.22),transparent_68%),radial-gradient(circle_at_14%_20%,rgba(110,160,255,0.14),transparent_48%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_62%_at_50%_58%,rgba(242,190,71,0.22),transparent_70%),radial-gradient(circle_at_15%_20%,rgba(110,160,255,0.12),transparent_48%),radial-gradient(circle_at_85%_20%,rgba(110,160,255,0.12),transparent_48%)]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-35 bg-[radial-gradient(#FFE8A3_1px,transparent_1px)] [background-size:36px_36px]"
+          className="pointer-events-none absolute inset-0 opacity-30 bg-[radial-gradient(#FFE8A3_1px,transparent_1px)] [background-size:36px_36px]"
         />
 
-        <div className="relative z-10 max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-10 sm:pt-10 sm:pb-12 lg:py-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
-            {/* Left Copy & Feature Pillars */}
-            <div className="lg:col-span-7 space-y-4 sm:space-y-5 text-center lg:text-left">
-              <div className="space-y-1">
-                <p className="font-serif-display text-2xl sm:text-3xl lg:text-[34px] font-bold tracking-tight text-white/95">
-                  Meet Our
-                </p>
-                <h1 className="font-serif-display text-4xl sm:text-5xl lg:text-[62px] leading-[1.03] font-bold bg-gradient-to-b from-[#FFF1B8] via-[#F2BE47] to-[#D48D1A] bg-clip-text text-transparent drop-shadow-[0_4px_16px_rgba(0,0,0,0.45)]">
-                  Astrologers
-                </h1>
-              </div>
-
-              <div className="inline-flex items-center justify-center rounded-md bg-gradient-to-r from-[#F9D86B] via-[#EAB63B] to-[#D79922] px-4 py-1.5 sm:px-5 sm:py-2 shadow-[0_6px_18px_rgba(234,182,59,0.28)]">
-                <span className="text-sm sm:text-base lg:text-lg font-bold tracking-tight text-[#2B1206]">
-                  A Trusted &amp; Trained Consultation Team
-                </span>
-              </div>
-
-              <p className="text-sm sm:text-base lg:text-[17px] leading-relaxed text-[#EFF2F7] max-w-xl mx-auto lg:mx-0">
-                Get personalised guidance from <strong className="text-[#FCE08B] font-semibold">Hanish Bagga</strong> and our
-                certified team of Vedic Astrology experts.
-              </p>
-
-              {/* 4 Hero Pillar Boxes */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1 max-w-2xl mx-auto lg:mx-0">
-                {HERO_PILLARS.map((pillar) => (
-                  <div
-                    key={pillar.id}
-                    className="rounded-xl bg-[#0D1E42]/80 border border-[#D4A446]/45 px-3 py-3.5 flex flex-col items-center justify-center text-center gap-2 shadow-[inset_0_1px_0_rgba(255,232,158,0.16)]"
-                  >
-                    <span className="w-8 h-8 rounded-full bg-[#E5B84B]/15 border border-[#E5B84B]/40 flex items-center justify-center text-[#F6D277]">
-                      {pillar.icon === 'award' && <Award className="w-4 h-4" />}
-                      {pillar.icon === 'star' && <Star className="w-4 h-4" />}
-                      {pillar.icon === 'lock' && <Lock className="w-4 h-4" />}
-                      {pillar.icon === 'sparkles' && <Sparkles className="w-4 h-4" />}
-                    </span>
-                    <span className="text-xs sm:text-[13px] font-semibold leading-snug text-white whitespace-pre-line">
-                      {pillar.label}
-                    </span>
-                  </div>
-                ))}
-              </div>
+        <div className="relative z-10 max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-10 sm:pt-10 sm:pb-12 lg:pt-11 lg:pb-12">
+          {/* Centered Top Typography Header */}
+          <div className="text-center max-w-3xl mx-auto space-y-3 sm:space-y-3.5">
+            <div className="flex items-center justify-center gap-3 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-[#F5CC65]/90">
+              <span className="hidden sm:block h-px w-10 bg-gradient-to-r from-transparent to-[#D4A446]" aria-hidden="true" />
+              <span>Acharya Ganesh · Vedic Counsel</span>
+              <span className="hidden sm:block h-px w-10 bg-gradient-to-l from-transparent to-[#D4A446]" aria-hidden="true" />
             </div>
 
-            {/* Right Portrait with Rotating Vedic Chakra Wheel */}
-            <div className="lg:col-span-5 relative flex items-end justify-center pt-2 lg:pt-0">
+            <h1 className="font-serif-display text-3xl sm:text-5xl lg:text-[56px] leading-[1.06] font-bold tracking-tight">
+              <span className="text-white/95">Meet Our </span>
+              <span className="bg-gradient-to-b from-[#FFF2BE] via-[#F2BE47] to-[#D48D1A] bg-clip-text text-transparent drop-shadow-[0_4px_16px_rgba(0,0,0,0.45)]">
+                Astrologers
+              </span>
+            </h1>
+
+            <div className="inline-flex items-center justify-center rounded-md bg-gradient-to-r from-[#F9D86B] via-[#EAB63B] to-[#D79922] px-4 py-1.5 sm:px-5 sm:py-1.5 shadow-[0_6px_18px_rgba(234,182,59,0.28)]">
+              <span className="text-xs sm:text-sm lg:text-base font-bold tracking-tight text-[#2B1206]">
+                A Trusted &amp; Trained Consultation Team
+              </span>
+            </div>
+
+            <p className="text-sm sm:text-base lg:text-[17px] leading-relaxed text-[#EFF2F7] max-w-xl mx-auto pt-0.5">
+              Get personalised guidance from <strong className="text-[#FCE08B] font-semibold">Hanish Bagga</strong> and our
+              certified team of Vedic Astrology experts.
+            </p>
+          </div>
+
+          {/* Centered Portrait Stage Flanked Symmetrically by 4 Pillars */}
+          <div className="mt-6 sm:mt-8 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-5">
+            {/* Desktop Left Wing (2 Pillars) */}
+            <div className="hidden lg:flex lg:col-span-3 flex-col gap-3.5">
+              {HERO_PILLARS.slice(0, 2).map((pillar) => (
+                <div
+                  key={pillar.id}
+                  className="rounded-xl bg-[#0D1E42]/85 border border-[#D4A446]/45 px-4 py-3.5 flex items-center gap-3.5 shadow-[inset_0_1px_0_rgba(255,232,158,0.14)] backdrop-blur-xs"
+                >
+                  <span className="w-10 h-10 rounded-full bg-[#E5B84B]/15 border border-[#E5B84B]/45 flex items-center justify-center text-[#F6D277] shrink-0">
+                    {pillar.icon === 'award' && <Award className="w-4.5 h-4.5" />}
+                    {pillar.icon === 'star' && <Star className="w-4.5 h-4.5" />}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-white leading-snug">{pillar.title}</div>
+                    <div className="text-xs text-[#D6DFEE] leading-snug">{pillar.subtitle}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Center Focal Portrait + Glowing Vedic Chakra */}
+            <div className="lg:col-span-6 flex flex-col items-center justify-end">
               <ScrollParallax
-                yRange={14}
-                className="relative w-[270px] h-[270px] sm:w-[340px] sm:h-[340px] lg:w-[380px] lg:h-[380px] flex items-center justify-center"
+                yRange={12}
+                className="relative w-[270px] h-[250px] sm:w-[340px] sm:h-[310px] lg:w-[390px] lg:h-[345px] mx-auto flex items-end justify-center"
               >
-                <div className="absolute inset-0">
+                <div className="pointer-events-none absolute inset-x-0 top-0 mx-auto w-[250px] h-[250px] sm:w-[310px] sm:h-[310px] lg:w-[355px] lg:h-[355px]">
                   <ZodiacChakraBackdrop />
                 </div>
 
-                <div className="relative z-10 w-[84%] h-[94%] flex items-end justify-center overflow-hidden rounded-b-full">
+                <div className="relative z-10 w-[235px] sm:w-[295px] lg:w-[335px] h-full flex items-end justify-center">
                   <img
                     src={hanishPortrait}
                     alt="Acharya Hanish Bagga, Founder and Lead Mentor at Acharya Ganesh"
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-contain object-bottom drop-shadow-[0_12px_28px_rgba(0,0,0,0.6)]"
+                    className="w-full h-full object-contain object-bottom drop-shadow-[0_14px_30px_rgba(0,0,0,0.65)]"
                   />
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#091834] via-[#091834]/55 to-transparent"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#08152E] via-[#08152E]/65 to-transparent"
                   />
                 </div>
               </ScrollParallax>
+
+              {/* Golden Horizon Accent + Primary Hero Action */}
+              <div className="relative z-20 w-full max-w-md border-t border-[#D4A446]/55 pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => openTeamConsultationModal()}
+                  className="w-full sm:w-auto px-6 py-2.5 rounded-lg bg-gradient-to-r from-[#FAD96D] via-[#E8AA2C] to-[#FAD96D] hover:brightness-105 active:scale-[0.98] text-[#2B1206] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(242,190,71,0.3)] transition-all cursor-pointer"
+                >
+                  <Calendar className="w-4 h-4" />
+                  <span>Book Consultation Now</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+                <a
+                  href="#choose-consultation"
+                  className="text-xs sm:text-sm font-semibold text-[#FCE08B] hover:text-white underline underline-offset-4 transition-colors"
+                >
+                  View Session Plans
+                </a>
+              </div>
+            </div>
+
+            {/* Desktop Right Wing (2 Pillars) */}
+            <div className="hidden lg:flex lg:col-span-3 flex-col gap-3.5">
+              {HERO_PILLARS.slice(2, 4).map((pillar) => (
+                <div
+                  key={pillar.id}
+                  className="rounded-xl bg-[#0D1E42]/85 border border-[#D4A446]/45 px-4 py-3.5 flex items-center gap-3.5 shadow-[inset_0_1px_0_rgba(255,232,158,0.14)] backdrop-blur-xs"
+                >
+                  <span className="w-10 h-10 rounded-full bg-[#E5B84B]/15 border border-[#E5B84B]/45 flex items-center justify-center text-[#F6D277] shrink-0">
+                    {pillar.icon === 'lock' && <Lock className="w-4.5 h-4.5" />}
+                    {pillar.icon === 'sparkles' && <Sparkles className="w-4.5 h-4.5" />}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-white leading-snug">{pillar.title}</div>
+                    <div className="text-xs text-[#D6DFEE] leading-snug">{pillar.subtitle}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Mobile/Tablet Unified 4-Pillar Grid */}
+            <div className="grid grid-cols-2 gap-3 max-w-xl mx-auto w-full lg:hidden">
+              {HERO_PILLARS.map((pillar) => (
+                <div
+                  key={pillar.id}
+                  className="rounded-xl bg-[#0D1E42]/85 border border-[#D4A446]/45 px-3 py-3 flex items-center gap-2.5 text-left"
+                >
+                  <span className="w-8 h-8 rounded-full bg-[#E5B84B]/15 border border-[#E5B84B]/40 flex items-center justify-center text-[#F6D277] shrink-0">
+                    {pillar.icon === 'award' && <Award className="w-4 h-4" />}
+                    {pillar.icon === 'star' && <Star className="w-4 h-4" />}
+                    {pillar.icon === 'lock' && <Lock className="w-4 h-4" />}
+                    {pillar.icon === 'sparkles' && <Sparkles className="w-4 h-4" />}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-xs sm:text-[13px] font-bold text-white leading-tight">
+                      {pillar.title}
+                    </div>
+                    <div className="text-[11px] text-[#D6DFEE] leading-tight mt-0.5">
+                      {pillar.subtitle}
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
@@ -548,8 +637,90 @@ export const AstrologersPage: React.FC<AstrologersPageProps> = ({ onOpenBooking 
         </div>
       </section>
 
+      {/* 4B. CONSULTATION WITH ACHARYA GANESH TEAM — DEDICATED VISUAL SHOWCASE */}
+      <section className="py-12 sm:py-16 bg-[#F6EAD4] border-b border-[#E3CCA0]">
+        <div className="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
+          <ScrollReveal variant="up">
+            <div className="space-y-2.5 text-center">
+              <GoldDividerHeading>Consultation With Acharya Ganesh Team</GoldDividerHeading>
+              <p className="text-sm sm:text-base text-[#4A3525] max-w-2xl mx-auto">
+                Structured one-on-one Vedic Astrology sessions guided by Hanish Bagga’s methodology and dedicated panel.
+              </p>
+            </div>
+          </ScrollReveal>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* Additional Image Gallery Frame */}
+            <ScrollReveal variant="scale" className="lg:col-span-6">
+              <figure className="max-w-[460px] mx-auto rounded-2xl bg-[#18110C] border-2 border-[#D8A543] shadow-[0_20px_44px_-16px_rgba(92,46,10,0.35)] overflow-hidden">
+                <img
+                  src={TEAM_POSTER_IMAGE}
+                  alt="Consultation with Acharya Ganesh Team featuring Hanish Bagga and certified Vedic astrologers with session plans"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-auto block"
+                />
+              </figure>
+            </ScrollReveal>
+
+            {/* Session Breakdown & Direct Selection */}
+            <ScrollReveal variant="up" delay="75" className="lg:col-span-6 space-y-5">
+              <div className="space-y-2">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#7A131D]">
+                  Personalised Kundli Counsel
+                </p>
+                <h3 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#2E1A11] leading-snug">
+                  Dedicated Team Sessions Tailored to Your Questions
+                </h3>
+                <p className="text-sm sm:text-base text-[#4A3525] leading-relaxed">
+                  Whether you need clarity on a single urgent decision or a detailed 45-minute life and career review, our
+                  panel examines your birth chart manually using classical Parashari, Dashamsha, and Lal Kitab principles.
+                </p>
+              </div>
+
+              <div className="space-y-2.5">
+                {CONSULTATION_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => openTeamConsultationModal(undefined, opt.id)}
+                    className="w-full text-left rounded-xl bg-[#FDF9F0] border border-[#DFBE76] hover:border-[#7A131D] px-4 py-3 flex items-center justify-between gap-4 transition-all hover:shadow-md cursor-pointer group"
+                  >
+                    <div>
+                      <div className="font-serif-display text-base sm:text-lg font-bold text-[#2E1A11] group-hover:text-[#7A131D] transition-colors">
+                        {opt.title}
+                      </div>
+                      <div className="text-xs sm:text-sm text-[#5A4230]">{opt.description}</div>
+                    </div>
+                    <div className="shrink-0 rounded-lg bg-[#FBE5AF] border border-[#E5B84B] px-3 py-1.5 font-serif-display text-sm sm:text-base font-bold text-[#7A131D] tabular-nums">
+                      {opt.price}
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              <div className="pt-1 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => openTeamConsultationModal()}
+                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#650F17] via-[#891621] to-[#650F17] hover:brightness-110 text-white text-sm font-semibold inline-flex items-center gap-2 shadow-md transition-all cursor-pointer"
+                >
+                  <span>Book Team Consultation</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <a
+                  href="#choose-consultation"
+                  className="px-5 py-3 rounded-xl border border-[#C88F26] bg-[#FDF9F0] text-sm font-semibold text-[#6B121B] hover:bg-[#F7E7C4] transition-colors"
+                >
+                  Compare Modes
+                </a>
+              </div>
+            </ScrollReveal>
+          </div>
+        </div>
+      </section>
+
       {/* 5. CHOOSE YOUR CONSULTATION & MODES */}
-      <section className="py-12 sm:py-16 bg-[#FCF6E9]">
+      <section id="choose-consultation" className="py-12 sm:py-16 bg-[#FCF6E9]">
         <div className="max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <ScrollReveal variant="up">
             <GoldDividerHeading>Choose Your Consultation</GoldDividerHeading>
