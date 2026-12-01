@@ -76,6 +76,7 @@ interface EntranceDirectionGuideProps {
   leadText?: string;
   imageSrc?: string;
   imageAlt?: string;
+  showImage?: boolean;
   directions?: EntranceDirectionItem[];
 }
 
@@ -146,6 +147,7 @@ export const EntranceDirectionGuide: React.FC<EntranceDirectionGuideProps> = ({
   leadText = 'Select your main door direction to see key Vastu insights.',
   imageSrc = vastuMainDoorImg,
   imageAlt = 'Auspicious wooden main door entrance with marigold garland and warm brass lighting',
+  showImage = true,
   directions = DEFAULT_ENTRANCE_DIRECTIONS
 }) => {
   const [selectedId, setSelectedId] = useState<string>(directions[0]?.id ?? '');
@@ -192,9 +194,9 @@ export const EntranceDirectionGuide: React.FC<EntranceDirectionGuideProps> = ({
       </div>
 
       {/* Main Split: Left Direction Controls + Effects Panel | Right Door Showcase */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-stretch">
+      <div className={showImage ? 'grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-stretch' : 'max-w-5xl mx-auto'}>
         {/* Left Interactive Direction Column */}
-        <div className="lg:col-span-8 flex flex-col justify-between space-y-5">
+        <div className={showImage ? 'lg:col-span-8 flex flex-col justify-between space-y-5' : 'flex flex-col space-y-5'}>
           {/* Row of 4 Direction Selector Cards + Compass Rose */}
           <div className="flex flex-col sm:flex-row items-center gap-3.5 sm:gap-4">
             <div
@@ -265,7 +267,7 @@ export const EntranceDirectionGuide: React.FC<EntranceDirectionGuideProps> = ({
 
           {/* Desktop & Tablet View: Arched Maroon Header + Split Ivory Card */}
           <div className="hidden sm:block">
-            <div className="flex justify-start sm:pl-6">
+            <div className={`flex ${showImage ? 'justify-start sm:pl-6' : 'justify-center'}`}>
               <div className="inline-flex items-center justify-center rounded-t-[24px] border-2 border-b-0 border-[#D4A24C] bg-gradient-to-r from-[#580D13] via-[#84161F] to-[#580D13] px-7 sm:px-10 py-2 shadow-sm">
                 <h4 className="font-serif-display text-lg sm:text-xl font-bold text-[#FFF7E2] leading-tight">
                   {activeDirection.bannerTitle}
@@ -415,20 +417,22 @@ export const EntranceDirectionGuide: React.FC<EntranceDirectionGuideProps> = ({
         </div>
 
         {/* Right Desktop Main Door Architectural Showcase */}
-        <div className="hidden lg:flex lg:col-span-4 items-stretch">
-          <div className="relative w-full overflow-hidden rounded-3xl border-2 border-[#D4A24C] bg-[#3B160B] shadow-[0_18px_36px_-16px_rgba(88,42,14,0.32)]">
-            <img
-              src={imageSrc}
-              alt={imageAlt}
-              referrerPolicy="no-referrer"
-              className="w-full h-full min-h-[280px] object-cover object-center"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#240905]/45 via-transparent to-transparent"
-            />
+        {showImage && (
+          <div className="hidden lg:flex lg:col-span-4 items-stretch">
+            <div className="relative w-full overflow-hidden rounded-3xl border-2 border-[#D4A24C] bg-[#3B160B] shadow-[0_18px_36px_-16px_rgba(88,42,14,0.32)]">
+              <img
+                src={imageSrc}
+                alt={imageAlt}
+                referrerPolicy="no-referrer"
+                className="w-full h-full min-h-[280px] object-cover object-center"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#240905]/45 via-transparent to-transparent"
+              />
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

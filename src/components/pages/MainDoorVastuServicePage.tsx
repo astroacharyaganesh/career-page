@@ -2,6 +2,7 @@ import React from 'react';
 import { DEFAULT_ABOUT_PAGE_DATA } from '../../data/aboutPageData';
 import { MainDoorVastuHeroSection } from '../services/MainDoorVastuHeroSection';
 import { AstroVastuServiceHighlightSection } from '../services/AstroVastuServiceHighlightSection';
+import { EntranceDirectionGuide } from '../services/EntranceDirectionGuide';
 import { CopiedAboutBioMethodSection } from '../about/CopiedAboutBioMethodSection';
 import { CopiedAboutCoreValuesSection } from '../about/CopiedAboutCoreValuesSection';
 import { CopiedAboutVideoTrustSection } from '../about/CopiedAboutVideoTrustSection';
@@ -33,6 +34,16 @@ export const MainDoorVastuServicePage: React.FC<MainDoorVastuServicePageProps> =
 
       {/* 2. Reusable Astro Vastu Service Highlight & Entrance Audit Checklist */}
       <AstroVastuServiceHighlightSection onOpenBooking={onOpenBooking} />
+
+      {/* 3. Interactive Main Door Direction Explorer */}
+      <section
+        aria-label="Main door direction Vastu effects"
+        className="bg-gradient-to-b from-[#FAF2E3] via-[#F7EBDA] to-[#FBF4E5] border-b border-[#D8B476] py-10 sm:py-12"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <EntranceDirectionGuide showImage={false} />
+        </div>
+      </section>
 
       {/* Reused About Page Sections (No Extra Sections Added) */}
       <CopiedAboutBioMethodSection
