@@ -10,9 +10,7 @@ import {
   Headphones,
   Clock,
   Calendar,
-  MapPin,
   Phone,
-  Video,
   MessageCircle,
   Users,
   CheckCircle2,
@@ -746,11 +744,11 @@ export const AstrologersPage: React.FC<AstrologersPageProps> = ({ onOpenBooking 
                   <ArrowRight className="w-4 h-4" />
                 </button>
                 <a
-                  href="tel:+917300004325"
-                  className="px-5 py-3 rounded-xl border border-[#C88F26] bg-[#FDF9F0] text-sm font-semibold text-[#6B121B] hover:bg-[#F7E7C4] transition-colors inline-flex items-center gap-2"
+                  href="tel:+917300004326"
+                  className="px-5 py-3 rounded-xl border border-[#C88F26] bg-[#FDF9F0] text-sm font-semibold text-[#6B121B] hover:bg-[#F7E7C4] transition-colors inline-flex items-center gap-2 tabular-nums"
                 >
                   <Phone className="w-4 h-4" />
-                  <span>Call +91 73000-04325</span>
+                  <span>Call +91 73000-04326</span>
                 </a>
               </div>
             </ScrollReveal>
@@ -758,26 +756,21 @@ export const AstrologersPage: React.FC<AstrologersPageProps> = ({ onOpenBooking 
         </div>
       </section>
 
-      {/* 5. CHOOSE YOUR CONSULTATION & MODES */}
+      {/* 5. CHOOSE YOUR CONSULTATION */}
       <section id="choose-consultation" className="py-12 sm:py-16 bg-[#FCF6E9]">
         <div className="max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <ScrollReveal variant="up">
             <GoldDividerHeading>Choose Your Consultation</GoldDividerHeading>
           </ScrollReveal>
 
-          {/* 3 Interactive Consultation Cards */}
+          {/* 3 Interactive Consultation Cards with Direct Call Now CTA */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
             {CONSULTATION_OPTIONS.map((option) => {
               const isSelected = selectedSessionId === option.id;
               return (
-                <button
+                <article
                   key={option.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedSessionId(option.id);
-                    openTeamConsultationModal(undefined, option.id);
-                  }}
-                  className={`text-center rounded-2xl p-6 transition-all duration-300 cursor-pointer flex flex-col items-center justify-between gap-4 border-2 ${
+                  className={`text-center rounded-2xl p-6 transition-all duration-300 flex flex-col items-center justify-between gap-4 border-2 ${
                     isSelected
                       ? 'bg-white border-[#C8841E] shadow-[0_14px_30px_-14px_rgba(122,19,29,0.26)] -translate-y-0.5'
                       : 'bg-[#FFFDF7] border-[#E4BF6B] hover:border-[#C8841E] hover:-translate-y-0.5 shadow-[0_8px_20px_-14px_rgba(92,46,10,0.16)]'
@@ -789,9 +782,9 @@ export const AstrologersPage: React.FC<AstrologersPageProps> = ({ onOpenBooking 
                       {option.id === '30-min' && <Clock className="w-4 h-4" />}
                       {option.id === '45-min' && <Calendar className="w-4 h-4" />}
                     </span>
-                    <span className="font-serif-display text-lg sm:text-xl font-bold text-[#2E1A11]">
+                    <h3 className="font-serif-display text-lg sm:text-xl font-bold text-[#2E1A11]">
                       {option.title}
-                    </span>
+                    </h3>
                   </div>
 
                   <div className="w-full max-w-[230px] rounded-lg bg-[#FBE5AF] border border-[#E5B84B] py-2 px-4 font-serif-display text-xl sm:text-2xl font-bold text-[#7A131D] tabular-nums">
@@ -801,37 +794,29 @@ export const AstrologersPage: React.FC<AstrologersPageProps> = ({ onOpenBooking 
                   <p className="text-xs sm:text-sm text-[#4A3525] leading-relaxed max-w-xs">
                     {option.description}
                   </p>
-                </button>
-              );
-            })}
-          </div>
 
-          {/* Consultation Modes Bar */}
-          <div className="pt-2 flex flex-wrap items-center justify-center gap-3 sm:gap-6">
-            <div className="rounded-lg bg-[#76131C] text-white text-xs sm:text-sm font-bold px-4 py-2.5 shadow-sm">
-              Consultation Modes:
-            </div>
+                  <div className="w-full pt-1 space-y-2.5">
+                    <a
+                      href="tel:+917300004326"
+                      className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#650F17] via-[#891621] to-[#650F17] hover:brightness-110 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-md transition-all tabular-nums"
+                    >
+                      <Phone className="w-4 h-4 shrink-0" />
+                      <span>Call Now · +91 73000-04326</span>
+                    </a>
 
-            {CONSULTATION_MODES.map((mode) => {
-              const active = selectedMode === mode.label;
-              return (
-                <button
-                  key={mode.label}
-                  type="button"
-                  onClick={() => setSelectedMode(mode.label)}
-                  className={`inline-flex items-center gap-2.5 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-semibold border transition-all cursor-pointer ${
-                    active
-                      ? 'bg-[#FDF0CC] border-[#C8841E] text-[#6B121B] shadow-sm'
-                      : 'bg-white border-[#E5CFA0] text-[#3D2B1F] hover:border-[#C8841E]'
-                  }`}
-                >
-                  <span className="w-7 h-7 rounded-full bg-[#E8AA2C] text-[#2B1206] flex items-center justify-center shrink-0">
-                    {mode.icon === 'office' && <MapPin className="w-3.5 h-3.5" />}
-                    {mode.icon === 'phone' && <Phone className="w-3.5 h-3.5" />}
-                    {mode.icon === 'video' && <Video className="w-3.5 h-3.5" />}
-                  </span>
-                  <span>{mode.label}</span>
-                </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedSessionId(option.id);
+                        openTeamConsultationModal(undefined, option.id);
+                      }}
+                      className="w-full py-2 px-3 rounded-lg border border-[#DFBE76] bg-[#FDF9F0] hover:bg-[#F7E7C4] text-[#6B121B] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      <span>Book Consultation</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </article>
               );
             })}
           </div>
