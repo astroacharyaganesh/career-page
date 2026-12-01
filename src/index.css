@@ -392,6 +392,69 @@
   animation: rashi-name-seq-glow 6.6s ease-in-out infinite;
 }
 
+/* Vastu Consultation & Scroll Reveal Choreography */
+.vastu-reveal-ease {
+  transition-property: transform, opacity, filter;
+  transition-duration: 780ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.vastu-reveal-spring {
+  transition-property: transform, opacity, filter;
+  transition-duration: 720ms;
+  transition-timing-function: cubic-bezier(0.22, 1.24, 0.36, 1);
+}
+
+@keyframes vastu-gold-sheen-sweep {
+  0%, 15% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.72;
+  }
+  55% {
+    transform: translateX(260%) skewX(-22deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(260%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.vastu-gold-sheen {
+  animation: vastu-gold-sheen-sweep 5.6s cubic-bezier(0.22, 1, 0.3, 1) infinite;
+}
+
+@keyframes vastu-scroll-nudge {
+  0%, 100% {
+    transform: translateY(0px);
+    opacity: 0.78;
+  }
+  50% {
+    transform: translateY(5px);
+    opacity: 1;
+  }
+}
+
+.vastu-scroll-nudge {
+  animation: vastu-scroll-nudge 2s ease-in-out infinite;
+}
+
+@keyframes vastu-compass-breathe {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+}
+
+.vastu-compass-breathe {
+  animation: vastu-compass-breathe 4.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .qna-fade-slide,
   .qna-progress-bar,
@@ -411,8 +474,16 @@
   .sacred-orb-float,
   .sacred-sheen-glide,
   .rashi-seq-card,
-  .rashi-seq-name {
+  .rashi-seq-name,
+  .vastu-gold-sheen,
+  .vastu-scroll-nudge,
+  .vastu-compass-breathe {
     animation: none;
+  }
+
+  .vastu-reveal-ease,
+  .vastu-reveal-spring {
+    transition: none;
   }
 
   .rashi-seq-name {

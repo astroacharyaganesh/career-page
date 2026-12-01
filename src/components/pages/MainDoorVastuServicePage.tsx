@@ -1,6 +1,6 @@
 import React from 'react';
 import { DEFAULT_ABOUT_PAGE_DATA } from '../../data/aboutPageData';
-import { ScrollReveal } from '../ScrollReveal';
+import { ScrollProgressThread, ScrollReveal } from '../ScrollReveal';
 import { MainDoorVastuHeroSection } from '../services/MainDoorVastuHeroSection';
 import { AstroVastuServiceHighlightSection } from '../services/AstroVastuServiceHighlightSection';
 import { EntranceDirectionGuide } from '../services/EntranceDirectionGuide';
@@ -27,6 +27,8 @@ export const MainDoorVastuServicePage: React.FC<MainDoorVastuServicePageProps> =
 
   return (
     <main className="flex-1 bg-[#FDFCF8]">
+      <ScrollProgressThread />
+
       {/* 1. Custom Main Door Vastu Service Hero Section with Transparent Pricing */}
       <MainDoorVastuHeroSection
         whatsappNumber={data.contact.whatsappNumber}
@@ -35,8 +37,9 @@ export const MainDoorVastuServicePage: React.FC<MainDoorVastuServicePageProps> =
 
       {/* 2. Interactive Check Your Main Door Direction Section (Moved right after Hero) */}
       <section
+        id="check-door-direction"
         aria-label="Check your main door direction Vastu effects"
-        className="bg-gradient-to-b from-[#FAF2E3] via-[#F7EBDA] to-[#FBF4E5] border-b border-[#D8B476] py-10 sm:py-12"
+        className="scroll-mt-20 bg-gradient-to-b from-[#FAF2E3] via-[#F7EBDA] to-[#FBF4E5] border-b border-[#D8B476] py-10 sm:py-12"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <EntranceDirectionGuide showImage={false} />
@@ -46,8 +49,8 @@ export const MainDoorVastuServicePage: React.FC<MainDoorVastuServicePageProps> =
       {/* 3. Reusable Astro Vastu Service Highlight & Entrance Audit Checklist */}
       <AstroVastuServiceHighlightSection onOpenBooking={onOpenBooking} />
 
-      {/* Reused About Page Sections with Smooth Scroll Reveal */}
-      <ScrollReveal variant="up">
+      {/* Reused About Page Sections with Varied Architectural Scroll Choreography */}
+      <ScrollReveal variant="emerge">
         <CopiedAboutBioMethodSection
           whatsappNumber={data.contact.whatsappNumber}
           onOpenBooking={onOpenBooking}
@@ -59,11 +62,11 @@ export const MainDoorVastuServicePage: React.FC<MainDoorVastuServicePageProps> =
         <CopiedAboutJourneyVisionSection />
       </ScrollReveal>
 
-      <ScrollReveal variant="up">
+      <ScrollReveal variant="scale">
         <CopiedAboutLifeAreasSection onOpenBooking={onOpenBooking} />
       </ScrollReveal>
 
-      <ScrollReveal variant="up">
+      <ScrollReveal variant="emerge">
         <CopiedAboutVideoTrustSection onOpenBooking={onOpenBooking} />
       </ScrollReveal>
 
@@ -71,11 +74,11 @@ export const MainDoorVastuServicePage: React.FC<MainDoorVastuServicePageProps> =
         <CopiedAboutPreBookingFaqSection onOpenBooking={onOpenBooking} />
       </ScrollReveal>
 
-      <ScrollReveal variant="up">
+      <ScrollReveal variant="scale">
         <CopiedAboutKnowHowSection onOpenBooking={onOpenBooking} />
       </ScrollReveal>
 
-      <ScrollReveal variant="up">
+      <ScrollReveal variant="emerge">
         <CopiedAboutExpectWheelSection onOpenBooking={onOpenBooking} />
       </ScrollReveal>
 
@@ -86,14 +89,14 @@ export const MainDoorVastuServicePage: React.FC<MainDoorVastuServicePageProps> =
         />
       </ScrollReveal>
 
-      <ScrollReveal variant="up">
+      <ScrollReveal variant="emerge">
         <AboutClientStoriesSection
           data={data.testimonials}
           youtubeUrl={data.learning.youtubeUrl}
         />
       </ScrollReveal>
 
-      <ScrollReveal variant="up">
+      <ScrollReveal variant="scale">
         <ContactConnectSection contact={data.contact} onOpenBooking={onOpenBooking} />
       </ScrollReveal>
     </main>

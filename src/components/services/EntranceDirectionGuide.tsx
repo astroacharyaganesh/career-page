@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Check, ChevronDown, ChevronRight, X } from 'lucide-react';
 import vastuMainDoorImg from '../../assets/images/vastu_main_door_1790322028938.jpg';
-import { ScrollReveal } from '../ScrollReveal';
+import { ScrollParallax, ScrollReveal } from '../ScrollReveal';
 
 export interface EntranceDirectionItem {
   id: string;
@@ -172,7 +172,7 @@ export const EntranceDirectionGuide: React.FC<EntranceDirectionGuideProps> = ({
   return (
     <div className="space-y-6">
       {/* Centered Header Block: Display Heading + Gold Scalloped Pill + Lead Instruction */}
-      <ScrollReveal variant="up">
+      <ScrollReveal variant="emerge">
         <div className="flex flex-col items-center text-center space-y-2.5">
           <div className="inline-flex items-center justify-center gap-3 w-full max-w-3xl">
             <span aria-hidden="true" className="hidden sm:inline-block h-px flex-1 max-w-[90px] bg-gradient-to-r from-transparent to-[#CFA053]" />
@@ -201,7 +201,7 @@ export const EntranceDirectionGuide: React.FC<EntranceDirectionGuideProps> = ({
         {/* Left Interactive Direction Column */}
         <div className={showImage ? 'lg:col-span-8 flex flex-col justify-between space-y-5' : 'flex flex-col space-y-5'}>
           {/* Row of 4 Direction Selector Cards + Compass Rose */}
-          <ScrollReveal variant="up" delay="100">
+          <ScrollReveal variant="spring" delay="100">
             <div className="flex flex-col sm:flex-row items-center gap-3.5 sm:gap-4">
             <div
               role="tablist"
@@ -260,12 +260,14 @@ export const EntranceDirectionGuide: React.FC<EntranceDirectionGuideProps> = ({
               })}
             </div>
 
-            {/* Golden N / E / S / W Compass Graphic (Desktop / Tablet Row End) */}
+            {/* Golden N / E / S / W Compass Graphic with Scroll Rotation (Desktop / Tablet Row End) */}
             <div className="hidden sm:flex shrink-0 items-center justify-center">
-              <GoldCompassRose
-                activeAngleDeg={activeDirection.compassAngleDeg}
-                className="w-24 h-24 lg:w-26 lg:h-26"
-              />
+              <ScrollParallax rotateRange={26} yRange={-8} className="vastu-compass-breathe">
+                <GoldCompassRose
+                  activeAngleDeg={activeDirection.compassAngleDeg}
+                  className="w-24 h-24 lg:w-26 lg:h-26"
+                />
+              </ScrollParallax>
             </div>
             </div>
           </ScrollReveal>
@@ -273,8 +275,12 @@ export const EntranceDirectionGuide: React.FC<EntranceDirectionGuideProps> = ({
           {/* Desktop & Tablet View: Arched Maroon Header + Split Ivory Card */}
           <ScrollReveal variant="scale" delay="200" className="hidden sm:block">
             <div className={`flex ${showImage ? 'justify-start sm:pl-6' : 'justify-center'}`}>
-              <div className="inline-flex items-center justify-center rounded-t-[24px] border-2 border-b-0 border-[#D4A24C] bg-gradient-to-r from-[#580D13] via-[#84161F] to-[#580D13] px-7 sm:px-10 py-2 shadow-sm">
-                <h4 className="font-serif-display text-lg sm:text-xl font-bold text-[#FFF7E2] leading-tight">
+              <div className="relative overflow-hidden inline-flex items-center justify-center rounded-t-[24px] border-2 border-b-0 border-[#D4A24C] bg-gradient-to-r from-[#580D13] via-[#84161F] to-[#580D13] px-7 sm:px-10 py-2 shadow-sm">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-transparent via-[#FFE999]/35 to-transparent vastu-gold-sheen"
+                />
+                <h4 className="relative font-serif-display text-lg sm:text-xl font-bold text-[#FFF7E2] leading-tight">
                   {activeDirection.bannerTitle}
                 </h4>
               </div>

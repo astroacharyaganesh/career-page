@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  ArrowDown,
   ArrowRight,
   Calendar,
   CheckCircle2,
@@ -17,6 +18,7 @@ import {
 } from 'lucide-react';
 import vastuMainDoorImg from '../../assets/images/vastu_main_door_1790322028938.jpg';
 import { AppLink } from '../AppLink';
+import { ScrollParallax } from '../ScrollReveal';
 
 interface MainDoorVastuHeroSectionProps {
   whatsappNumber: string;
@@ -123,14 +125,14 @@ export const MainDoorVastuHeroSection: React.FC<MainDoorVastuHeroSectionProps> =
       id="main-door-vastu-hero"
       className="relative overflow-hidden bg-gradient-to-br from-[#FBF4E4] via-[#F7EBDA] to-[#EFE0C7] text-[#3B0D10] border-b border-[#D8B476]"
     >
-      {/* Subtle Parchment Compass Rose Watermarks */}
+      {/* Subtle Parchment Compass Rose Watermarks with Scroll Rotation */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -left-24 top-8 w-[340px] h-[340px] opacity-[0.16]">
+        <ScrollParallax rotateRange={22} yRange={24} className="absolute -left-24 top-8 w-[340px] h-[340px] opacity-[0.18]">
           <CompassWatermarkSvg className="w-full h-full" />
-        </div>
-        <div className="absolute left-[38%] -top-12 w-[280px] h-[280px] opacity-[0.12]">
+        </ScrollParallax>
+        <ScrollParallax rotateRange={-18} yRange={-18} className="absolute left-[38%] -top-12 w-[280px] h-[280px] opacity-[0.14]">
           <CompassWatermarkSvg className="w-full h-full" />
-        </div>
+        </ScrollParallax>
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 sm:pt-8 sm:pb-10">
@@ -449,14 +451,16 @@ export const MainDoorVastuHeroSection: React.FC<MainDoorVastuHeroSectionProps> =
               )}
             </div>
 
-            {/* Ornate Main Door Vastu Entrance Visual with Compass & 32-Pada Grid Overlay */}
+            {/* Ornate Main Door Vastu Entrance Visual with Scroll Parallax & 32-Pada Overlay */}
             <div className="relative overflow-hidden rounded-2xl border-2 border-[#D4A24C] bg-[#3B160B] shadow-[0_18px_40px_-14px_rgba(74,17,23,0.35)]">
-              <img
-                src={vastuMainDoorImg}
-                alt="Traditional carved wooden Main Door entrance with sacred marigold toran and brass kalash for Vastu alignment"
-                referrerPolicy="no-referrer"
-                className="w-full h-[210px] sm:h-[235px] object-cover object-center"
-              />
+              <ScrollParallax scaleRange={0.055} yRange={-8} className="w-full h-[210px] sm:h-[235px]">
+                <img
+                  src={vastuMainDoorImg}
+                  alt="Traditional carved wooden Main Door entrance with sacred marigold toran and brass kalash for Vastu alignment"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover object-center"
+                />
+              </ScrollParallax>
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#240905]/70 via-transparent to-[#240905]/15"
@@ -486,6 +490,21 @@ export const MainDoorVastuHeroSection: React.FC<MainDoorVastuHeroSectionProps> =
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Interactive Smooth-Scroll Invitation Cue */}
+        <div className="pt-6 sm:pt-7 flex justify-center">
+          <button
+            type="button"
+            onClick={() => {
+              const target = document.getElementById('check-door-direction');
+              target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            className="group inline-flex items-center gap-2 rounded-full border border-[#DFBF8B] bg-[#FFFBF2]/90 hover:bg-[#FFFDF8] px-4 py-1.5 text-xs font-bold text-[#621016] shadow-xs transition-all hover:border-[#C58C35] cursor-pointer"
+          >
+            <span>Explore Your Entrance Direction</span>
+            <ArrowDown className="w-3.5 h-3.5 text-[#A65C12] vastu-scroll-nudge" aria-hidden="true" />
+          </button>
         </div>
       </div>
     </section>

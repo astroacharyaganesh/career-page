@@ -9,7 +9,7 @@ import {
   TrendingUp
 } from 'lucide-react';
 import vastuMainDoorImg from '../../assets/images/vastu_main_door_1790322028938.jpg';
-import { ScrollReveal } from '../ScrollReveal';
+import { ScrollParallax, ScrollReveal } from '../ScrollReveal';
 
 export interface ServiceHighlightCheckItem {
   id: string;
@@ -276,7 +276,7 @@ export const AstroVastuServiceHighlightSection: React.FC<AstroVastuServiceHighli
         {/* ================= DESKTOP & TABLET TOP GRID ================= */}
         <div className="hidden sm:grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-center">
           {/* Left Column (Centered Stack matching Mockup) */}
-          <ScrollReveal variant="up" className="lg:col-span-7">
+          <ScrollReveal variant="left" className="lg:col-span-7">
             <div className="flex flex-col items-center text-center space-y-4">
               {/* Maroon & Gold Eyebrow Pill */}
               <div className="inline-flex items-center gap-2 rounded-full border-2 border-[#D4A24C] bg-gradient-to-r from-[#530D12] via-[#701319] to-[#530D12] px-5 py-1 text-xs font-bold uppercase tracking-[0.14em] text-[#FFF4D2] shadow-sm">
@@ -293,8 +293,12 @@ export const AstroVastuServiceHighlightSection: React.FC<AstroVastuServiceHighli
                   {heading}
                 </h2>
 
-                <div className="inline-flex items-center justify-center rounded-full border border-[#B87A18] bg-gradient-to-b from-[#FCE07B] via-[#F3BE3B] to-[#DE9B1E] px-7 py-1.5 shadow-sm">
-                  <span className="font-serif-display text-base lg:text-[21px] font-bold text-[#2D090B] leading-tight">
+                <div className="relative overflow-hidden inline-flex items-center justify-center rounded-full border border-[#B87A18] bg-gradient-to-b from-[#FCE07B] via-[#F3BE3B] to-[#DE9B1E] px-7 py-1.5 shadow-sm">
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-transparent via-white/55 to-transparent vastu-gold-sheen"
+                  />
+                  <span className="relative font-serif-display text-base lg:text-[21px] font-bold text-[#2D090B] leading-tight">
                     {subheadingBadge}
                   </span>
                 </div>
@@ -312,10 +316,10 @@ export const AstroVastuServiceHighlightSection: React.FC<AstroVastuServiceHighli
                 {pillars.map((pillar, idx) => (
                   <ScrollReveal
                     key={pillar.id}
-                    variant="up"
+                    variant="spring"
                     delay={idx === 0 ? '0' : idx === 1 ? '100' : '200'}
                   >
-                    <div className="relative h-full rounded-2xl border border-[#D9A752] bg-gradient-to-b from-[#FFFDF7] to-[#FCEFD3] pt-7 pb-4 px-2 flex flex-col items-center justify-center text-center shadow-[0_12px_24px_-14px_rgba(120,66,18,0.35)] hover:-translate-y-0.5 transition-transform duration-200">
+                    <div className="relative h-full rounded-2xl border border-[#D9A752] bg-gradient-to-b from-[#FFFDF7] to-[#FCEFD3] pt-7 pb-4 px-2 flex flex-col items-center justify-center text-center shadow-[0_12px_24px_-14px_rgba(120,66,18,0.35)] hover:-translate-y-1 transition-transform duration-200">
                       {/* Top Overlapping Circular Maroon-Gold Medallion */}
                       <span className="absolute -top-5 left-1/2 -translate-x-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#FCE08B] bg-gradient-to-b from-[#961820] via-[#6B0E14] to-[#4A080C] text-[#FAD26A] shadow-md">
                         <PillarGlyph kind={pillar.kind} className="w-5 h-5" />
@@ -337,15 +341,17 @@ export const AstroVastuServiceHighlightSection: React.FC<AstroVastuServiceHighli
             </div>
           </ScrollReveal>
 
-          {/* Right Column: Gold-Rimmed Framed Entrance Door Photo */}
-          <ScrollReveal variant="scale" delay="150" className="lg:col-span-5 flex items-stretch">
+          {/* Right Column: Gold-Rimmed Framed Entrance Door Photo with Scroll Depth */}
+          <ScrollReveal variant="emerge" delay="150" className="lg:col-span-5 flex items-stretch">
             <div className="w-full overflow-hidden rounded-[28px] border-2 border-[#D4A24C] bg-[#3B160B] shadow-[0_18px_38px_-14px_rgba(88,42,14,0.32)]">
-              <img
-                src={imageSrc}
-                alt={imageAlt}
-                referrerPolicy="no-referrer"
-                className="w-full h-[320px] lg:h-[360px] object-cover object-center"
-              />
+              <ScrollParallax scaleRange={0.06} yRange={-10} className="w-full h-[320px] lg:h-[360px]">
+                <img
+                  src={imageSrc}
+                  alt={imageAlt}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover object-center"
+                />
+              </ScrollParallax>
             </div>
           </ScrollReveal>
         </div>
@@ -452,7 +458,7 @@ export const AstroVastuServiceHighlightSection: React.FC<AstroVastuServiceHighli
                 return (
                   <ScrollReveal
                     key={check.id}
-                    variant="up"
+                    variant="spring"
                     delay={delayMap[idx] ?? '0'}
                   >
                     <button
@@ -461,7 +467,7 @@ export const AstroVastuServiceHighlightSection: React.FC<AstroVastuServiceHighli
                       className={`w-full h-full rounded-2xl border px-3.5 py-5 flex flex-col items-center justify-center text-center gap-2.5 transition-all cursor-pointer ${
                         isSelected
                           ? 'border-2 border-[#C88422] bg-[#FFFDF8] shadow-[0_14px_28px_-12px_rgba(88,13,19,0.35)] -translate-y-0.5'
-                          : 'border-[#DFBF8B] bg-[#FFF8EB] hover:bg-[#FFFDF8] hover:border-[#CFA053] hover:-translate-y-0.5 shadow-sm'
+                          : 'border-[#DFBF8B] bg-[#FFF8EB] hover:bg-[#FFFDF8] hover:border-[#CFA053] hover:-translate-y-1 shadow-sm'
                       }`}
                     >
                       <CheckIllustration kind={check.illustration} />
@@ -536,19 +542,25 @@ export const AstroVastuServiceHighlightSection: React.FC<AstroVastuServiceHighli
             </p>
           )}
 
-          {/* Full-Width Centered Royal Maroon CTA Pill */}
-          <div className="flex justify-center pt-1">
-            <button
-              type="button"
-              onClick={onOpenBooking}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full border-2 border-[#CFA053] bg-gradient-to-r from-[#580D13] via-[#84161F] to-[#580D13] hover:brightness-110 px-5 sm:px-10 py-3 sm:py-3.5 text-sm sm:text-base font-bold text-[#FFFDF7] text-center shadow-[0_12px_28px_-10px_rgba(92,15,20,0.5)] transition-all cursor-pointer"
-            >
-              <Calendar className="w-4 h-4 sm:w-5 sm:h-5 shrink-0 text-[#FCE29E]" aria-hidden="true" />
-              <span className="sm:hidden whitespace-nowrap">{mobileCtaLabel}</span>
-              <span className="hidden sm:inline">{ctaLabel}</span>
-              <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 shrink-0 text-[#FCE29E]" aria-hidden="true" />
-            </button>
-          </div>
+          {/* Full-Width Centered Royal Maroon CTA Pill with Golden Glint */}
+          <ScrollReveal variant="spring" delay="150">
+            <div className="flex justify-center pt-1">
+              <button
+                type="button"
+                onClick={onOpenBooking}
+                className="relative overflow-hidden w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full border-2 border-[#CFA053] bg-gradient-to-r from-[#580D13] via-[#84161F] to-[#580D13] hover:brightness-110 px-5 sm:px-10 py-3 sm:py-3.5 text-sm sm:text-base font-bold text-[#FFFDF7] text-center shadow-[0_12px_28px_-10px_rgba(92,15,20,0.5)] transition-all cursor-pointer"
+              >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-transparent via-[#FFE999]/35 to-transparent vastu-gold-sheen"
+                />
+                <Calendar className="relative w-4 h-4 sm:w-5 sm:h-5 shrink-0 text-[#FCE29E]" aria-hidden="true" />
+                <span className="relative sm:hidden whitespace-nowrap">{mobileCtaLabel}</span>
+                <span className="relative hidden sm:inline">{ctaLabel}</span>
+                <ArrowRight className="relative w-4 h-4 sm:w-5 sm:h-5 shrink-0 text-[#FCE29E]" aria-hidden="true" />
+              </button>
+            </div>
+          </ScrollReveal>
         </div>
       </div>
     </section>
