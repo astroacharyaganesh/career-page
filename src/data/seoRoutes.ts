@@ -23,6 +23,7 @@ export type AppRoute =
   | { kind: 'panchang-hub'; pathname: '/panchang/' }
   | { kind: 'panchang-today'; pathname: '/panchang/today/' }
   | { kind: 'blog-post'; pathname: '/blogs/main-door-vastu/' }
+  | { kind: 'main-door-vastu-service'; pathname: '/services/main-door-vastu/' }
   | { kind: 'about-us'; pathname: '/about-us/' };
 
 export interface BreadcrumbItem {
@@ -71,6 +72,13 @@ export function parseAppRoute(rawPath: string): AppRoute {
     normalized === '/blog/'
   ) {
     return { kind: 'blog-post', pathname: '/blogs/main-door-vastu/' };
+  }
+
+  if (
+    normalized === '/services/main-door-vastu/' ||
+    normalized === '/main-door-vastu/'
+  ) {
+    return { kind: 'main-door-vastu-service', pathname: '/services/main-door-vastu/' };
   }
 
   if (
@@ -279,6 +287,45 @@ export function getRouteSeoMetadata(route: AppRoute): RouteSeoMetadata {
     };
   }
 
+  if (route.kind === 'main-door-vastu-service') {
+    const canonicalUrl = `${SITE_ORIGIN}/services/main-door-vastu/`;
+    const title = 'Main Door Vastu Consultation Service | Acharya Ganesh – Hanish Bagga';
+    const description =
+      'Book a 1-on-1 Main Door Vastu Consultation with Hanish Bagga starting at ₹2,500 + GST. 32-Pada entrance mapping, Astro-Vastu alignment & practical remedies.';
+    const breadcrumbs: BreadcrumbItem[] = [
+      { label: 'Home', href: '/' },
+      { label: 'Services', href: '/#services-offered' },
+      { label: 'Main Door Vastu', href: '/services/main-door-vastu/' }
+    ];
+
+    return {
+      title,
+      description,
+      canonicalUrl,
+      breadcrumbs,
+      jsonLd: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Service',
+          name: 'Main Door Vastu Consultation',
+          description,
+          url: canonicalUrl,
+          provider: {
+            '@type': 'Organization',
+            name: 'Acharya Ganesh'
+          },
+          offers: {
+            '@type': 'AggregateOffer',
+            priceCurrency: 'INR',
+            lowPrice: '2500',
+            highPrice: '11000'
+          }
+        },
+        buildBreadcrumbSchema(breadcrumbs)
+      ]
+    };
+  }
+
   if (route.kind === 'about-us') {
     const canonicalUrl = `${SITE_ORIGIN}/about-us/`;
     const title = 'About Acharya Ganesh – Hanish Bagga | Astro Vastu Expert';
@@ -351,7 +398,7 @@ function buildBreadcrumbSchema(items: BreadcrumbItem[]): Record<string, unknown>
 }
 
 export function getAllSitemapPaths(): string[] {
-  const paths = ['/', '/horoscope/', '/panchang/', '/panchang/today/', '/blogs/main-door-vastu/', '/about-us/'];
+  const paths = ['/', '/horoscope/', '/panchang/', '/panchang/today/', '/blogs/main-door-vastu/', '/services/main-door-vastu/', '/about-us/'];
   for (const period of HOROSCOPE_PERIODS) {
     const periodSlug = PERIOD_TO_SLUG[period];
     for (const sign of ZODIAC_HOROSCOPES) {

@@ -17,6 +17,12 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ onOpenBooking }) => {
     if (href.startsWith('/horoscope/')) return pathname.startsWith('/horoscope/');
     if (href.startsWith('/panchang/')) return pathname.startsWith('/panchang/');
     if (href.startsWith('/blogs/')) return pathname.startsWith('/blogs/') || pathname.startsWith('/blog/');
+    if (href.startsWith('/services/main-door-vastu/')) {
+      return (
+        pathname.startsWith('/services/main-door-vastu/') ||
+        pathname.startsWith('/main-door-vastu/')
+      );
+    }
     if (href.startsWith('/about-us/')) {
       return (
         pathname.startsWith('/about-us/') ||
@@ -162,7 +168,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ onOpenBooking }) => {
 
       {/* Bottom Desktop Navigation Row */}
       <nav aria-label="Main Navigation" className="hidden w-full border-t border-border lg:block">
-        <ul className="mx-auto flex max-w-[1536px] flex-wrap items-center justify-center gap-8 xl:gap-11 py-3.5 text-[15px] font-semibold text-foreground">
+        <ul className="mx-auto flex max-w-[1536px] flex-wrap items-center justify-center gap-5 lg:gap-6 xl:gap-9 py-3.5 text-[14px] xl:text-[15px] font-semibold text-foreground">
           {HEADER_NAV_LINKS.map((link) => {
             const active = isNavActive(link.href);
             return (

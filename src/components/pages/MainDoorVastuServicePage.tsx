@@ -1,0 +1,65 @@
+import React from 'react';
+import { DEFAULT_ABOUT_PAGE_DATA } from '../../data/aboutPageData';
+import { MainDoorVastuHeroSection } from '../services/MainDoorVastuHeroSection';
+import { CopiedAboutBioMethodSection } from '../about/CopiedAboutBioMethodSection';
+import { CopiedAboutCoreValuesSection } from '../about/CopiedAboutCoreValuesSection';
+import { CopiedAboutVideoTrustSection } from '../about/CopiedAboutVideoTrustSection';
+import { CopiedAboutPreBookingFaqSection } from '../about/CopiedAboutPreBookingFaqSection';
+import { CopiedAboutKnowHowSection } from '../about/CopiedAboutKnowHowSection';
+import { CopiedAboutExpectWheelSection } from '../about/CopiedAboutExpectWheelSection';
+import { CopiedAboutJourneyVisionSection } from '../about/CopiedAboutJourneyVisionSection';
+import { CopiedAboutLifeAreasSection } from '../about/CopiedAboutLifeAreasSection';
+import { AboutImpactAndMediaSection } from '../about/AboutImpactAndMediaSection';
+import { AboutClientStoriesSection } from '../about/AboutClientStoriesSection';
+import { ContactConnectSection } from '../ContactConnectSection';
+
+interface MainDoorVastuServicePageProps {
+  onOpenBooking: () => void;
+}
+
+export const MainDoorVastuServicePage: React.FC<MainDoorVastuServicePageProps> = ({
+  onOpenBooking
+}) => {
+  const data = DEFAULT_ABOUT_PAGE_DATA;
+
+  return (
+    <main className="flex-1 bg-[#FDFCF8]">
+      {/* 1. Custom Main Door Vastu Service Hero Section with Transparent Pricing */}
+      <MainDoorVastuHeroSection
+        whatsappNumber={data.contact.whatsappNumber}
+        onOpenBooking={onOpenBooking}
+      />
+
+      {/* Reused About Page Sections (No Extra Sections Added) */}
+      <CopiedAboutBioMethodSection
+        whatsappNumber={data.contact.whatsappNumber}
+        onOpenBooking={onOpenBooking}
+        middleSlot={<CopiedAboutCoreValuesSection />}
+      />
+
+      <CopiedAboutJourneyVisionSection />
+
+      <CopiedAboutLifeAreasSection onOpenBooking={onOpenBooking} />
+
+      <CopiedAboutVideoTrustSection onOpenBooking={onOpenBooking} />
+
+      <CopiedAboutPreBookingFaqSection onOpenBooking={onOpenBooking} />
+
+      <CopiedAboutKnowHowSection onOpenBooking={onOpenBooking} />
+
+      <CopiedAboutExpectWheelSection onOpenBooking={onOpenBooking} />
+
+      <AboutImpactAndMediaSection
+        data={data.achievements}
+        citiesServed={data.contact.citiesServed}
+      />
+
+      <AboutClientStoriesSection
+        data={data.testimonials}
+        youtubeUrl={data.learning.youtubeUrl}
+      />
+
+      <ContactConnectSection contact={data.contact} onOpenBooking={onOpenBooking} />
+    </main>
+  );
+};

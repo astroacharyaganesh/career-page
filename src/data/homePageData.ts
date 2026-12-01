@@ -105,6 +105,7 @@ export const HEADER_NAV_LINKS = [
   { label: 'Horoscope', href: '/horoscope/' },
   { label: 'Panchang', href: '/panchang/' },
   { label: 'Services', href: '/#services-offered' },
+  { label: 'Main Door Vastu', href: '/services/main-door-vastu/' },
   { label: 'Courses', href: '/#astrology-courses' },
   { label: 'About', href: '/about-us/' },
   { label: 'Blogs', href: '/blogs/main-door-vastu/' },
