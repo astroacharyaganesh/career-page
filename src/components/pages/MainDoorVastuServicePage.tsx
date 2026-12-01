@@ -1,6 +1,7 @@
 import React from 'react';
 import { DEFAULT_ABOUT_PAGE_DATA } from '../../data/aboutPageData';
 import { MainDoorVastuHeroSection } from '../services/MainDoorVastuHeroSection';
+import { AstroVastuServiceHighlightSection } from '../services/AstroVastuServiceHighlightSection';
 import { CopiedAboutBioMethodSection } from '../about/CopiedAboutBioMethodSection';
 import { CopiedAboutCoreValuesSection } from '../about/CopiedAboutCoreValuesSection';
 import { CopiedAboutVideoTrustSection } from '../about/CopiedAboutVideoTrustSection';
@@ -29,6 +30,9 @@ export const MainDoorVastuServicePage: React.FC<MainDoorVastuServicePageProps> =
         whatsappNumber={data.contact.whatsappNumber}
         onOpenBooking={onOpenBooking}
       />
+
+      {/* 2. Reusable Astro Vastu Service Highlight & Entrance Audit Checklist */}
+      <AstroVastuServiceHighlightSection onOpenBooking={onOpenBooking} />
 
       {/* Reused About Page Sections (No Extra Sections Added) */}
       <CopiedAboutBioMethodSection
