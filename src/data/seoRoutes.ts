@@ -24,7 +24,8 @@ export type AppRoute =
   | { kind: 'panchang-today'; pathname: '/panchang/today/' }
   | { kind: 'blog-post'; pathname: '/blogs/main-door-vastu/' }
   | { kind: 'main-door-vastu-service'; pathname: '/services/main-door-vastu/' }
-  | { kind: 'about-us'; pathname: '/about-us/' };
+  | { kind: 'about-us'; pathname: '/about-us/' }
+  | { kind: 'astrologers'; pathname: '/astrologers/' };
 
 export interface BreadcrumbItem {
   label: string;
@@ -87,6 +88,14 @@ export function parseAppRoute(rawPath: string): AppRoute {
     normalized === '/about/'
   ) {
     return { kind: 'about-us', pathname: '/about-us/' };
+  }
+
+  if (
+    normalized === '/astrologers/' ||
+    normalized === '/astrologer/' ||
+    normalized === '/team/'
+  ) {
+    return { kind: 'astrologers', pathname: '/astrologers/' };
   }
 
   const horoscopeDetailMatch = normalized.match(
@@ -359,6 +368,81 @@ export function getRouteSeoMetadata(route: AppRoute): RouteSeoMetadata {
     };
   }
 
+  if (route.kind === 'astrologers') {
+    const canonicalUrl = `${SITE_ORIGIN}/astrologers/`;
+    const title = 'Meet Our Trusted Astrologers Team | Acharya Ganesh – Hanish Bagga';
+    const description =
+      'Book confidential Vedic astrology consultations with Hanish Bagga and certified specialists Priya, Rohan, Neha & Arjun starting at ₹750 + GST.';
+    const breadcrumbs: BreadcrumbItem[] = [
+      { label: 'Home', href: '/' },
+      { label: 'Astrologers', href: '/astrologers/' }
+    ];
+
+    return {
+      title,
+      description,
+      canonicalUrl,
+      breadcrumbs,
+      jsonLd: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          name: 'Acharya Ganesh Expert Astrology Team',
+          description,
+          url: canonicalUrl,
+          itemListElement: [
+            {
+              '@type': 'Person',
+              position: 1,
+              name: 'Hanish Bagga',
+              jobTitle: 'Founder & Lead Vedic Astrologer'
+            },
+            {
+              '@type': 'Person',
+              position: 2,
+              name: 'Astrologer Priya',
+              jobTitle: 'Vedic Astrology Specialist'
+            },
+            {
+              '@type': 'Person',
+              position: 3,
+              name: 'Astrologer Rohan',
+              jobTitle: 'Kundli Analysis Expert'
+            },
+            {
+              '@type': 'Person',
+              position: 4,
+              name: 'Astrologer Neha',
+              jobTitle: 'Family & Marriage Specialist'
+            },
+            {
+              '@type': 'Person',
+              position: 5,
+              name: 'Astrologer Arjun',
+              jobTitle: 'Career & Finance Specialist'
+            }
+          ]
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Service',
+          name: 'Online & Office Astrology Consultation',
+          provider: {
+            '@type': 'Organization',
+            name: 'Acharya Ganesh'
+          },
+          offers: {
+            '@type': 'AggregateOffer',
+            priceCurrency: 'INR',
+            lowPrice: '750',
+            highPrice: '4500'
+          }
+        },
+        buildBreadcrumbSchema(breadcrumbs)
+      ]
+    };
+  }
+
   // Homepage
   const title = 'Best Astrologer Online Consultation India | Acharya Ganesh';
   const description =
@@ -398,7 +482,7 @@ function buildBreadcrumbSchema(items: BreadcrumbItem[]): Record<string, unknown>
 }
 
 export function getAllSitemapPaths(): string[] {
-  const paths = ['/', '/horoscope/', '/panchang/', '/panchang/today/', '/blogs/main-door-vastu/', '/services/main-door-vastu/', '/about-us/'];
+  const paths = ['/', '/horoscope/', '/panchang/', '/panchang/today/', '/blogs/main-door-vastu/', '/services/main-door-vastu/', '/astrologers/', '/about-us/'];
   for (const period of HOROSCOPE_PERIODS) {
     const periodSlug = PERIOD_TO_SLUG[period];
     for (const sign of ZODIAC_HOROSCOPES) {
