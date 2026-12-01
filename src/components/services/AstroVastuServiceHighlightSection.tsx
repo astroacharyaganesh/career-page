@@ -23,8 +23,8 @@ export interface AstroVastuServiceHighlightProps {
   eyebrow?: string;
   heading?: string;
   subheadingBadge?: string;
+  mobileSubheadingBadge?: string;
   introQuote?: string;
-  mobileQuote?: string;
   warningPrefix?: string;
   warningHighlight?: string;
   warningSuffix?: string;
@@ -33,13 +33,14 @@ export interface AstroVastuServiceHighlightProps {
   pillars?: {
     id: string;
     desktopLines: [string, string, string];
-    mobileLines: [string, string, string];
+    mobileLines: [string, string];
     kind: 'growth' | 'energy' | 'protection';
   }[];
   checksBannerHeading?: string;
   mobileChecksHeading?: string;
   checks?: ServiceHighlightCheckItem[];
   ctaLabel?: string;
+  mobileCtaLabel?: string;
   onOpenBooking: () => void;
 }
 
@@ -47,19 +48,19 @@ const DEFAULT_PILLARS: NonNullable<AstroVastuServiceHighlightProps['pillars']> =
   {
     id: 'opportunities',
     desktopLines: ['Attract', 'Growth &', 'New Opportunities'],
-    mobileLines: ['Attract', 'Growth &', 'Opportunities'],
+    mobileLines: ['Better', 'Opportunities'],
     kind: 'growth'
   },
   {
     id: 'energy',
     desktopLines: ['Bring', 'Positive', 'Energy'],
-    mobileLines: ['Bring', 'Positive', 'Energy'],
+    mobileLines: ['Positive', 'Energy'],
     kind: 'energy'
   },
   {
     id: 'stability',
     desktopLines: ['Enhance', 'Stability &', 'Protection'],
-    mobileLines: ['Enhance', 'Stability &', 'Protection'],
+    mobileLines: ['Stability', '& Protection'],
     kind: 'protection'
   }
 ];
@@ -234,8 +235,8 @@ export const AstroVastuServiceHighlightSection: React.FC<AstroVastuServiceHighli
   eyebrow = 'ASTRO VASTU SERVICE',
   heading = 'Main Door Vastu',
   subheadingBadge = 'Unlock Prosperity, Protection & Positive Energy',
+  mobileSubheadingBadge = 'Vastu Analysis & Remedies',
   introQuote = 'Your main entrance is the first point of energy into your home. The right Vastu guidance can improve growth, positivity and protection.',
-  mobileQuote = 'Your main entrance is the first point of energy into your home.',
   warningPrefix = 'Even a small entrance mistake can affect the',
   warningHighlight = 'complete Vastu balance',
   warningSuffix = 'of your home.',
@@ -246,9 +247,11 @@ export const AstroVastuServiceHighlightSection: React.FC<AstroVastuServiceHighli
   mobileChecksHeading = 'What We Check',
   checks = DEFAULT_CHECKS,
   ctaLabel = 'Get Complete Main Entrance Vastu Analysis',
+  mobileCtaLabel = 'Get Complete Analysis',
   onOpenBooking
 }) => {
   const [activeCheckId, setActiveCheckId] = useState<string>(checks[0]?.id ?? '');
+  const [mobileExpandedCheckId, setMobileExpandedCheckId] = useState<string | null>(null);
   const activeCheck = checks.find((c) => c.id === activeCheckId) || checks[0];
 
   return (
@@ -341,23 +344,25 @@ export const AstroVastuServiceHighlightSection: React.FC<AstroVastuServiceHighli
           </div>
         </div>
 
-        {/* ================= MOBILE TOP LAYOUT (Exact Mobile Mockup Match) ================= */}
+        {/* ================= MOBILE TOP LAYOUT (Matches Mobile Mockup) ================= */}
         <div className="sm:hidden flex flex-col items-center text-center space-y-3.5">
-          {/* Eyebrow */}
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D4A24C] bg-gradient-to-r from-[#530D12] via-[#701319] to-[#530D12] px-4 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#FFF4D2] shadow-xs">
-            <Home className="w-3 h-3 text-[#FAD26A]" aria-hidden="true" />
+          {/* Eyebrow with flanking diamond accents */}
+          <div className="inline-flex items-center gap-2 rounded-full border-2 border-[#D4A24C] bg-gradient-to-r from-[#530D12] via-[#701319] to-[#530D12] px-4 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#FFF4D2] shadow-sm">
+            <span aria-hidden="true" className="text-[10px] text-[#FBE19C]">◆</span>
+            <Home className="w-3.5 h-3.5 text-[#FAD26A]" aria-hidden="true" />
             <span>{eyebrow}</span>
+            <span aria-hidden="true" className="text-[10px] text-[#FBE19C]">◆</span>
           </div>
 
-          {/* Title + Gold Ribbon */}
+          {/* Title + Single-Line Gold Ribbon */}
           <div className="space-y-2">
-            <h2 className="font-serif-display text-3xl font-bold text-[#5A0C12] leading-none tracking-tight">
+            <h2 className="font-serif-display text-[32px] font-bold text-[#5A0C12] leading-none tracking-tight">
               {heading}
             </h2>
 
-            <div className="inline-flex items-center justify-center rounded-2xl border border-[#B87A18] bg-gradient-to-b from-[#FCE07B] via-[#F3BE3B] to-[#DE9B1E] px-5 py-1.5 shadow-sm">
-              <span className="font-serif-display text-sm font-bold text-[#2D090B] leading-tight">
-                {subheadingBadge}
+            <div className="inline-flex items-center justify-center rounded-full border border-[#B87A18] bg-gradient-to-b from-[#FCE07B] via-[#F3BE3B] to-[#DE9B1E] px-5 py-1 shadow-sm">
+              <span className="font-serif-display text-[15px] font-bold text-[#2D090B] leading-tight whitespace-nowrap">
+                {mobileSubheadingBadge}
               </span>
             </div>
           </div>
@@ -368,46 +373,51 @@ export const AstroVastuServiceHighlightSection: React.FC<AstroVastuServiceHighli
               src={imageSrc}
               alt={imageAlt}
               referrerPolicy="no-referrer"
-              className="w-full h-44 object-cover object-center"
+              className="w-full h-48 object-cover object-center"
             />
           </div>
 
-          {/* Compact 3-Column Divided Pillars Strip */}
+          {/* Compact 3-Column Divided Pillars Strip with Circular Medallions */}
           <div className="w-full pt-1 grid grid-cols-3 divide-x divide-[#D4AF72]">
-            {pillars.map((pillar) => (
-              <div key={pillar.id} className="px-1.5 flex flex-col items-center text-center gap-1.5">
-                <span className="text-[#8E161E]">
-                  <PillarGlyph kind={pillar.kind} className="w-6 h-6" />
-                </span>
-                <p className="text-[11px] font-bold text-[#2D140B] leading-tight">
-                  <span className="block">{pillar.mobileLines[0]}</span>
-                  <span className="block">{pillar.mobileLines[1]}</span>
-                  <span className="block">{pillar.mobileLines[2]}</span>
-                </p>
-              </div>
-            ))}
-          </div>
-
-          {/* Compact Cream Quote Capsule on Mobile */}
-          <div className="w-full rounded-xl border border-[#DFBF8B] bg-[#FFF8EB] px-3.5 py-2 shadow-xs">
-            <p className="text-xs font-bold text-[#611015] leading-snug">
-              {mobileQuote}
-            </p>
+            {pillars.map((pillar) => {
+              const badgeColors =
+                pillar.kind === 'growth'
+                  ? 'border-[#D78B28] text-[#7A181D]'
+                  : pillar.kind === 'energy'
+                  ? 'border-transparent text-[#A11B24]'
+                  : 'border-[#8D4B12] text-[#7A181D]';
+              return (
+                <div key={pillar.id} className="px-1.5 flex flex-col items-center text-center gap-1.5">
+                  <span
+                    className={`inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#FFFDF8] border-2 shadow-xs ${badgeColors}`}
+                  >
+                    <PillarGlyph
+                      kind={pillar.kind}
+                      className={pillar.kind === 'energy' ? 'w-7 h-7' : 'w-5 h-5'}
+                    />
+                  </span>
+                  <p className="text-xs font-bold text-[#2D140B] leading-snug">
+                    <span className="block">{pillar.mobileLines[0]}</span>
+                    <span className="block">{pillar.mobileLines[1]}</span>
+                  </p>
+                </div>
+              );
+            })}
           </div>
         </div>
 
-        {/* ================= WARNING BANNER STRIP (Desktop + Mobile) ================= */}
-        <div className="rounded-2xl sm:rounded-full border border-[#D4A24C] bg-gradient-to-r from-[#530C12] via-[#7A131B] to-[#530C12] px-4 sm:px-7 py-2.5 shadow-md flex items-center justify-center gap-3 text-left sm:text-center max-w-5xl mx-auto">
+        {/* ================= WARNING BANNER STRIP (Desktop & Tablet) ================= */}
+        <div className="hidden sm:flex rounded-full border border-[#D4A24C] bg-gradient-to-r from-[#530C12] via-[#7A131B] to-[#530C12] px-7 py-2.5 shadow-md items-center justify-center gap-3 text-center max-w-5xl mx-auto">
           <span
             aria-hidden="true"
             className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#FBE08B] bg-[#B71C1C] text-[#FAD26A] shadow-xs"
           >
             <AlertTriangle className="w-4.5 h-4.5 stroke-[2.4]" />
           </span>
-          <p className="text-xs sm:text-base font-semibold text-[#FFF7E2] leading-snug">
+          <p className="text-sm lg:text-base font-semibold text-[#FFF7E2] leading-snug">
             {warningPrefix}{' '}
             <span className="font-bold text-[#FAD26A]">{warningHighlight}</span>{' '}
-            <span className="hidden sm:inline">{warningSuffix}</span>
+            {warningSuffix}
           </p>
         </div>
 
@@ -453,43 +463,48 @@ export const AstroVastuServiceHighlightSection: React.FC<AstroVastuServiceHighli
           </div>
 
           {/* Mobile Compact List Card Matching Mobile Mockup */}
-          <div className="sm:hidden rounded-2xl border-2 border-[#CFA053] bg-gradient-to-b from-[#6A1118] to-[#530C12] p-2 shadow-md">
-            <div className="flex items-center justify-center gap-2 px-2 pt-1 pb-2">
+          <div className="sm:hidden rounded-2xl border-2 border-[#CFA053] bg-gradient-to-b from-[#6A1118] to-[#530C12] overflow-hidden shadow-md">
+            <div className="flex items-center justify-center gap-2.5 px-3 py-2.5">
               <span aria-hidden="true" className="h-px w-8 bg-gradient-to-r from-transparent to-[#F3C96C]" />
-              <h3 className="font-serif-display text-base font-bold text-[#FFF9EE] text-center leading-snug">
+              <span aria-hidden="true" className="text-[10px] text-[#F3C96C]">◆</span>
+              <h3 className="font-serif-display text-lg font-bold text-[#FFF9EE] text-center leading-snug">
                 {mobileChecksHeading}
               </h3>
+              <span aria-hidden="true" className="text-[10px] text-[#F3C96C]">◆</span>
               <span aria-hidden="true" className="h-px w-8 bg-gradient-to-l from-transparent to-[#F3C96C]" />
             </div>
 
-            <div className="rounded-xl border border-[#DFBF8B] bg-[#FFFDF8] divide-y divide-[#EBDCB8] overflow-hidden">
+            <div className="rounded-t-2xl border-t border-[#DFBF8B] bg-[#FFFDF8] divide-y divide-[#EBDCB8]">
               {checks.map((check) => {
-                const isSelected = check.id === activeCheck.id;
+                const isExpanded = mobileExpandedCheckId === check.id;
                 return (
                   <button
                     key={check.id}
                     type="button"
-                    onClick={() => setActiveCheckId(check.id)}
-                    className={`w-full px-3 py-2.5 text-left transition-colors cursor-pointer ${
-                      isSelected ? 'bg-[#FDF4E2]' : 'bg-[#FFFDF8]'
+                    aria-expanded={isExpanded}
+                    onClick={() =>
+                      setMobileExpandedCheckId((prev) => (prev === check.id ? null : check.id))
+                    }
+                    className={`w-full px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
+                      isExpanded ? 'bg-[#FDF4E2]' : 'bg-[#FFFDF8]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2.5">
-                      <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="flex items-center gap-3 min-w-0">
                         <CheckIllustration kind={check.illustration} compact />
-                        <span className="text-xs font-bold text-[#3A0D10] truncate">
+                        <span className="text-sm font-bold text-[#2E1308] truncate">
                           {check.mobileTitle}
                         </span>
                       </div>
                       <ChevronRight
-                        className={`w-4 h-4 shrink-0 text-[#8D4B12] transition-transform ${
-                          isSelected ? 'rotate-90' : ''
+                        className={`w-4 h-4 shrink-0 text-[#7A141D] transition-transform ${
+                          isExpanded ? 'rotate-90' : ''
                         }`}
                         aria-hidden="true"
                       />
                     </div>
-                    {isSelected && (
-                      <p className="mt-1.5 pl-12 text-[11px] text-[#543E2C] leading-relaxed">
+                    {isExpanded && (
+                      <p className="mt-1.5 pl-13 text-xs text-[#543E2C] leading-relaxed">
                         {check.detail}
                       </p>
                     )}
@@ -512,10 +527,11 @@ export const AstroVastuServiceHighlightSection: React.FC<AstroVastuServiceHighli
             <button
               type="button"
               onClick={onOpenBooking}
-              className="inline-flex items-center justify-center gap-2.5 rounded-full border-2 border-[#CFA053] bg-gradient-to-r from-[#580D13] via-[#7C141C] to-[#580D13] hover:brightness-110 px-5 sm:px-10 py-3 sm:py-3.5 text-sm sm:text-base font-bold text-[#FFFDF7] text-center max-w-full shadow-[0_12px_28px_-10px_rgba(92,15,20,0.5)] transition-all cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full border-2 border-[#CFA053] bg-gradient-to-r from-[#580D13] via-[#84161F] to-[#580D13] hover:brightness-110 px-5 sm:px-10 py-3 sm:py-3.5 text-sm sm:text-base font-bold text-[#FFFDF7] text-center shadow-[0_12px_28px_-10px_rgba(92,15,20,0.5)] transition-all cursor-pointer"
             >
               <Calendar className="w-4 h-4 sm:w-5 sm:h-5 shrink-0 text-[#FCE29E]" aria-hidden="true" />
-              <span>{ctaLabel}</span>
+              <span className="sm:hidden whitespace-nowrap">{mobileCtaLabel}</span>
+              <span className="hidden sm:inline">{ctaLabel}</span>
               <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 shrink-0 text-[#FCE29E]" aria-hidden="true" />
             </button>
           </div>
