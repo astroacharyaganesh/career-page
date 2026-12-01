@@ -9,6 +9,7 @@ import {
   TrendingUp
 } from 'lucide-react';
 import vastuMainDoorImg from '../../assets/images/vastu_main_door_1790322028938.jpg';
+import { ScrollReveal } from '../ScrollReveal';
 
 export interface ServiceHighlightCheckItem {
   id: string;
@@ -275,64 +276,69 @@ export const AstroVastuServiceHighlightSection: React.FC<AstroVastuServiceHighli
         {/* ================= DESKTOP & TABLET TOP GRID ================= */}
         <div className="hidden sm:grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-center">
           {/* Left Column (Centered Stack matching Mockup) */}
-          <div className="lg:col-span-7 flex flex-col items-center text-center space-y-4">
-            {/* Maroon & Gold Eyebrow Pill */}
-            <div className="inline-flex items-center gap-2 rounded-full border-2 border-[#D4A24C] bg-gradient-to-r from-[#530D12] via-[#701319] to-[#530D12] px-5 py-1 text-xs font-bold uppercase tracking-[0.14em] text-[#FFF4D2] shadow-sm">
-              <Home className="w-3.5 h-3.5 text-[#FAD26A]" aria-hidden="true" />
-              <span>{eyebrow}</span>
-            </div>
+          <ScrollReveal variant="up" className="lg:col-span-7">
+            <div className="flex flex-col items-center text-center space-y-4">
+              {/* Maroon & Gold Eyebrow Pill */}
+              <div className="inline-flex items-center gap-2 rounded-full border-2 border-[#D4A24C] bg-gradient-to-r from-[#530D12] via-[#701319] to-[#530D12] px-5 py-1 text-xs font-bold uppercase tracking-[0.14em] text-[#FFF4D2] shadow-sm">
+                <Home className="w-3.5 h-3.5 text-[#FAD26A]" aria-hidden="true" />
+                <span>{eyebrow}</span>
+              </div>
 
-            {/* Bold Maroon Title + Gold Curved Subtitle Ribbon */}
-            <div className="space-y-2.5">
-              <h2
-                id="astro-vastu-service-highlight-heading"
-                className="font-serif-display text-4xl lg:text-[54px] font-bold text-[#5A0C12] leading-[1.03] tracking-tight"
-              >
-                {heading}
-              </h2>
+              {/* Bold Maroon Title + Gold Curved Subtitle Ribbon */}
+              <div className="space-y-2.5">
+                <h2
+                  id="astro-vastu-service-highlight-heading"
+                  className="font-serif-display text-4xl lg:text-[54px] font-bold text-[#5A0C12] leading-[1.03] tracking-tight"
+                >
+                  {heading}
+                </h2>
 
-              <div className="inline-flex items-center justify-center rounded-full border border-[#B87A18] bg-gradient-to-b from-[#FCE07B] via-[#F3BE3B] to-[#DE9B1E] px-7 py-1.5 shadow-sm">
-                <span className="font-serif-display text-base lg:text-[21px] font-bold text-[#2D090B] leading-tight">
-                  {subheadingBadge}
-                </span>
+                <div className="inline-flex items-center justify-center rounded-full border border-[#B87A18] bg-gradient-to-b from-[#FCE07B] via-[#F3BE3B] to-[#DE9B1E] px-7 py-1.5 shadow-sm">
+                  <span className="font-serif-display text-base lg:text-[21px] font-bold text-[#2D090B] leading-tight">
+                    {subheadingBadge}
+                  </span>
+                </div>
+              </div>
+
+              {/* Warm Ivory Quote Callout Banner */}
+              <div className="w-full max-w-xl rounded-xl border border-[#DFBF8B] bg-[#FFFBF2]/95 px-5 py-3 shadow-xs">
+                <p className="text-sm lg:text-[15px] font-semibold text-[#3C1B0D] leading-snug">
+                  {introQuote}
+                </p>
+              </div>
+
+              {/* 3 Gold-Rimmed Arched Cards with Floating Medallions & Laurel Leaves */}
+              <div className="w-full max-w-2xl pt-5 grid grid-cols-3 gap-3.5 lg:gap-4">
+                {pillars.map((pillar, idx) => (
+                  <ScrollReveal
+                    key={pillar.id}
+                    variant="up"
+                    delay={idx === 0 ? '0' : idx === 1 ? '100' : '200'}
+                  >
+                    <div className="relative h-full rounded-2xl border border-[#D9A752] bg-gradient-to-b from-[#FFFDF7] to-[#FCEFD3] pt-7 pb-4 px-2 flex flex-col items-center justify-center text-center shadow-[0_12px_24px_-14px_rgba(120,66,18,0.35)] hover:-translate-y-0.5 transition-transform duration-200">
+                      {/* Top Overlapping Circular Maroon-Gold Medallion */}
+                      <span className="absolute -top-5 left-1/2 -translate-x-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#FCE08B] bg-gradient-to-b from-[#961820] via-[#6B0E14] to-[#4A080C] text-[#FAD26A] shadow-md">
+                        <PillarGlyph kind={pillar.kind} className="w-5 h-5" />
+                      </span>
+
+                      <div className="flex items-center justify-center gap-1">
+                        <LaurelSprigSvg />
+                        <p className="text-xs lg:text-[13px] font-bold text-[#2D140B] leading-tight">
+                          <span className="block">{pillar.desktopLines[0]}</span>
+                          <span className="block">{pillar.desktopLines[1]}</span>
+                          <span className="block">{pillar.desktopLines[2]}</span>
+                        </p>
+                        <LaurelSprigSvg flip />
+                      </div>
+                    </div>
+                  </ScrollReveal>
+                ))}
               </div>
             </div>
-
-            {/* Warm Ivory Quote Callout Banner */}
-            <div className="w-full max-w-xl rounded-xl border border-[#DFBF8B] bg-[#FFFBF2]/95 px-5 py-3 shadow-xs">
-              <p className="text-sm lg:text-[15px] font-semibold text-[#3C1B0D] leading-snug">
-                {introQuote}
-              </p>
-            </div>
-
-            {/* 3 Gold-Rimmed Arched Cards with Floating Medallions & Laurel Leaves */}
-            <div className="w-full max-w-2xl pt-5 grid grid-cols-3 gap-3.5 lg:gap-4">
-              {pillars.map((pillar) => (
-                <div
-                  key={pillar.id}
-                  className="relative rounded-2xl border border-[#D9A752] bg-gradient-to-b from-[#FFFDF7] to-[#FCEFD3] pt-7 pb-4 px-2 flex flex-col items-center justify-center text-center shadow-[0_12px_24px_-14px_rgba(120,66,18,0.35)]"
-                >
-                  {/* Top Overlapping Circular Maroon-Gold Medallion */}
-                  <span className="absolute -top-5 left-1/2 -translate-x-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#FCE08B] bg-gradient-to-b from-[#961820] via-[#6B0E14] to-[#4A080C] text-[#FAD26A] shadow-md">
-                    <PillarGlyph kind={pillar.kind} className="w-5 h-5" />
-                  </span>
-
-                  <div className="flex items-center justify-center gap-1">
-                    <LaurelSprigSvg />
-                    <p className="text-xs lg:text-[13px] font-bold text-[#2D140B] leading-tight">
-                      <span className="block">{pillar.desktopLines[0]}</span>
-                      <span className="block">{pillar.desktopLines[1]}</span>
-                      <span className="block">{pillar.desktopLines[2]}</span>
-                    </p>
-                    <LaurelSprigSvg flip />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          </ScrollReveal>
 
           {/* Right Column: Gold-Rimmed Framed Entrance Door Photo */}
-          <div className="lg:col-span-5 flex items-stretch">
+          <ScrollReveal variant="scale" delay="150" className="lg:col-span-5 flex items-stretch">
             <div className="w-full overflow-hidden rounded-[28px] border-2 border-[#D4A24C] bg-[#3B160B] shadow-[0_18px_38px_-14px_rgba(88,42,14,0.32)]">
               <img
                 src={imageSrc}
@@ -341,7 +347,7 @@ export const AstroVastuServiceHighlightSection: React.FC<AstroVastuServiceHighli
                 className="w-full h-[320px] lg:h-[360px] object-cover object-center"
               />
             </div>
-          </div>
+          </ScrollReveal>
         </div>
 
         {/* ================= MOBILE TOP LAYOUT (Matches Mobile Mockup) ================= */}
@@ -407,24 +413,26 @@ export const AstroVastuServiceHighlightSection: React.FC<AstroVastuServiceHighli
         </div>
 
         {/* ================= WARNING BANNER STRIP (Desktop & Tablet) ================= */}
-        <div className="hidden sm:flex rounded-full border border-[#D4A24C] bg-gradient-to-r from-[#530C12] via-[#7A131B] to-[#530C12] px-7 py-2.5 shadow-md items-center justify-center gap-3 text-center max-w-5xl mx-auto">
-          <span
-            aria-hidden="true"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#FBE08B] bg-[#B71C1C] text-[#FAD26A] shadow-xs"
-          >
-            <AlertTriangle className="w-4.5 h-4.5 stroke-[2.4]" />
-          </span>
-          <p className="text-sm lg:text-base font-semibold text-[#FFF7E2] leading-snug">
-            {warningPrefix}{' '}
-            <span className="font-bold text-[#FAD26A]">{warningHighlight}</span>{' '}
-            {warningSuffix}
-          </p>
-        </div>
+        <ScrollReveal variant="up" delay="100" className="hidden sm:block">
+          <div className="rounded-full border border-[#D4A24C] bg-gradient-to-r from-[#530C12] via-[#7A131B] to-[#530C12] px-7 py-2.5 shadow-md flex items-center justify-center gap-3 text-center max-w-5xl mx-auto">
+            <span
+              aria-hidden="true"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#FBE08B] bg-[#B71C1C] text-[#FAD26A] shadow-xs"
+            >
+              <AlertTriangle className="w-4.5 h-4.5 stroke-[2.4]" />
+            </span>
+            <p className="text-sm lg:text-base font-semibold text-[#FFF7E2] leading-snug">
+              {warningPrefix}{' '}
+              <span className="font-bold text-[#FAD26A]">{warningHighlight}</span>{' '}
+              {warningSuffix}
+            </p>
+          </div>
+        </ScrollReveal>
 
         {/* ================= WHAT WE CHECK BLOCK (Desktop Grid + Mobile List) ================= */}
         <div className="space-y-4 sm:space-y-5">
           {/* Desktop & Tablet Unified Maroon Header + 5 Cards */}
-          <div className="hidden sm:block">
+          <ScrollReveal variant="up" delay="100" className="hidden sm:block">
             <div className="rounded-3xl border-2 border-[#D4A24C] bg-gradient-to-r from-[#580D13] via-[#7C141C] to-[#580D13] px-5 pt-4 pb-16 text-center shadow-md">
               <div className="inline-flex items-center justify-center gap-3 w-full">
                 <span aria-hidden="true" className="h-px w-20 bg-gradient-to-r from-transparent to-[#F3C96C]" />
@@ -438,29 +446,35 @@ export const AstroVastuServiceHighlightSection: React.FC<AstroVastuServiceHighli
             </div>
 
             <div className="-mt-11 px-3 lg:px-5 grid sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-              {checks.map((check) => {
+              {checks.map((check, idx) => {
                 const isSelected = check.id === activeCheck.id;
+                const delayMap = ['0', '75', '150', '200', '300'] as const;
                 return (
-                  <button
+                  <ScrollReveal
                     key={check.id}
-                    type="button"
-                    onClick={() => setActiveCheckId(check.id)}
-                    className={`rounded-2xl border px-3.5 py-5 flex flex-col items-center justify-center text-center gap-2.5 transition-all cursor-pointer ${
-                      isSelected
-                        ? 'border-2 border-[#C88422] bg-[#FFFDF8] shadow-[0_14px_28px_-12px_rgba(88,13,19,0.35)] -translate-y-0.5'
-                        : 'border-[#DFBF8B] bg-[#FFF8EB] hover:bg-[#FFFDF8] hover:border-[#CFA053] shadow-sm'
-                    }`}
+                    variant="up"
+                    delay={delayMap[idx] ?? '0'}
                   >
-                    <CheckIllustration kind={check.illustration} />
-                    <p className="text-sm font-bold text-[#3A0D10] leading-snug">
-                      {check.titleLine1}
-                      {check.titleLine2 && <span className="block">{check.titleLine2}</span>}
-                    </p>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveCheckId(check.id)}
+                      className={`w-full h-full rounded-2xl border px-3.5 py-5 flex flex-col items-center justify-center text-center gap-2.5 transition-all cursor-pointer ${
+                        isSelected
+                          ? 'border-2 border-[#C88422] bg-[#FFFDF8] shadow-[0_14px_28px_-12px_rgba(88,13,19,0.35)] -translate-y-0.5'
+                          : 'border-[#DFBF8B] bg-[#FFF8EB] hover:bg-[#FFFDF8] hover:border-[#CFA053] hover:-translate-y-0.5 shadow-sm'
+                      }`}
+                    >
+                      <CheckIllustration kind={check.illustration} />
+                      <p className="text-sm font-bold text-[#3A0D10] leading-snug">
+                        {check.titleLine1}
+                        {check.titleLine2 && <span className="block">{check.titleLine2}</span>}
+                      </p>
+                    </button>
+                  </ScrollReveal>
                 );
               })}
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* Mobile Compact List Card Matching Mobile Mockup */}
           <div className="sm:hidden rounded-2xl border-2 border-[#CFA053] bg-gradient-to-b from-[#6A1118] to-[#530C12] overflow-hidden shadow-md">

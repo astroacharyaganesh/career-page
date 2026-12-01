@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Check, ChevronDown, ChevronRight, X } from 'lucide-react';
 import vastuMainDoorImg from '../../assets/images/vastu_main_door_1790322028938.jpg';
+import { ScrollReveal } from '../ScrollReveal';
 
 export interface EntranceDirectionItem {
   id: string;
@@ -171,34 +172,37 @@ export const EntranceDirectionGuide: React.FC<EntranceDirectionGuideProps> = ({
   return (
     <div className="space-y-6">
       {/* Centered Header Block: Display Heading + Gold Scalloped Pill + Lead Instruction */}
-      <div className="flex flex-col items-center text-center space-y-2.5">
-        <div className="inline-flex items-center justify-center gap-3 w-full max-w-3xl">
-          <span aria-hidden="true" className="hidden sm:inline-block h-px flex-1 max-w-[90px] bg-gradient-to-r from-transparent to-[#CFA053]" />
-          <span aria-hidden="true" className="hidden sm:inline text-[10px] text-[#C88422]">◆</span>
-          <h3 className="font-serif-display text-2xl sm:text-3xl lg:text-[40px] font-bold text-[#6A1016] leading-[1.1] tracking-tight text-balance">
-            {heading}
-          </h3>
-          <span aria-hidden="true" className="hidden sm:inline text-[10px] text-[#C88422]">◆</span>
-          <span aria-hidden="true" className="hidden sm:inline-block h-px flex-1 max-w-[90px] bg-gradient-to-l from-transparent to-[#CFA053]" />
-        </div>
+      <ScrollReveal variant="up">
+        <div className="flex flex-col items-center text-center space-y-2.5">
+          <div className="inline-flex items-center justify-center gap-3 w-full max-w-3xl">
+            <span aria-hidden="true" className="hidden sm:inline-block h-px flex-1 max-w-[90px] bg-gradient-to-r from-transparent to-[#CFA053]" />
+            <span aria-hidden="true" className="hidden sm:inline text-[10px] text-[#C88422]">◆</span>
+            <h3 className="font-serif-display text-2xl sm:text-3xl lg:text-[40px] font-bold text-[#6A1016] leading-[1.1] tracking-tight text-balance">
+              {heading}
+            </h3>
+            <span aria-hidden="true" className="hidden sm:inline text-[10px] text-[#C88422]">◆</span>
+            <span aria-hidden="true" className="hidden sm:inline-block h-px flex-1 max-w-[90px] bg-gradient-to-l from-transparent to-[#CFA053]" />
+          </div>
 
-        <div className="inline-flex items-center justify-center rounded-full border border-[#BD7F1B] bg-gradient-to-b from-[#FCE08B] via-[#EBB644] to-[#D69626] px-6 sm:px-8 py-1.5 shadow-sm">
-          <span className="font-serif-display text-sm sm:text-lg font-bold text-[#3A0C0F] leading-tight">
-            {subheadingBadge}
-          </span>
-        </div>
+          <div className="inline-flex items-center justify-center rounded-full border border-[#BD7F1B] bg-gradient-to-b from-[#FCE08B] via-[#EBB644] to-[#D69626] px-6 sm:px-8 py-1.5 shadow-sm">
+            <span className="font-serif-display text-sm sm:text-lg font-bold text-[#3A0C0F] leading-tight">
+              {subheadingBadge}
+            </span>
+          </div>
 
-        <p className="text-sm sm:text-base font-medium text-[#2E1A0F] max-w-xl">
-          {leadText}
-        </p>
-      </div>
+          <p className="text-sm sm:text-base font-medium text-[#2E1A0F] max-w-xl">
+            {leadText}
+          </p>
+        </div>
+      </ScrollReveal>
 
       {/* Main Split: Left Direction Controls + Effects Panel | Right Door Showcase */}
       <div className={showImage ? 'grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-stretch' : 'max-w-5xl mx-auto'}>
         {/* Left Interactive Direction Column */}
         <div className={showImage ? 'lg:col-span-8 flex flex-col justify-between space-y-5' : 'flex flex-col space-y-5'}>
           {/* Row of 4 Direction Selector Cards + Compass Rose */}
-          <div className="flex flex-col sm:flex-row items-center gap-3.5 sm:gap-4">
+          <ScrollReveal variant="up" delay="100">
+            <div className="flex flex-col sm:flex-row items-center gap-3.5 sm:gap-4">
             <div
               role="tablist"
               aria-label="Select main entrance direction"
@@ -263,10 +267,11 @@ export const EntranceDirectionGuide: React.FC<EntranceDirectionGuideProps> = ({
                 className="w-24 h-24 lg:w-26 lg:h-26"
               />
             </div>
-          </div>
+            </div>
+          </ScrollReveal>
 
           {/* Desktop & Tablet View: Arched Maroon Header + Split Ivory Card */}
-          <div className="hidden sm:block">
+          <ScrollReveal variant="scale" delay="200" className="hidden sm:block">
             <div className={`flex ${showImage ? 'justify-start sm:pl-6' : 'justify-center'}`}>
               <div className="inline-flex items-center justify-center rounded-t-[24px] border-2 border-b-0 border-[#D4A24C] bg-gradient-to-r from-[#580D13] via-[#84161F] to-[#580D13] px-7 sm:px-10 py-2 shadow-sm">
                 <h4 className="font-serif-display text-lg sm:text-xl font-bold text-[#FFF7E2] leading-tight">
@@ -331,7 +336,7 @@ export const EntranceDirectionGuide: React.FC<EntranceDirectionGuideProps> = ({
                 </div>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* Mobile Responsive Compact Accordion Card (Matches Mobile Mockup) */}
           <div className="sm:hidden rounded-2xl border border-[#CFA053] bg-[#FFFDF8] overflow-hidden shadow-sm">

@@ -1,5 +1,6 @@
 import React from 'react';
 import { DEFAULT_ABOUT_PAGE_DATA } from '../../data/aboutPageData';
+import { ScrollReveal } from '../ScrollReveal';
 import { MainDoorVastuHeroSection } from '../services/MainDoorVastuHeroSection';
 import { AstroVastuServiceHighlightSection } from '../services/AstroVastuServiceHighlightSection';
 import { EntranceDirectionGuide } from '../services/EntranceDirectionGuide';
@@ -32,12 +33,9 @@ export const MainDoorVastuServicePage: React.FC<MainDoorVastuServicePageProps> =
         onOpenBooking={onOpenBooking}
       />
 
-      {/* 2. Reusable Astro Vastu Service Highlight & Entrance Audit Checklist */}
-      <AstroVastuServiceHighlightSection onOpenBooking={onOpenBooking} />
-
-      {/* 3. Interactive Main Door Direction Explorer */}
+      {/* 2. Interactive Check Your Main Door Direction Section (Moved right after Hero) */}
       <section
-        aria-label="Main door direction Vastu effects"
+        aria-label="Check your main door direction Vastu effects"
         className="bg-gradient-to-b from-[#FAF2E3] via-[#F7EBDA] to-[#FBF4E5] border-b border-[#D8B476] py-10 sm:py-12"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -45,36 +43,59 @@ export const MainDoorVastuServicePage: React.FC<MainDoorVastuServicePageProps> =
         </div>
       </section>
 
-      {/* Reused About Page Sections (No Extra Sections Added) */}
-      <CopiedAboutBioMethodSection
-        whatsappNumber={data.contact.whatsappNumber}
-        onOpenBooking={onOpenBooking}
-        middleSlot={<CopiedAboutCoreValuesSection />}
-      />
+      {/* 3. Reusable Astro Vastu Service Highlight & Entrance Audit Checklist */}
+      <AstroVastuServiceHighlightSection onOpenBooking={onOpenBooking} />
 
-      <CopiedAboutJourneyVisionSection />
+      {/* Reused About Page Sections with Smooth Scroll Reveal */}
+      <ScrollReveal variant="up">
+        <CopiedAboutBioMethodSection
+          whatsappNumber={data.contact.whatsappNumber}
+          onOpenBooking={onOpenBooking}
+          middleSlot={<CopiedAboutCoreValuesSection />}
+        />
+      </ScrollReveal>
 
-      <CopiedAboutLifeAreasSection onOpenBooking={onOpenBooking} />
+      <ScrollReveal variant="up">
+        <CopiedAboutJourneyVisionSection />
+      </ScrollReveal>
 
-      <CopiedAboutVideoTrustSection onOpenBooking={onOpenBooking} />
+      <ScrollReveal variant="up">
+        <CopiedAboutLifeAreasSection onOpenBooking={onOpenBooking} />
+      </ScrollReveal>
 
-      <CopiedAboutPreBookingFaqSection onOpenBooking={onOpenBooking} />
+      <ScrollReveal variant="up">
+        <CopiedAboutVideoTrustSection onOpenBooking={onOpenBooking} />
+      </ScrollReveal>
 
-      <CopiedAboutKnowHowSection onOpenBooking={onOpenBooking} />
+      <ScrollReveal variant="up">
+        <CopiedAboutPreBookingFaqSection onOpenBooking={onOpenBooking} />
+      </ScrollReveal>
 
-      <CopiedAboutExpectWheelSection onOpenBooking={onOpenBooking} />
+      <ScrollReveal variant="up">
+        <CopiedAboutKnowHowSection onOpenBooking={onOpenBooking} />
+      </ScrollReveal>
 
-      <AboutImpactAndMediaSection
-        data={data.achievements}
-        citiesServed={data.contact.citiesServed}
-      />
+      <ScrollReveal variant="up">
+        <CopiedAboutExpectWheelSection onOpenBooking={onOpenBooking} />
+      </ScrollReveal>
 
-      <AboutClientStoriesSection
-        data={data.testimonials}
-        youtubeUrl={data.learning.youtubeUrl}
-      />
+      <ScrollReveal variant="up">
+        <AboutImpactAndMediaSection
+          data={data.achievements}
+          citiesServed={data.contact.citiesServed}
+        />
+      </ScrollReveal>
 
-      <ContactConnectSection contact={data.contact} onOpenBooking={onOpenBooking} />
+      <ScrollReveal variant="up">
+        <AboutClientStoriesSection
+          data={data.testimonials}
+          youtubeUrl={data.learning.youtubeUrl}
+        />
+      </ScrollReveal>
+
+      <ScrollReveal variant="up">
+        <ContactConnectSection contact={data.contact} onOpenBooking={onOpenBooking} />
+      </ScrollReveal>
     </main>
   );
 };
