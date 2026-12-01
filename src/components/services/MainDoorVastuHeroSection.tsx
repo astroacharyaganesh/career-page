@@ -5,7 +5,6 @@ import {
   Calendar,
   CheckCircle2,
   ChevronRight,
-  Clock,
   Compass,
   Home,
   Laptop,
@@ -39,21 +38,21 @@ const VASTU_SERVICE_TIERS: VastuServiceTier[] = [
     label: 'Main Door Vastu Consultation',
     price: '₹2,500',
     taxSuffix: '+ GST',
-    duration: '30-Minute Consultation'
+    duration: 'Full Consultation · Single Fee, No Fixed Time Limit'
   },
   {
     id: 'door-kundli-sync',
     label: 'Main Door + Kundli Sync (₹5,999)',
     price: '₹5,999',
     taxSuffix: '+ GST',
-    duration: '45-Minute Deep Audit'
+    duration: 'Full Entrance & Kundli Audit · Single Fee'
   },
   {
     id: 'full-home-vastu',
     label: 'Complete Home Astro-Vastu (₹11,000)',
     price: '₹11,000',
     taxSuffix: '+ GST',
-    duration: '60-Minute Property Review'
+    duration: 'Complete Home Astro-Vastu · Single Fee'
   }
 ];
 
@@ -209,7 +208,7 @@ export const MainDoorVastuHeroSection: React.FC<MainDoorVastuHeroSectionProps> =
                   </span>
                 </div>
                 <p className="mt-1.5 inline-flex items-center justify-center gap-1.5 text-xs font-medium text-[#F7EAD2]">
-                  <Clock className="w-3.5 h-3.5 text-[#FAD26A]" aria-hidden="true" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#FAD26A] shrink-0" aria-hidden="true" />
                   <span>{activeTier.duration}</span>
                 </p>
               </div>
