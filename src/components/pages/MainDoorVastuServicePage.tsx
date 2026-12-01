@@ -2,7 +2,10 @@ import React from 'react';
 import { DEFAULT_ABOUT_PAGE_DATA } from '../../data/aboutPageData';
 import { ScrollProgressThread, ScrollReveal } from '../ScrollReveal';
 import { MainDoorVastuHeroSection } from '../services/MainDoorVastuHeroSection';
-import { AstroVastuServiceHighlightSection } from '../services/AstroVastuServiceHighlightSection';
+import {
+  AstroVastuServiceHighlightSection,
+  WhatWeCheckMainEntranceSection
+} from '../services/AstroVastuServiceHighlightSection';
 import { EntranceDirectionGuide } from '../services/EntranceDirectionGuide';
 import { CopiedAboutBioMethodSection } from '../about/CopiedAboutBioMethodSection';
 import { CopiedAboutCoreValuesSection } from '../about/CopiedAboutCoreValuesSection';
@@ -46,8 +49,11 @@ export const MainDoorVastuServicePage: React.FC<MainDoorVastuServicePageProps> =
         </div>
       </section>
 
-      {/* 3. Reusable Astro Vastu Service Highlight & Entrance Audit Checklist */}
-      <AstroVastuServiceHighlightSection onOpenBooking={onOpenBooking} />
+      {/* 3. What We Check in Your Main Entrance (Moved directly below Check Your Main Door Direction) */}
+      <WhatWeCheckMainEntranceSection onOpenBooking={onOpenBooking} />
+
+      {/* 4. Main Door Vastu Highlights & Entrance Guidance */}
+      <AstroVastuServiceHighlightSection showChecksSection={false} onOpenBooking={onOpenBooking} />
 
       {/* Reused About Page Sections with Varied Architectural Scroll Choreography */}
       <ScrollReveal variant="emerge">

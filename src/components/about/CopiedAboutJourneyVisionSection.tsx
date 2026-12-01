@@ -1,6 +1,7 @@
-import React from 'react';
-import { Compass, Eye, Flower2, Sparkles } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowLeft, ArrowRight, Compass, Eye, Flower2, Sparkles } from 'lucide-react';
 import { COPIED_ABOUT_PAGE_DATA } from '../../data/aboutPageData';
+import { ScrollParallax, ScrollReveal } from '../ScrollReveal';
 import foundationImg from '../../assets/images/journey_foundation_diya_1795866703071.jpg';
 import earlyConsultationsImg from '../../assets/images/journey_consultations_kundli_1795866704097.jpg';
 import growthPhaseImg from '../../assets/images/journey_growth_chakra_1795866703985.jpg';
@@ -15,8 +16,42 @@ const MILESTONE_IMAGES = [
   trustedGuidanceImg
 ];
 
+const MILESTONE_META = [
+  {
+    chapter: 'Chapter 01',
+    anchor: 'Authentic Vedic Roots',
+    reflection:
+      'Every reading began with a simple vow: replace fear and superstition with genuine, scripture-backed Jyotish and practical Astro Vastu.'
+  },
+  {
+    chapter: 'Chapter 02',
+    anchor: '1-on-1 Personal Clarity',
+    reflection:
+      'Sitting patiently with individuals facing career crossroads and family decisions shaped our deeply empathetic, question-first reading method.'
+  },
+  {
+    chapter: 'Chapter 03',
+    anchor: '40,000+ Lives Guided',
+    reflection:
+      'Word of honest predictions and simple, doable remedies carried our mission across cities—building a certified team mentored directly by Hanish Bagga.'
+  },
+  {
+    chapter: 'Chapter 04',
+    anchor: 'Global Trusted Counsel',
+    reflection:
+      'Today, Acharya Ganesh stands as a beacon for 3 Lakh+ seekers worldwide seeking calm timing, integrity, and lasting life harmony.'
+  }
+];
+
+const PROGRESS_WIDTH_CLASSES = ['w-[12.5%]', 'w-[37.5%]', 'w-[62.5%]', 'w-full'];
+
 export const CopiedAboutJourneyVisionSection: React.FC = () => {
   const { brandJourney, visionMission } = COPIED_ABOUT_PAGE_DATA;
+  const [activeMilestoneIdx, setActiveMilestoneIdx] = useState<number>(0);
+
+  const activeMilestone = brandJourney.milestones[activeMilestoneIdx] || brandJourney.milestones[0];
+  const activeMeta = MILESTONE_META[activeMilestoneIdx] || MILESTONE_META[0];
+  const progressWidthClass = PROGRESS_WIDTH_CLASSES[activeMilestoneIdx] || 'w-1/4';
 
   return (
     <>
@@ -24,88 +59,258 @@ export const CopiedAboutJourneyVisionSection: React.FC = () => {
       <section
         id="how-we-started"
         aria-labelledby="how-we-started-heading"
-        className="relative py-14 sm:py-18 bg-[#FBF7F1] text-stone-800 overflow-hidden border-b border-[#E5D3BD]"
+        className="relative py-14 sm:py-20 bg-gradient-to-b from-[#FAF3E6] via-[#FBF7EE] to-[#F5E7CE] text-stone-800 overflow-hidden border-b border-[#DFC191]"
       >
-        {/* Subtle Corner Chakra Watermarks */}
-        <div className="hidden sm:block absolute -top-24 -left-24 w-72 h-72 pointer-events-none opacity-[0.12] select-none">
+        {/* Subtle Parallax Sacred Chakra Watermarks */}
+        <ScrollParallax
+          yRange={18}
+          rotateRange={14}
+          className="hidden sm:block absolute -top-24 -left-24 w-80 h-80 pointer-events-none opacity-[0.14] select-none"
+        >
           <svg viewBox="0 0 300 300" className="w-full h-full stroke-[#B8864B] fill-none" strokeWidth="1">
-            <circle cx="150" cy="150" r="135" />
-            <circle cx="150" cy="150" r="95" strokeDasharray="4,4" />
-            <circle cx="150" cy="150" r="55" />
+            <circle cx="150" cy="150" r="138" />
+            <circle cx="150" cy="150" r="105" strokeDasharray="4 4" />
+            <circle cx="150" cy="150" r="70" />
+            <circle cx="150" cy="150" r="32" strokeDasharray="2 4" />
           </svg>
-        </div>
-        <div className="hidden sm:block absolute -top-24 -right-24 w-72 h-72 pointer-events-none opacity-[0.12] select-none">
+        </ScrollParallax>
+        <ScrollParallax
+          yRange={-16}
+          rotateRange={-14}
+          className="hidden sm:block absolute -bottom-24 -right-24 w-80 h-80 pointer-events-none opacity-[0.14] select-none"
+        >
           <svg viewBox="0 0 300 300" className="w-full h-full stroke-[#B8864B] fill-none" strokeWidth="1">
-            <circle cx="150" cy="150" r="135" />
-            <circle cx="150" cy="150" r="95" strokeDasharray="4,4" />
-            <circle cx="150" cy="150" r="55" />
+            <circle cx="150" cy="150" r="138" />
+            <circle cx="150" cy="150" r="105" strokeDasharray="4 4" />
+            <circle cx="150" cy="150" r="70" />
+            <circle cx="150" cy="150" r="32" strokeDasharray="2 4" />
           </svg>
-        </div>
+        </ScrollParallax>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          {/* Header */}
-          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12 space-y-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DFC7A9] bg-[#F7ECE0] px-4 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#8B4513]">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>{brandJourney.eyebrow}</span>
-            </span>
-            <h2
-              id="how-we-started-heading"
-              className="font-serif-display text-3xl sm:text-4xl lg:text-[42px] font-bold text-[#2D1408] tracking-tight leading-[1.16]"
-            >
-              {brandJourney.heading}
-            </h2>
-            <p className="inline-block rounded-2xl border border-[#DFC7A9] bg-white/90 px-5 py-3 text-sm sm:text-base text-stone-700 leading-relaxed shadow-2xs">
-              {brandJourney.subtitle}
-            </p>
-          </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-8 sm:space-y-10">
+          {/* Editorial Header */}
+          <ScrollReveal variant="up">
+            <div className="text-center max-w-3xl mx-auto space-y-3.5">
+              <div className="flex items-center justify-center gap-3">
+                <span className="hidden sm:block h-px w-12 bg-gradient-to-r from-transparent to-[#C88F26]" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4A446]/65 bg-gradient-to-r from-[#580D13] via-[#7A131B] to-[#580D13] px-4 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#FCE4A0] shadow-xs">
+                  <Sparkles className="w-3.5 h-3.5 text-[#FAD26A]" aria-hidden="true" />
+                  <span>{brandJourney.eyebrow}</span>
+                </span>
+                <span className="hidden sm:block h-px w-12 bg-gradient-to-l from-transparent to-[#C88F26]" aria-hidden="true" />
+              </div>
 
-          {/* Horizontal Timeline Connector Bar (Desktop) */}
-          <div className="hidden lg:block relative max-w-[82%] mx-auto mb-5" aria-hidden="true">
-            <div className="h-[2px] w-full bg-gradient-to-r from-[#D7A876]/40 via-[#B86A2B] to-[#D7A876]/40" />
-            <div className="grid grid-cols-4 gap-5 -mt-[9px]">
-              {brandJourney.milestones.map((m) => (
-                <div key={m.period} className="flex flex-col items-center">
-                  <span className="w-4 h-4 rounded-full border-2 border-[#A65A22] bg-[#FBF7F1] shadow-xs" />
-                  <span className="w-[1.5px] h-4 bg-[#C68A53]/70" />
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* 4 Milestone Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-            {brandJourney.milestones.map((item, idx) => (
-              <article
-                key={item.title}
-                className="group rounded-2xl bg-[#FFFEFC] border border-[#E5D2B9] shadow-sm hover:shadow-xl hover:border-[#C58E3C] transition overflow-hidden flex flex-col"
+              <h2
+                id="how-we-started-heading"
+                className="font-serif-display text-3xl sm:text-4xl lg:text-[46px] font-bold text-[#4B0E13] tracking-tight leading-[1.12]"
               >
-                <div className="relative h-44 bg-[#2E1306] overflow-hidden shrink-0">
-                  <img
-                    src={MILESTONE_IMAGES[idx % MILESTONE_IMAGES.length]}
-                    alt={`${item.period} — ${item.title}`}
-                    className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-                </div>
+                {brandJourney.heading}
+              </h2>
 
-                {/* Overlapping Curved Cream Body */}
-                <div className="relative -mt-4 rounded-t-2xl bg-[#FFFEFC] px-5 pt-6 pb-6 flex-1 flex flex-col">
-                  <span className="absolute -top-4 left-5 inline-flex items-center rounded-full border border-[#E3C8A4] bg-[#F7E7D2] px-3.5 py-1 text-xs font-bold text-[#6E3410] shadow-xs">
-                    {item.period}
-                  </span>
+              <div className="inline-block rounded-2xl border border-[#DFC191] bg-[#FFFDF8]/95 px-5 sm:px-7 py-3.5 shadow-[0_8px_24px_-14px_rgba(92,46,10,0.2)]">
+                <p className="text-sm sm:text-base text-[#3D2514] leading-relaxed font-medium">
+                  “{brandJourney.subtitle}”
+                </p>
+              </div>
+            </div>
+          </ScrollReveal>
 
-                  <h3 className="font-serif-display text-lg sm:text-xl font-bold text-[#2D1408] mt-1 leading-snug">
-                    {item.title}
-                  </h3>
+          {/* Interactive Chronological Timeline Scrubber (Desktop) */}
+          <ScrollReveal variant="emerge" delay="75">
+            <div className="hidden lg:block relative max-w-[88%] mx-auto pt-2 pb-1">
+              {/* Background Track */}
+              <div className="relative h-[3px] w-full rounded-full bg-[#DFC7A1] overflow-hidden" aria-hidden="true">
+                <div
+                  className={`h-full bg-gradient-to-r from-[#7A131B] via-[#C8841E] to-[#E8AA2C] transition-all duration-500 ease-out ${progressWidthClass}`}
+                />
+              </div>
 
-                  <p className="mt-2.5 text-xs sm:text-sm text-stone-600 leading-relaxed">
-                    {item.description}
+              {/* 4 Interactive Era Nodes */}
+              <div className="grid grid-cols-4 gap-5 -mt-[17px]">
+                {brandJourney.milestones.map((m, idx) => {
+                  const isActive = activeMilestoneIdx === idx;
+                  const isPassed = idx <= activeMilestoneIdx;
+                  return (
+                    <button
+                      key={m.period}
+                      type="button"
+                      onClick={() => setActiveMilestoneIdx(idx)}
+                      className="group flex flex-col items-center cursor-pointer focus-visible:outline-none"
+                    >
+                      <span
+                        className={`w-8 h-8 rounded-full border-2 flex items-center justify-center text-[11px] font-bold tabular-nums transition-all duration-300 ${
+                          isActive
+                            ? 'border-[#FAD26A] bg-gradient-to-b from-[#7A131B] to-[#530C12] text-[#FFF4D2] scale-110 shadow-[0_0_16px_rgba(122,19,27,0.35)]'
+                            : isPassed
+                            ? 'border-[#C8841E] bg-[#FCE9BD] text-[#6B121B]'
+                            : 'border-[#D7B989] bg-[#FFFDF8] text-[#7D5836] group-hover:border-[#A65A22]'
+                        }`}
+                      >
+                        0{idx + 1}
+                      </span>
+                      <span
+                        className={`mt-1.5 text-xs font-bold tracking-wide transition-colors ${
+                          isActive ? 'text-[#6B121B]' : 'text-[#6E4D31] group-hover:text-[#4B0E13]'
+                        }`}
+                      >
+                        {m.period}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Mobile/Tablet Quick Era Selector */}
+            <div className="flex lg:hidden flex-wrap items-center justify-center gap-2">
+              {brandJourney.milestones.map((m, idx) => {
+                const isActive = activeMilestoneIdx === idx;
+                return (
+                  <button
+                    key={m.period}
+                    type="button"
+                    onClick={() => setActiveMilestoneIdx(idx)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold tabular-nums border transition-all cursor-pointer ${
+                      isActive
+                        ? 'bg-[#6B121B] border-[#D4A446] text-[#FFF4D2] shadow-sm'
+                        : 'bg-[#FFFDF8] border-[#DEC190] text-[#5C3A1E] hover:border-[#A65A22]'
+                    }`}
+                  >
+                    0{idx + 1} · {m.period}
+                  </button>
+                );
+              })}
+            </div>
+          </ScrollReveal>
+
+          {/* 4 Staggered Heritage Milestone Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+            {brandJourney.milestones.map((item, idx) => {
+              const isActive = activeMilestoneIdx === idx;
+              const meta = MILESTONE_META[idx] || MILESTONE_META[0];
+              const delayMap = ['0', '75', '150', '200'] as const;
+
+              return (
+                <ScrollReveal
+                  key={item.title}
+                  variant="spring"
+                  delay={delayMap[idx] ?? '0'}
+                >
+                  <article
+                    onClick={() => setActiveMilestoneIdx(idx)}
+                    className={`group h-full rounded-2xl bg-[#FFFEFC] transition-all duration-300 overflow-hidden flex flex-col cursor-pointer border-2 ${
+                      isActive
+                        ? 'border-[#7A131B] shadow-[0_18px_38px_-14px_rgba(107,18,27,0.32)] -translate-y-1'
+                        : 'border-[#E5D2B9] shadow-[0_8px_22px_-14px_rgba(92,46,10,0.16)] hover:shadow-[0_14px_30px_-14px_rgba(122,19,29,0.24)] hover:border-[#C89444] hover:-translate-y-0.5'
+                    }`}
+                  >
+                    <div className="relative h-44 bg-[#2E1306] overflow-hidden shrink-0">
+                      <img
+                        src={MILESTONE_IMAGES[idx % MILESTONE_IMAGES.length]}
+                        alt={`${item.period} — ${item.title}`}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover group-hover:scale-[1.06] transition-transform duration-500"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-t from-[#240B06]/85 via-black/15 to-transparent"
+                      />
+                      {/* Chapter Stamp Top-Left */}
+                      <span className="absolute top-3 left-3 rounded-md bg-[#240B06]/80 backdrop-blur-xs border border-[#E5B84B]/55 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FBE19C] tabular-nums">
+                        {meta.chapter}
+                      </span>
+                      {/* Numeral Watermark Top-Right */}
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-2 right-3 font-serif-display text-2xl font-bold text-white/35 tabular-nums"
+                      >
+                        0{idx + 1}
+                      </span>
+                    </div>
+
+                    {/* Overlapping Curved Parchment Body */}
+                    <div className="relative -mt-4 rounded-t-2xl bg-[#FFFEFC] px-5 pt-6 pb-5 flex-1 flex flex-col">
+                      <span
+                        className={`absolute -top-4 left-5 inline-flex items-center rounded-full border px-3.5 py-1 text-xs font-bold shadow-xs transition-colors tabular-nums ${
+                          isActive
+                            ? 'border-[#FAD26A] bg-gradient-to-r from-[#6B121B] to-[#8C1822] text-[#FFF4D2]'
+                            : 'border-[#E3C8A4] bg-[#F7E7D2] text-[#6E3410]'
+                        }`}
+                      >
+                        {item.period}
+                      </span>
+
+                      <h3 className="font-serif-display text-lg sm:text-xl font-bold text-[#2D1408] mt-1 leading-snug group-hover:text-[#6B121B] transition-colors">
+                        {item.title}
+                      </h3>
+
+                      <p className="mt-2.5 text-xs sm:text-sm text-stone-600 leading-relaxed flex-1">
+                        {item.description}
+                      </p>
+
+                      {/* Anchor Footer Strip */}
+                      <div className="mt-4 pt-3 border-t border-[#EFE1CB] flex items-center justify-between text-[11px] font-bold text-[#7A131B]">
+                        <span>{meta.anchor}</span>
+                        <span
+                          aria-hidden="true"
+                          className={`transition-transform duration-300 ${
+                            isActive ? 'translate-x-0.5 text-[#C8841E]' : 'opacity-65 group-hover:translate-x-0.5'
+                          }`}
+                        >
+                          ✦
+                        </span>
+                      </div>
+                    </div>
+                  </article>
+                </ScrollReveal>
+              );
+            })}
+          </div>
+
+          {/* Interactive Era Reflection Ribbon */}
+          <ScrollReveal variant="up" delay="150">
+            <div className="rounded-2xl border-2 border-[#D4A446]/70 bg-gradient-to-r from-[#580D13] via-[#7A131B] to-[#580D13] px-5 sm:px-8 py-5 text-white shadow-[0_14px_34px_-16px_rgba(88,13,19,0.55)]">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="space-y-1 max-w-3xl">
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#FAD26A] tabular-nums">
+                    <span>{activeMeta.chapter}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{activeMilestone.period}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="text-white">{activeMilestone.title}</span>
+                  </div>
+                  <p className="text-sm sm:text-[15px] text-[#FAF2E3] leading-relaxed">
+                    “{activeMeta.reflection}”
                   </p>
                 </div>
-              </article>
-            ))}
-          </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    aria-label="Previous journey chapter"
+                    onClick={() =>
+                      setActiveMilestoneIdx((prev) =>
+                        prev === 0 ? brandJourney.milestones.length - 1 : prev - 1
+                      )
+                    }
+                    className="w-9 h-9 rounded-full border border-[#E5B84B]/55 bg-[#3D080D]/80 hover:bg-[#E5B84B] hover:text-[#2B1206] text-[#FCE4A0] flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next journey chapter"
+                    onClick={() =>
+                      setActiveMilestoneIdx((prev) => (prev + 1) % brandJourney.milestones.length)
+                    }
+                    className="w-9 h-9 rounded-full border border-[#E5B84B]/55 bg-[#3D080D]/80 hover:bg-[#E5B84B] hover:text-[#2B1206] text-[#FCE4A0] flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </ScrollReveal>
         </div>
       </section>
 

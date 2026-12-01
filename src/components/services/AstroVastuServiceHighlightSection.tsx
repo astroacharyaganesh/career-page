@@ -42,6 +42,16 @@ export interface AstroVastuServiceHighlightProps {
   checks?: ServiceHighlightCheckItem[];
   ctaLabel?: string;
   mobileCtaLabel?: string;
+  showChecksSection?: boolean;
+  onOpenBooking: () => void;
+}
+
+export interface WhatWeCheckMainEntranceProps {
+  checksBannerHeading?: string;
+  mobileChecksHeading?: string;
+  checks?: ServiceHighlightCheckItem[];
+  ctaLabel?: string;
+  mobileCtaLabel?: string;
   onOpenBooking: () => void;
 }
 
@@ -249,12 +259,9 @@ export const AstroVastuServiceHighlightSection: React.FC<AstroVastuServiceHighli
   checks = DEFAULT_CHECKS,
   ctaLabel = 'Get Complete Main Entrance Vastu Analysis',
   mobileCtaLabel = 'Get Complete Analysis',
+  showChecksSection = true,
   onOpenBooking
 }) => {
-  const [activeCheckId, setActiveCheckId] = useState<string>(checks[0]?.id ?? '');
-  const [mobileExpandedCheckId, setMobileExpandedCheckId] = useState<string | null>(null);
-  const activeCheck = checks.find((c) => c.id === activeCheckId) || checks[0];
-
   return (
     <section
       aria-labelledby="astro-vastu-service-highlight-heading"
@@ -357,7 +364,7 @@ export const AstroVastuServiceHighlightSection: React.FC<AstroVastuServiceHighli
         </div>
 
         {/* ================= MOBILE TOP LAYOUT (Matches Mobile Mockup) ================= */}
-        <div className="sm:hidden flex flex-col items-center text-center space-y-3.5">
+        <div className="sm:hidden flex flex-col items-center text-center space-y-4">
           {/* Eyebrow with flanking diamond accents */}
           <div className="inline-flex items-center gap-2 rounded-full border-2 border-[#D4A24C] bg-gradient-to-r from-[#530D12] via-[#701319] to-[#530D12] px-4 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#FFF4D2] shadow-sm">
             <span aria-hidden="true" className="text-[10px] text-[#FBE19C]">◆</span>
@@ -366,15 +373,15 @@ export const AstroVastuServiceHighlightSection: React.FC<AstroVastuServiceHighli
             <span aria-hidden="true" className="text-[10px] text-[#FBE19C]">◆</span>
           </div>
 
-          {/* Title + Single-Line Gold Ribbon */}
-          <div className="space-y-2">
+          {/* Title + Gold Subtitle Banner */}
+          <div className="space-y-2.5 px-1">
             <h2 className="font-serif-display text-[32px] font-bold text-[#5A0C12] leading-none tracking-tight">
               {heading}
             </h2>
 
-            <div className="inline-flex items-center justify-center rounded-full border border-[#B87A18] bg-gradient-to-b from-[#FCE07B] via-[#F3BE3B] to-[#DE9B1E] px-5 py-1 shadow-sm">
-              <span className="font-serif-display text-[15px] font-bold text-[#2D090B] leading-tight whitespace-nowrap">
-                {mobileSubheadingBadge}
+            <div className="inline-flex items-center justify-center rounded-2xl border border-[#B87A18] bg-gradient-to-b from-[#FCE07B] via-[#F3BE3B] to-[#DE9B1E] px-4 py-1.5 shadow-sm max-w-full">
+              <span className="font-serif-display text-[14px] font-bold text-[#2D090B] leading-snug text-center">
+                {subheadingBadge || mobileSubheadingBadge}
               </span>
             </div>
           </div>
@@ -416,18 +423,25 @@ export const AstroVastuServiceHighlightSection: React.FC<AstroVastuServiceHighli
               );
             })}
           </div>
+
+          {/* Warm Ivory Quote Callout Banner on Mobile */}
+          <div className="w-full rounded-xl border border-[#DFBF8B] bg-[#FFFBF2] px-4 py-3 shadow-xs">
+            <p className="text-[13px] font-semibold text-[#3C1B0D] leading-relaxed text-center">
+              {introQuote}
+            </p>
+          </div>
         </div>
 
-        {/* ================= WARNING BANNER STRIP (Desktop & Tablet) ================= */}
-        <ScrollReveal variant="up" delay="100" className="hidden sm:block">
-          <div className="rounded-full border border-[#D4A24C] bg-gradient-to-r from-[#530C12] via-[#7A131B] to-[#530C12] px-7 py-2.5 shadow-md flex items-center justify-center gap-3 text-center max-w-5xl mx-auto">
+        {/* ================= WARNING BANNER STRIP (Desktop, Tablet & Mobile) ================= */}
+        <ScrollReveal variant="up" delay="100">
+          <div className="rounded-2xl sm:rounded-full border border-[#D4A24C] bg-gradient-to-r from-[#530C12] via-[#7A131B] to-[#530C12] px-4 sm:px-7 py-2.5 shadow-md flex items-center justify-center gap-2.5 sm:gap-3 text-left sm:text-center max-w-5xl mx-auto">
             <span
               aria-hidden="true"
               className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#FBE08B] bg-[#B71C1C] text-[#FAD26A] shadow-xs"
             >
               <AlertTriangle className="w-4.5 h-4.5 stroke-[2.4]" />
             </span>
-            <p className="text-sm lg:text-base font-semibold text-[#FFF7E2] leading-snug">
+            <p className="text-xs sm:text-sm lg:text-base font-semibold text-[#FFF7E2] leading-snug">
               {warningPrefix}{' '}
               <span className="font-bold text-[#FAD26A]">{warningHighlight}</span>{' '}
               {warningSuffix}
@@ -435,134 +449,188 @@ export const AstroVastuServiceHighlightSection: React.FC<AstroVastuServiceHighli
           </div>
         </ScrollReveal>
 
-        {/* ================= WHAT WE CHECK BLOCK (Desktop Grid + Mobile List) ================= */}
-        <div className="space-y-4 sm:space-y-5">
-          {/* Desktop & Tablet Unified Maroon Header + 5 Cards */}
-          <ScrollReveal variant="up" delay="100" className="hidden sm:block">
-            <div className="rounded-3xl border-2 border-[#D4A24C] bg-gradient-to-r from-[#580D13] via-[#7C141C] to-[#580D13] px-5 pt-4 pb-16 text-center shadow-md">
-              <div className="inline-flex items-center justify-center gap-3 w-full">
-                <span aria-hidden="true" className="h-px w-20 bg-gradient-to-r from-transparent to-[#F3C96C]" />
-                <span aria-hidden="true" className="text-xs text-[#F3C96C]">◆</span>
-                <h3 className="font-serif-display text-2xl lg:text-[28px] font-bold text-[#FFF9EE] leading-tight">
-                  {checksBannerHeading}
-                </h3>
-                <span aria-hidden="true" className="text-xs text-[#F3C96C]">◆</span>
-                <span aria-hidden="true" className="h-px w-20 bg-gradient-to-l from-transparent to-[#F3C96C]" />
-              </div>
-            </div>
-
-            <div className="-mt-11 px-3 lg:px-5 grid sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-              {checks.map((check, idx) => {
-                const isSelected = check.id === activeCheck.id;
-                const delayMap = ['0', '75', '150', '200', '300'] as const;
-                return (
-                  <ScrollReveal
-                    key={check.id}
-                    variant="spring"
-                    delay={delayMap[idx] ?? '0'}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setActiveCheckId(check.id)}
-                      className={`w-full h-full rounded-2xl border px-3.5 py-5 flex flex-col items-center justify-center text-center gap-2.5 transition-all cursor-pointer ${
-                        isSelected
-                          ? 'border-2 border-[#C88422] bg-[#FFFDF8] shadow-[0_14px_28px_-12px_rgba(88,13,19,0.35)] -translate-y-0.5'
-                          : 'border-[#DFBF8B] bg-[#FFF8EB] hover:bg-[#FFFDF8] hover:border-[#CFA053] hover:-translate-y-1 shadow-sm'
-                      }`}
-                    >
-                      <CheckIllustration kind={check.illustration} />
-                      <p className="text-sm font-bold text-[#3A0D10] leading-snug">
-                        {check.titleLine1}
-                        {check.titleLine2 && <span className="block">{check.titleLine2}</span>}
-                      </p>
-                    </button>
-                  </ScrollReveal>
-                );
-              })}
-            </div>
-          </ScrollReveal>
-
-          {/* Mobile Compact List Card Matching Mobile Mockup */}
-          <div className="sm:hidden rounded-2xl border-2 border-[#CFA053] bg-gradient-to-b from-[#6A1118] to-[#530C12] overflow-hidden shadow-md">
-            <div className="flex items-center justify-center gap-2.5 px-3 py-2.5">
-              <span aria-hidden="true" className="h-px w-8 bg-gradient-to-r from-transparent to-[#F3C96C]" />
-              <span aria-hidden="true" className="text-[10px] text-[#F3C96C]">◆</span>
-              <h3 className="font-serif-display text-lg font-bold text-[#FFF9EE] text-center leading-snug">
-                {mobileChecksHeading}
-              </h3>
-              <span aria-hidden="true" className="text-[10px] text-[#F3C96C]">◆</span>
-              <span aria-hidden="true" className="h-px w-8 bg-gradient-to-l from-transparent to-[#F3C96C]" />
-            </div>
-
-            <div className="rounded-t-2xl border-t border-[#DFBF8B] bg-[#FFFDF8] divide-y divide-[#EBDCB8]">
-              {checks.map((check) => {
-                const isExpanded = mobileExpandedCheckId === check.id;
-                return (
-                  <button
-                    key={check.id}
-                    type="button"
-                    aria-expanded={isExpanded}
-                    onClick={() =>
-                      setMobileExpandedCheckId((prev) => (prev === check.id ? null : check.id))
-                    }
-                    className={`w-full px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
-                      isExpanded ? 'bg-[#FDF4E2]' : 'bg-[#FFFDF8]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2.5">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <CheckIllustration kind={check.illustration} compact />
-                        <span className="text-sm font-bold text-[#2E1308] truncate">
-                          {check.mobileTitle}
-                        </span>
-                      </div>
-                      <ChevronRight
-                        className={`w-4 h-4 shrink-0 text-[#7A141D] transition-transform ${
-                          isExpanded ? 'rotate-90' : ''
-                        }`}
-                        aria-hidden="true"
-                      />
-                    </div>
-                    {isExpanded && (
-                      <p className="mt-1.5 pl-13 text-xs text-[#543E2C] leading-relaxed">
-                        {check.detail}
-                      </p>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+        {showChecksSection ? (
+          <WhatWeCheckContent
+            checksBannerHeading={checksBannerHeading}
+            mobileChecksHeading={mobileChecksHeading}
+            checks={checks}
+            ctaLabel={ctaLabel}
+            mobileCtaLabel={mobileCtaLabel}
+            onOpenBooking={onOpenBooking}
+          />
+        ) : (
+          <div className="flex justify-center pt-1">
+            <button
+              type="button"
+              onClick={onOpenBooking}
+              className="relative overflow-hidden w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full border-2 border-[#CFA053] bg-gradient-to-r from-[#580D13] via-[#84161F] to-[#580D13] hover:brightness-110 px-5 sm:px-10 py-3 sm:py-3.5 text-sm sm:text-base font-bold text-[#FFFDF7] text-center shadow-[0_12px_28px_-10px_rgba(92,15,20,0.5)] transition-all cursor-pointer"
+            >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-transparent via-[#FFE999]/35 to-transparent vastu-gold-sheen"
+              />
+              <Calendar className="relative w-4 h-4 sm:w-5 sm:h-5 shrink-0 text-[#FCE29E]" aria-hidden="true" />
+              <span className="relative sm:hidden whitespace-nowrap">{mobileCtaLabel}</span>
+              <span className="relative hidden sm:inline">{ctaLabel}</span>
+              <ArrowRight className="relative w-4 h-4 sm:w-5 sm:h-5 shrink-0 text-[#FCE29E]" aria-hidden="true" />
+            </button>
           </div>
-
-          {/* Active Check Detail Caption on Desktop */}
-          {activeCheck && (
-            <p className="hidden sm:block text-center text-xs sm:text-sm text-[#543E2C] max-w-2xl mx-auto">
-              <strong className="text-[#5B0E14]">{activeCheck.mobileTitle}:</strong>{' '}
-              {activeCheck.detail}
-            </p>
-          )}
-
-          {/* Full-Width Centered Royal Maroon CTA Pill with Golden Glint */}
-          <ScrollReveal variant="spring" delay="150">
-            <div className="flex justify-center pt-1">
-              <button
-                type="button"
-                onClick={onOpenBooking}
-                className="relative overflow-hidden w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full border-2 border-[#CFA053] bg-gradient-to-r from-[#580D13] via-[#84161F] to-[#580D13] hover:brightness-110 px-5 sm:px-10 py-3 sm:py-3.5 text-sm sm:text-base font-bold text-[#FFFDF7] text-center shadow-[0_12px_28px_-10px_rgba(92,15,20,0.5)] transition-all cursor-pointer"
-              >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-transparent via-[#FFE999]/35 to-transparent vastu-gold-sheen"
-                />
-                <Calendar className="relative w-4 h-4 sm:w-5 sm:h-5 shrink-0 text-[#FCE29E]" aria-hidden="true" />
-                <span className="relative sm:hidden whitespace-nowrap">{mobileCtaLabel}</span>
-                <span className="relative hidden sm:inline">{ctaLabel}</span>
-                <ArrowRight className="relative w-4 h-4 sm:w-5 sm:h-5 shrink-0 text-[#FCE29E]" aria-hidden="true" />
-              </button>
-            </div>
-          </ScrollReveal>
-        </div>
+        )}
       </div>
     </section>
   );
 };
+
+const WhatWeCheckContent: React.FC<WhatWeCheckMainEntranceProps> = ({
+  checksBannerHeading = 'What We Check in Your Main Entrance',
+  mobileChecksHeading = 'What We Check',
+  checks = DEFAULT_CHECKS,
+  ctaLabel = 'Get Complete Main Entrance Vastu Analysis',
+  mobileCtaLabel = 'Get Complete Analysis',
+  onOpenBooking
+}) => {
+  const [activeCheckId, setActiveCheckId] = useState<string>(checks[0]?.id ?? '');
+  const [mobileExpandedCheckId, setMobileExpandedCheckId] = useState<string | null>(null);
+  const activeCheck = checks.find((c) => c.id === activeCheckId) || checks[0];
+
+  return (
+    <div className="space-y-4 sm:space-y-5">
+      {/* Desktop & Tablet Unified Maroon Header + 5 Cards */}
+      <ScrollReveal variant="up" delay="100" className="hidden sm:block">
+        <div className="rounded-3xl border-2 border-[#D4A24C] bg-gradient-to-r from-[#580D13] via-[#7C141C] to-[#580D13] px-5 pt-4 pb-16 text-center shadow-md">
+          <div className="inline-flex items-center justify-center gap-3 w-full">
+            <span aria-hidden="true" className="h-px w-20 bg-gradient-to-r from-transparent to-[#F3C96C]" />
+            <span aria-hidden="true" className="text-xs text-[#F3C96C]">◆</span>
+            <h3 className="font-serif-display text-2xl lg:text-[28px] font-bold text-[#FFF9EE] leading-tight">
+              {checksBannerHeading}
+            </h3>
+            <span aria-hidden="true" className="text-xs text-[#F3C96C]">◆</span>
+            <span aria-hidden="true" className="h-px w-20 bg-gradient-to-l from-transparent to-[#F3C96C]" />
+          </div>
+        </div>
+
+        <div className="-mt-11 px-3 lg:px-5 grid sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+          {checks.map((check, idx) => {
+            const isSelected = check.id === activeCheck.id;
+            const delayMap = ['0', '75', '150', '200', '300'] as const;
+            return (
+              <ScrollReveal
+                key={check.id}
+                variant="spring"
+                delay={delayMap[idx] ?? '0'}
+              >
+                <button
+                  type="button"
+                  onClick={() => setActiveCheckId(check.id)}
+                  className={`w-full h-full rounded-2xl border px-3.5 py-5 flex flex-col items-center justify-center text-center gap-2.5 transition-all cursor-pointer ${
+                    isSelected
+                      ? 'border-2 border-[#C88422] bg-[#FFFDF8] shadow-[0_14px_28px_-12px_rgba(88,13,19,0.35)] -translate-y-0.5'
+                      : 'border-[#DFBF8B] bg-[#FFF8EB] hover:bg-[#FFFDF8] hover:border-[#CFA053] hover:-translate-y-1 shadow-sm'
+                  }`}
+                >
+                  <CheckIllustration kind={check.illustration} />
+                  <p className="text-sm font-bold text-[#3A0D10] leading-snug">
+                    {check.titleLine1}
+                    {check.titleLine2 && <span className="block">{check.titleLine2}</span>}
+                  </p>
+                </button>
+              </ScrollReveal>
+            );
+          })}
+        </div>
+      </ScrollReveal>
+
+      {/* Mobile Compact List Card Matching Mobile Mockup */}
+      <div className="sm:hidden rounded-2xl border-2 border-[#CFA053] bg-gradient-to-b from-[#6A1118] to-[#530C12] overflow-hidden shadow-md">
+        <div className="flex items-center justify-center gap-2.5 px-3 py-2.5">
+          <span aria-hidden="true" className="h-px w-8 bg-gradient-to-r from-transparent to-[#F3C96C]" />
+          <span aria-hidden="true" className="text-[10px] text-[#F3C96C]">◆</span>
+          <h3 className="font-serif-display text-lg font-bold text-[#FFF9EE] text-center leading-snug">
+            {mobileChecksHeading}
+          </h3>
+          <span aria-hidden="true" className="text-[10px] text-[#F3C96C]">◆</span>
+          <span aria-hidden="true" className="h-px w-8 bg-gradient-to-l from-transparent to-[#F3C96C]" />
+        </div>
+
+        <div className="rounded-t-2xl border-t border-[#DFBF8B] bg-[#FFFDF8] divide-y divide-[#EBDCB8]">
+          {checks.map((check) => {
+            const isExpanded = mobileExpandedCheckId === check.id;
+            return (
+              <button
+                key={check.id}
+                type="button"
+                aria-expanded={isExpanded}
+                onClick={() =>
+                  setMobileExpandedCheckId((prev) => (prev === check.id ? null : check.id))
+                }
+                className={`w-full px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
+                  isExpanded ? 'bg-[#FDF4E2]' : 'bg-[#FFFDF8]'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <CheckIllustration kind={check.illustration} compact />
+                    <span className="text-sm font-bold text-[#2E1308] truncate">
+                      {check.mobileTitle}
+                    </span>
+                  </div>
+                  <ChevronRight
+                    className={`w-4 h-4 shrink-0 text-[#7A141D] transition-transform ${
+                      isExpanded ? 'rotate-90' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
+                </div>
+                {isExpanded && (
+                  <p className="mt-1.5 pl-13 text-xs text-[#543E2C] leading-relaxed">
+                    {check.detail}
+                  </p>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Active Check Detail Caption on Desktop */}
+      {activeCheck && (
+        <p className="hidden sm:block text-center text-xs sm:text-sm text-[#543E2C] max-w-2xl mx-auto">
+          <strong className="text-[#5B0E14]">{activeCheck.mobileTitle}:</strong>{' '}
+          {activeCheck.detail}
+        </p>
+      )}
+
+      {/* Full-Width Centered Royal Maroon CTA Pill with Golden Glint */}
+      <ScrollReveal variant="spring" delay="150">
+        <div className="flex justify-center pt-1">
+          <button
+            type="button"
+            onClick={onOpenBooking}
+            className="relative overflow-hidden w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full border-2 border-[#CFA053] bg-gradient-to-r from-[#580D13] via-[#84161F] to-[#580D13] hover:brightness-110 px-5 sm:px-10 py-3 sm:py-3.5 text-sm sm:text-base font-bold text-[#FFFDF7] text-center shadow-[0_12px_28px_-10px_rgba(92,15,20,0.5)] transition-all cursor-pointer"
+          >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-transparent via-[#FFE999]/35 to-transparent vastu-gold-sheen"
+            />
+            <Calendar className="relative w-4 h-4 sm:w-5 sm:h-5 shrink-0 text-[#FCE29E]" aria-hidden="true" />
+            <span className="relative sm:hidden whitespace-nowrap">{mobileCtaLabel}</span>
+            <span className="relative hidden sm:inline">{ctaLabel}</span>
+            <ArrowRight className="relative w-4 h-4 sm:w-5 sm:h-5 shrink-0 text-[#FCE29E]" aria-hidden="true" />
+          </button>
+        </div>
+      </ScrollReveal>
+    </div>
+  );
+};
+
+export const WhatWeCheckMainEntranceSection: React.FC<WhatWeCheckMainEntranceProps> = (props) => (
+  <section
+    id="what-we-check"
+    aria-label="What we check in your main entrance"
+    className="relative bg-gradient-to-b from-[#FBF4E5] via-[#F7EBDA] to-[#FAF2E3] border-b border-[#D8B476] py-8 sm:py-10"
+  >
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <WhatWeCheckContent {...props} />
+    </div>
+  </section>
+);
