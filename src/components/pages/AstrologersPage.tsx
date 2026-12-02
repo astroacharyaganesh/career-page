@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Calendar,
@@ -6,14 +6,15 @@ import {
   Phone,
   X
 } from 'lucide-react';
-import { motion } from 'motion/react';
+import { motion, useInView } from 'motion/react';
 import { ScrollProgressThread } from '../ScrollReveal';
 import {
   ScrollDepthLayer,
   ScrollScrubHeroDriver,
   ScrollyChapterObserver,
   SpatialScrollDeckCard,
-  SpatialTiltCard
+  SpatialTiltCard,
+  useSequentialPriceTyping
 } from '../astrologers/SpatialMotionPrimitives';
 import hanishPortrait from '../../assets/images/regenerated_image_1787726256429.png';
 import priyaPortrait from '../../assets/images/astrologer_priya_portrait_1796125726677.jpg';
@@ -346,6 +347,25 @@ export const AstrologersPage: React.FC<AstrologersPageProps> = ({ onOpenBooking 
   const [concern, setConcern] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
 
+  const consultationSectionRef = useRef<HTMLElement>(null);
+  const isConsultationInView = useInView(consultationSectionRef, {
+    once: true,
+    amount: 0.35
+  });
+  const consultationPrices = useMemo(
+    () => CONSULTATION_OPTIONS.map((opt) => opt.price),
+    []
+  );
+  const { displayedPrices, activeTypingIndex } = useSequentialPriceTyping(
+    consultationPrices,
+    isConsultationInView,
+    {
+      initialDelayMs: 650,
+      charIntervalMs: 82,
+      betweenItemsMs: 300
+    }
+  );
+
   const filteredTeam = useMemo(() => {
     if (teamFilter === 'all') return ASTROLOGY_TEAM;
     return ASTROLOGY_TEAM.filter((member) => member.category === teamFilter);
@@ -452,16 +472,19 @@ export const AstrologersPage: React.FC<AstrologersPageProps> = ({ onOpenBooking 
                   {HERO_PILLARS.slice(0, 2).map((pillar) => (
                     <SpatialTiltCard
                       key={pillar.id}
-                      className="rounded-2xl bg-[#111218]/90 border border-white/[0.09] p-5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.85)] backdrop-blur-md"
+                      spotlightColor="rgba(250, 217, 109, 0.22)"
+                      className="rounded-2xl bg-gradient-to-b from-[#1F222E] to-[#151720] border border-white/[0.16] hover:border-[#FAD96D]/55 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_20px_50px_-20px_rgba(0,0,0,0.85)] backdrop-blur-md transition-colors"
                     >
                       <div className="space-y-2">
-                        <span className="text-xs font-mono tabular-nums text-[#EAB63B]">
+                        <span className="text-xs font-mono tabular-nums font-semibold text-[#FAD96D]">
                           {pillar.num}
                         </span>
-                        <h2 className="font-serif-display text-lg font-bold text-white leading-snug">
+                        <h2 className="font-serif-display text-lg sm:text-xl font-bold text-white leading-snug">
                           {pillar.title}
                         </h2>
-                        <p className="text-xs text-[#A8ACB8] leading-relaxed">{pillar.subtitle}</p>
+                        <p className="text-xs sm:text-[13px] text-[#DCE0EC] leading-relaxed">
+                          {pillar.subtitle}
+                        </p>
                       </div>
                     </SpatialTiltCard>
                   ))}
@@ -520,16 +543,19 @@ export const AstrologersPage: React.FC<AstrologersPageProps> = ({ onOpenBooking 
                   {HERO_PILLARS.slice(2, 4).map((pillar) => (
                     <SpatialTiltCard
                       key={pillar.id}
-                      className="rounded-2xl bg-[#111218]/90 border border-white/[0.09] p-5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.85)] backdrop-blur-md"
+                      spotlightColor="rgba(250, 217, 109, 0.22)"
+                      className="rounded-2xl bg-gradient-to-b from-[#1F222E] to-[#151720] border border-white/[0.16] hover:border-[#FAD96D]/55 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_20px_50px_-20px_rgba(0,0,0,0.85)] backdrop-blur-md transition-colors"
                     >
                       <div className="space-y-2">
-                        <span className="text-xs font-mono tabular-nums text-[#EAB63B]">
+                        <span className="text-xs font-mono tabular-nums font-semibold text-[#FAD96D]">
                           {pillar.num}
                         </span>
-                        <h2 className="font-serif-display text-lg font-bold text-white leading-snug">
+                        <h2 className="font-serif-display text-lg sm:text-xl font-bold text-white leading-snug">
                           {pillar.title}
                         </h2>
-                        <p className="text-xs text-[#A8ACB8] leading-relaxed">{pillar.subtitle}</p>
+                        <p className="text-xs sm:text-[13px] text-[#DCE0EC] leading-relaxed">
+                          {pillar.subtitle}
+                        </p>
                       </div>
                     </SpatialTiltCard>
                   ))}
@@ -540,13 +566,13 @@ export const AstrologersPage: React.FC<AstrologersPageProps> = ({ onOpenBooking 
                   {HERO_PILLARS.map((pillar) => (
                     <div
                       key={pillar.id}
-                      className="rounded-xl bg-[#111218] border border-white/[0.09] p-4 space-y-1.5"
+                      className="rounded-xl bg-gradient-to-b from-[#1F222E] to-[#161822] border border-white/[0.16] p-4 space-y-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]"
                     >
-                      <span className="text-[11px] font-mono tabular-nums text-[#EAB63B] block">
+                      <span className="text-[11px] font-mono tabular-nums font-semibold text-[#FAD96D] block">
                         {pillar.num}
                       </span>
                       <div className="text-sm font-bold text-white leading-snug">{pillar.title}</div>
-                      <div className="text-xs text-[#A8ACB8] leading-snug">{pillar.subtitle}</div>
+                      <div className="text-xs text-[#DCE0EC] leading-snug">{pillar.subtitle}</div>
                     </div>
                   ))}
                 </div>
@@ -668,35 +694,55 @@ export const AstrologersPage: React.FC<AstrologersPageProps> = ({ onOpenBooking 
                     onSelect={setActiveChapter}
                   >
                     <div
-                      className={`rounded-2xl p-6 sm:p-8 border transition-colors duration-200 ${
+                      className={`rounded-2xl p-6 sm:p-8 border transition-all duration-300 ${
                         isActive
-                          ? 'bg-[#14161E] border-[#EAB63B]/55 shadow-[0_20px_50px_-20px_rgba(242,190,71,0.18)]'
-                          : 'bg-[#0D0E13] border-white/[0.07] hover:border-white/[0.18]'
+                          ? 'bg-gradient-to-br from-[#FFFDF7] via-[#FBF1DA] to-[#F4E1B8] border-[#EAB63B] text-[#1C110A] shadow-[0_26px_65px_-16px_rgba(242,190,71,0.36)]'
+                          : 'bg-gradient-to-b from-[#1C1E2A] to-[#151721] border-white/[0.16] hover:border-[#FAD96D]/50 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
                       }`}
                     >
                       <div className="flex items-baseline justify-between gap-4 mb-3">
                         <span
-                          className={`text-sm font-mono tabular-nums font-semibold ${
-                            isActive ? 'text-[#FAD96D]' : 'text-[#848999]'
+                          className={`text-sm font-mono tabular-nums font-bold ${
+                            isActive ? 'text-[#7A131D]' : 'text-[#FAD96D]'
                           }`}
                         >
                           {chapter.num}
                         </span>
-                        <span className="text-xs text-[#9CA1B2]">Acharya Ganesh Panel</span>
+                        <span
+                          className={`text-xs font-medium ${
+                            isActive ? 'text-[#5C4433]' : 'text-[#CBD0DE]'
+                          }`}
+                        >
+                          Acharya Ganesh Panel
+                        </span>
                       </div>
 
-                      <h3 className="font-serif-display text-xl sm:text-2xl font-bold text-white mb-2.5 leading-snug">
+                      <h3
+                        className={`font-serif-display text-xl sm:text-2xl font-bold mb-2.5 leading-snug ${
+                          isActive ? 'text-[#1C110A]' : 'text-white'
+                        }`}
+                      >
                         {chapter.heading}
                       </h3>
 
-                      <p className="text-sm sm:text-[15px] text-[#C4C7D4] leading-relaxed mb-4">
+                      <p
+                        className={`text-sm sm:text-[15px] leading-relaxed mb-4 ${
+                          isActive ? 'text-[#3D2B1F]' : 'text-[#DCE0EC]'
+                        }`}
+                      >
                         {chapter.summary}
                       </p>
 
-                      <div className="pt-3 border-t border-white/[0.07] flex items-center gap-2 text-xs font-medium text-[#E5E7EB]">
+                      <div
+                        className={`pt-3 border-t flex items-center gap-2 text-xs font-semibold ${
+                          isActive
+                            ? 'border-[#C88B22]/30 text-[#6B121B]'
+                            : 'border-white/[0.12] text-[#F1F3F9]'
+                        }`}
+                      >
                         <CheckCircle2
                           className={`w-4 h-4 shrink-0 ${
-                            isActive ? 'text-[#FAD96D]' : 'text-[#737887]'
+                            isActive ? 'text-[#7A131D]' : 'text-[#FAD96D]'
                           }`}
                         />
                         <span>{chapter.detail}</span>
@@ -783,12 +829,12 @@ export const AstrologersPage: React.FC<AstrologersPageProps> = ({ onOpenBooking 
                 className="h-full"
               >
                 <SpatialTiltCard
-                  maxTilt={8}
-                  spotlightColor="rgba(242, 190, 71, 0.16)"
-                  className="rounded-2xl bg-[#111218] border border-white/[0.09] hover:border-[#EAB63B]/45 overflow-hidden flex flex-col justify-between transition-colors shadow-[0_18px_48px_-22px_rgba(0,0,0,0.85)]"
+                  maxTilt={7}
+                  spotlightColor="rgba(181, 101, 29, 0.14)"
+                  className="rounded-2xl bg-gradient-to-b from-[#FFFDF8] to-[#F7EEDC] border border-[#E6C27A]/80 hover:border-[#C8841E] overflow-hidden flex flex-col justify-between transition-colors shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)] text-[#1D120C]"
                 >
                   <div>
-                    <div className="relative aspect-[4/3.6] bg-[#171922] overflow-hidden">
+                    <div className="relative aspect-[4/3.6] bg-[#EAE0CE] overflow-hidden">
                       <img
                         src={member.portrait}
                         alt={member.portraitAlt}
@@ -797,20 +843,22 @@ export const AstrologersPage: React.FC<AstrologersPageProps> = ({ onOpenBooking 
                       />
                       <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111218] via-[#111218]/20 to-transparent"
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1E100A]/85 via-[#1E100A]/15 to-transparent"
                       />
                       <div className="absolute inset-x-4 bottom-3">
-                        <h3 className="font-serif-display text-xl font-bold text-white tracking-tight">
+                        <h3 className="font-serif-display text-xl font-bold text-white tracking-tight drop-shadow-sm">
                           {member.name}
                         </h3>
                       </div>
                     </div>
 
-                    <div className="px-5 pt-3 pb-5 space-y-2.5">
-                      <div className="text-xs text-[#EAB63B] font-medium tabular-nums">
+                    <div className="px-5 pt-4 pb-5 space-y-2.5">
+                      <div className="text-xs text-[#7A131D] font-bold tabular-nums">
                         {member.role} · {member.experience}
                       </div>
-                      <p className="text-sm text-[#C4C7D4] leading-relaxed">{member.expertise}</p>
+                      <p className="text-sm text-[#3B291E] font-medium leading-relaxed">
+                        {member.expertise}
+                      </p>
                     </div>
                   </div>
 
@@ -818,7 +866,7 @@ export const AstrologersPage: React.FC<AstrologersPageProps> = ({ onOpenBooking 
                     <button
                       type="button"
                       onClick={() => openTeamConsultationModal(member.name)}
-                      className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#7A131D] to-[#981926] hover:brightness-110 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 border border-[#EAB63B]/35 transition-all cursor-pointer whitespace-nowrap"
+                      className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#6A1019] via-[#8A1622] to-[#6A1019] hover:brightness-110 active:scale-[0.98] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 shadow-md transition-all cursor-pointer whitespace-nowrap"
                     >
                       <span>Book Consultation</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -831,16 +879,16 @@ export const AstrologersPage: React.FC<AstrologersPageProps> = ({ onOpenBooking 
 
           {/* Asymmetric Bento Trust Strip (2-col Feature + Numbered Capabilities) */}
           <div className="pt-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div className="lg:col-span-5 rounded-2xl bg-gradient-to-br from-[#580B13] via-[#75111B] to-[#3A070C] border border-[#EAB63B]/35 p-6 sm:p-8 flex flex-col justify-between gap-4">
+            <div className="lg:col-span-5 rounded-2xl bg-gradient-to-br from-[#6B1019] via-[#831520] to-[#45090F] border border-[#EAB63B]/50 p-6 sm:p-8 flex flex-col justify-between gap-4 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.75)]">
               <div className="space-y-2">
-                <p className="text-xs font-medium tracking-[0.12em] text-[#FAD96D]">
+                <p className="text-xs font-semibold tracking-[0.12em] text-[#FAD96D]">
                   Why Our Panel Is Trusted
                 </p>
                 <h3 className="font-serif-display text-2xl sm:text-3xl font-bold text-white leading-snug">
                   Classical Rigor Without Fear or Hype
                 </h3>
               </div>
-              <p className="text-sm text-[#F4E6CC]/90 leading-relaxed">
+              <p className="text-sm text-[#FAF0DC] leading-relaxed">
                 Every consultation combines manual birth-chart precision with realistic, practical
                 steps you can actually apply in daily life.
               </p>
@@ -850,10 +898,12 @@ export const AstrologersPage: React.FC<AstrologersPageProps> = ({ onOpenBooking 
               {TRUST_CAPABILITIES.map((cap) => (
                 <div
                   key={cap.num}
-                  className="rounded-2xl bg-[#111218] border border-white/[0.08] p-5 flex flex-col justify-between gap-3"
+                  className="rounded-2xl bg-gradient-to-b from-[#1D1F2B] to-[#151721] border border-white/[0.15] p-5 flex flex-col justify-between gap-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
                 >
-                  <span className="text-xs font-mono tabular-nums text-[#EAB63B]">{cap.num}.</span>
-                  <p className="text-sm font-medium text-[#E5E7EB] leading-relaxed">{cap.text}</p>
+                  <span className="text-xs font-mono tabular-nums font-bold text-[#FAD96D]">
+                    {cap.num}.
+                  </span>
+                  <p className="text-sm font-semibold text-white leading-relaxed">{cap.text}</p>
                 </div>
               ))}
             </div>
@@ -862,8 +912,17 @@ export const AstrologersPage: React.FC<AstrologersPageProps> = ({ onOpenBooking 
       </section>
 
       {/* 5. SCROLL-STAGGERED CONSULTATION PACKAGES — SINGLE FEE CLARITY + DIRECT CALL NOW */}
-      <section id="choose-consultation" className="py-16 sm:py-24 bg-[#070709]">
-        <div className="max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <section
+        id="choose-consultation"
+        ref={consultationSectionRef}
+        className="py-16 sm:py-24 bg-[#070709]"
+      >
+        <motion.div
+          initial={false}
+          animate={isConsultationInView ? { opacity: 1, y: 0 } : { opacity: 0.94, y: 12 }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          className="max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12 will-change-transform motion-reduce:transform-none"
+        >
           <div className="text-center max-w-2xl mx-auto space-y-3">
             <p className="text-xs font-medium tracking-[0.14em] text-[#EAB63B]">
               Transparent Consultation Plans
@@ -883,38 +942,73 @@ export const AstrologersPage: React.FC<AstrologersPageProps> = ({ onOpenBooking 
               const offsetRange: [number, number] =
                 idx === 1 ? [-12, 12] : [26, -14];
 
+              const isHighlighted = Boolean(option.featured);
+              const typedPriceText = displayedPrices[idx] ?? '';
+              const isCurrentlyTyping = activeTypingIndex === idx;
+
               return (
                 <SpatialScrollDeckCard key={option.id} offsetY={offsetRange}>
                   <SpatialTiltCard
                     maxTilt={5}
                     spotlightColor={
-                      option.featured
-                        ? 'rgba(242, 190, 71, 0.22)'
-                        : 'rgba(255, 255, 255, 0.08)'
+                      isHighlighted
+                        ? 'rgba(181, 101, 29, 0.16)'
+                        : 'rgba(250, 217, 109, 0.16)'
                     }
-                    className={`h-full rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-6 border transition-colors ${
-                      option.featured || isSelected
-                        ? 'bg-[#15161F] border-[#EAB63B]/60 shadow-[0_24px_60px_-20px_rgba(242,190,71,0.2)]'
-                        : 'bg-[#101116] border-white/[0.09] hover:border-white/[0.2]'
+                    className={`h-full rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-6 border transition-all ${
+                      isHighlighted
+                        ? 'bg-gradient-to-b from-[#FFFDF7] via-[#FCF3DC] to-[#F6E4BA] border-2 border-[#EAB63B] text-[#1D120C] shadow-[0_32px_80px_-18px_rgba(242,190,71,0.36)]'
+                        : isSelected
+                          ? 'bg-gradient-to-b from-[#232635] to-[#171923] border-[#FAD96D]/70 text-white shadow-[0_24px_60px_-20px_rgba(242,190,71,0.22)]'
+                          : 'bg-gradient-to-b from-[#1E202C] to-[#151721] border-white/[0.16] hover:border-[#FAD96D]/50 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_22px_55px_-20px_rgba(0,0,0,0.85)]'
                     }`}
                   >
                     <div className="space-y-4">
                       <div className="space-y-1.5">
-                        <span className="text-xs font-mono tabular-nums text-[#EAB63B]">
+                        <span
+                          className={`text-xs font-mono tabular-nums font-bold ${
+                            isHighlighted ? 'text-[#7A131D]' : 'text-[#FAD96D]'
+                          }`}
+                        >
                           {option.indexLabel}
                         </span>
-                        <h3 className="font-serif-display text-2xl font-bold text-white">
+                        <h3
+                          className={`font-serif-display text-2xl font-bold ${
+                            isHighlighted ? 'text-[#1D120C]' : 'text-white'
+                          }`}
+                        >
                           {option.title}
                         </h3>
                       </div>
 
-                      <div className="py-3 border-y border-white/[0.08]">
-                        <span className="font-serif-display text-3xl sm:text-4xl font-bold text-[#FAD96D] tabular-nums">
-                          {option.price}
+                      <div
+                        className={`py-3 border-y min-h-[3.5rem] flex items-center ${
+                          isHighlighted ? 'border-[#C88B22]/30' : 'border-white/[0.12]'
+                        }`}
+                      >
+                        <span className="sr-only">{option.price}</span>
+                        <span
+                          aria-hidden="true"
+                          className={`font-serif-display text-3xl sm:text-4xl font-bold tabular-nums inline-flex items-baseline min-h-[1.15em] ${
+                            isHighlighted ? 'text-[#7A131D]' : 'text-[#FAD96D]'
+                          }`}
+                        >
+                          <span>{typedPriceText}</span>
+                          {isCurrentlyTyping && (
+                            <span
+                              className={`ml-1 inline-block w-[2px] h-[0.88em] align-middle qna-cursor-blink ${
+                                isHighlighted ? 'bg-[#7A131D]' : 'bg-[#FAD96D]'
+                              }`}
+                            />
+                          )}
                         </span>
                       </div>
 
-                      <p className="text-sm text-[#C4C7D4] leading-relaxed">
+                      <p
+                        className={`text-sm leading-relaxed ${
+                          isHighlighted ? 'text-[#3B291E] font-medium' : 'text-[#E1E4EF]'
+                        }`}
+                      >
                         {option.description}
                       </p>
 
@@ -922,9 +1016,17 @@ export const AstrologersPage: React.FC<AstrologersPageProps> = ({ onOpenBooking 
                         {option.highlights.map((bullet) => (
                           <li
                             key={bullet}
-                            className="flex items-start gap-2.5 text-xs sm:text-[13px] text-[#E5E7EB] leading-snug"
+                            className={`flex items-start gap-2.5 text-xs sm:text-[13px] leading-snug ${
+                              isHighlighted
+                                ? 'text-[#2D1D14] font-medium'
+                                : 'text-[#F1F3F9]'
+                            }`}
                           >
-                            <CheckCircle2 className="w-4 h-4 text-[#EAB63B] shrink-0 mt-0.5" />
+                            <CheckCircle2
+                              className={`w-4 h-4 shrink-0 mt-0.5 ${
+                                isHighlighted ? 'text-[#7A131D]' : 'text-[#FAD96D]'
+                              }`}
+                            />
                             <span>{bullet}</span>
                           </li>
                         ))}
@@ -934,7 +1036,11 @@ export const AstrologersPage: React.FC<AstrologersPageProps> = ({ onOpenBooking 
                     <div className="space-y-2.5 pt-2">
                       <a
                         href="tel:+917300004326"
-                        className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#FAD96D] via-[#E8AA2C] to-[#FAD96D] hover:brightness-105 active:scale-[0.98] text-[#1A0D04] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 shadow-md transition-all tabular-nums whitespace-nowrap"
+                        className={`w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 shadow-md transition-all tabular-nums whitespace-nowrap ${
+                          isHighlighted
+                            ? 'bg-gradient-to-r from-[#6A1019] via-[#8A1622] to-[#6A1019] hover:brightness-110 text-white'
+                            : 'bg-gradient-to-r from-[#FAD96D] via-[#E8AA2C] to-[#FAD96D] hover:brightness-105 text-[#1A0D04]'
+                        }`}
                       >
                         <Phone className="w-4 h-4 shrink-0" />
                         <span>Call Now · +91 73000-04326</span>
@@ -946,7 +1052,11 @@ export const AstrologersPage: React.FC<AstrologersPageProps> = ({ onOpenBooking 
                           setSelectedSessionId(option.id);
                           openTeamConsultationModal(undefined, option.id);
                         }}
-                        className="w-full py-2.5 px-4 rounded-xl border border-white/[0.15] bg-white/[0.03] hover:bg-white/[0.08] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                        className={`w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap border ${
+                          isHighlighted
+                            ? 'border-[#C88B22]/60 bg-white/70 hover:bg-white text-[#5C1219]'
+                            : 'border-white/[0.18] bg-white/[0.06] hover:bg-white/[0.12] text-white'
+                        }`}
                       >
                         <span>Book Consultation</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -957,7 +1067,7 @@ export const AstrologersPage: React.FC<AstrologersPageProps> = ({ onOpenBooking 
               );
             })}
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* 6. DEPTH-PARALLAX HERITAGE STATS & FINAL CONVERSION CTA */}
@@ -981,29 +1091,29 @@ export const AstrologersPage: React.FC<AstrologersPageProps> = ({ onOpenBooking 
 
         <div className="relative z-10 max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 space-y-10">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-center">
-            <div className="rounded-2xl bg-[#111218]/85 border border-white/[0.08] p-5 backdrop-blur-sm">
+            <div className="rounded-2xl bg-gradient-to-b from-[#1D1F2B]/95 to-[#151721]/95 border border-white/[0.16] p-5 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]">
               <div className="font-serif-display text-3xl sm:text-4xl font-bold text-[#FAD96D] tabular-nums">
                 17+
               </div>
-              <div className="text-xs sm:text-sm text-[#C4C7D4] mt-1">
+              <div className="text-xs sm:text-sm font-medium text-[#E4E7F0] mt-1">
                 Years of Classical Expertise
               </div>
             </div>
 
-            <div className="rounded-2xl bg-[#111218]/85 border border-white/[0.08] p-5 backdrop-blur-sm">
+            <div className="rounded-2xl bg-gradient-to-b from-[#1D1F2B]/95 to-[#151721]/95 border border-white/[0.16] p-5 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]">
               <div className="font-serif-display text-3xl sm:text-4xl font-bold text-[#FAD96D] tabular-nums">
                 40,000+
               </div>
-              <div className="text-xs sm:text-sm text-[#C4C7D4] mt-1">
+              <div className="text-xs sm:text-sm font-medium text-[#E4E7F0] mt-1">
                 Completed Consultations
               </div>
             </div>
 
-            <div className="rounded-2xl bg-[#111218]/85 border border-white/[0.08] p-5 backdrop-blur-sm">
+            <div className="rounded-2xl bg-gradient-to-b from-[#1D1F2B]/95 to-[#151721]/95 border border-white/[0.16] p-5 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]">
               <div className="font-serif-display text-3xl sm:text-4xl font-bold text-[#FAD96D] tabular-nums">
                 3 Lakh+
               </div>
-              <div className="text-xs sm:text-sm text-[#C4C7D4] mt-1">
+              <div className="text-xs sm:text-sm font-medium text-[#E4E7F0] mt-1">
                 Lives Guided Worldwide
               </div>
             </div>

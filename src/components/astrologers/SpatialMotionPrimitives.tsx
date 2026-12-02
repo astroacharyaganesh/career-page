@@ -216,8 +216,8 @@ export const ScrollyChapterObserver: React.FC<ScrollyChapterObserverProps> = ({
       onClick={() => onSelect(index)}
       initial={false}
       animate={{
-        scale: isActive ? 1 : 0.985,
-        opacity: isActive ? 1 : 0.68
+        scale: isActive ? 1.015 : 0.99,
+        opacity: isActive ? 1 : 0.94
       }}
       transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
       className={`w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2BE47] ${className}`}
@@ -260,3 +260,82 @@ export const SpatialScrollDeckCard: React.FC<SpatialScrollDeckCardProps> = ({
     </div>
   );
 };
+
+interface SequentialPriceTypingResult {
+  displayedPrices: string[];
+  activeTypingIndex: number | null;
+}
+
+/**
+ * Sequentially types an array of price strings character-by-character one after another
+ * once `shouldStart` becomes true (e.g. after the parent section settles in the viewport).
+ */
+export function useSequentialPriceTyping(
+  prices: string[],
+  shouldStart: boolean,
+  options?: {
+    initialDelayMs?: number;
+    charIntervalMs?: number;
+    betweenItemsMs?: number;
+  }
+): SequentialPriceTypingResult {
+  const initialDelayMs = options?.initialDelayMs ?? 480;
+  const charIntervalMs = options?.charIntervalMs ?? 78;
+  const betweenItemsMs = options?.betweenItemsMs ?? 280;
+
+  const [displayedPrices, setDisplayedPrices] = useState<string[]>(() => prices.map(() => ''));
+  const [activeTypingIndex, setActiveTypingIndex] = useState<number | null>(null);
+  const startedRef = useRef(false);
+
+  useEffect(() => {
+    if (!shouldStart || startedRef.current || typeof window === 'undefined') return;
+    startedRef.current = true;
+
+    const prefersReducedMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion) {
+      setDisplayedPrices(prices);
+      setActiveTypingIndex(null);
+      return;
+    }
+
+    let cancelled = false;
+    let timerId: number | undefined;
+
+    const typeItem = (itemIdx: number, charIdx: number) => {
+      if (cancelled) return;
+
+      if (itemIdx >= prices.length) {
+        setActiveTypingIndex(null);
+        return;
+      }
+
+      const target = prices[itemIdx];
+      setActiveTypingIndex(itemIdx);
+
+      if (charIdx <= target.length) {
+        const nextSlice = target.slice(0, charIdx);
+        setDisplayedPrices((prev) => {
+          const updated = [...prev];
+          updated[itemIdx] = nextSlice;
+          return updated;
+        });
+        timerId = window.setTimeout(() => typeItem(itemIdx, charIdx + 1), charIntervalMs);
+      } else {
+        timerId = window.setTimeout(() => typeItem(itemIdx + 1, 1), betweenItemsMs);
+      }
+    };
+
+    timerId = window.setTimeout(() => typeItem(0, 1), initialDelayMs);
+
+    return () => {
+      cancelled = true;
+      if (timerId !== undefined) window.clearTimeout(timerId);
+    };
+  }, [shouldStart, prices, initialDelayMs, charIntervalMs, betweenItemsMs]);
+
+  return { displayedPrices, activeTypingIndex };
+}
+
