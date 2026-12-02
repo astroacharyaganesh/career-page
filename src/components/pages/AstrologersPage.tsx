@@ -16,6 +16,10 @@ import {
   SpatialTiltCard,
   useSequentialPriceTyping
 } from '../astrologers/SpatialMotionPrimitives';
+import {
+  ClayCurtainTrustSection,
+  type TrustCapabilityItem
+} from '../astrologers/ClayCurtainTrustSection';
 import hanishPortrait from '../../assets/images/regenerated_image_1787726256429.png';
 import priyaPortrait from '../../assets/images/astrologer_priya_portrait_1796125726677.jpg';
 import rohanPortrait from '../../assets/images/astrologer_rohan_portrait_1796125726934.jpg';
@@ -162,11 +166,27 @@ const TEAM_FILTERS: { id: TeamFilter; label: string }[] = [
   { id: 'vastu', label: 'Astro-Vastu' }
 ];
 
-const TRUST_CAPABILITIES = [
-  { num: '01', text: 'Certified Parashari, Dashamsha & Lal Kitab practitioners' },
-  { num: '02', text: 'Personally mentored by Acharya Hanish Bagga' },
-  { num: '03', text: 'Zero automated software printouts or scripted forecasts' },
-  { num: '04', text: 'Coordinator follow-up within 1 hour of consultation request' }
+const TRUST_CAPABILITIES: TrustCapabilityItem[] = [
+  {
+    num: '01',
+    title: 'Classical Jyotish Scholars',
+    text: 'Certified Parashari, Dashamsha & Lal Kitab practitioners examining charts manually.'
+  },
+  {
+    num: '02',
+    title: 'Hanish Bagga Mentorship',
+    text: 'Every specialist is personally trained and reviewed on real cases by Acharya Hanish Bagga.'
+  },
+  {
+    num: '03',
+    title: 'Zero Automated Printouts',
+    text: 'Direct chart interpretation tailored to your life context—never generic software scripts.'
+  },
+  {
+    num: '04',
+    title: 'Dedicated 1-Hour Callback',
+    text: 'Prompt coordinator follow-up within 1 hour to schedule your session seamlessly.'
+  }
 ];
 
 const DISCIPLINE_MARQUEE = [
@@ -774,8 +794,8 @@ export const AstrologersPage: React.FC<AstrologersPageProps> = ({ onOpenBooking 
         </div>
       </section>
 
-      {/* 4. 3D INTERACTIVE SPECIALIST BENTO GRID + METHODOLOGY PROOF */}
-      <section className="py-16 sm:py-24 bg-[#0A0B0F] border-b border-white/[0.07]">
+      {/* 4. 3D INTERACTIVE SPECIALIST BENTO GRID */}
+      <section className="py-16 sm:py-24 bg-[#0A0B0F]">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           {/* Header + Functional Specialization Segmented Filter */}
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
@@ -876,40 +896,14 @@ export const AstrologersPage: React.FC<AstrologersPageProps> = ({ onOpenBooking 
               </motion.div>
             ))}
           </div>
-
-          {/* Asymmetric Bento Trust Strip (2-col Feature + Numbered Capabilities) */}
-          <div className="pt-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div className="lg:col-span-5 rounded-2xl bg-gradient-to-br from-[#6B1019] via-[#831520] to-[#45090F] border border-[#EAB63B]/50 p-6 sm:p-8 flex flex-col justify-between gap-4 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.75)]">
-              <div className="space-y-2">
-                <p className="text-xs font-semibold tracking-[0.12em] text-[#FAD96D]">
-                  Why Our Panel Is Trusted
-                </p>
-                <h3 className="font-serif-display text-2xl sm:text-3xl font-bold text-white leading-snug">
-                  Classical Rigor Without Fear or Hype
-                </h3>
-              </div>
-              <p className="text-sm text-[#FAF0DC] leading-relaxed">
-                Every consultation combines manual birth-chart precision with realistic, practical
-                steps you can actually apply in daily life.
-              </p>
-            </div>
-
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {TRUST_CAPABILITIES.map((cap) => (
-                <div
-                  key={cap.num}
-                  className="rounded-2xl bg-gradient-to-b from-[#1D1F2B] to-[#151721] border border-white/[0.15] p-5 flex flex-col justify-between gap-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
-                >
-                  <span className="text-xs font-mono tabular-nums font-bold text-[#FAD96D]">
-                    {cap.num}.
-                  </span>
-                  <p className="text-sm font-semibold text-white leading-relaxed">{cap.text}</p>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
       </section>
+
+      {/* 4B. MORFLAX CLAY-STYLE SCROLL SECTION WITH COLOR MORPH & CURTAIN WIPE */}
+      <ClayCurtainTrustSection
+        items={TRUST_CAPABILITIES}
+        onBookConsultation={() => openTeamConsultationModal()}
+      />
 
       {/* 5. SCROLL-STAGGERED CONSULTATION PACKAGES — SINGLE FEE CLARITY + DIRECT CALL NOW */}
       <section
