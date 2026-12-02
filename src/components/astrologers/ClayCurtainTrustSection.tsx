@@ -1,9 +1,10 @@
-import React, { useRef } from 'react';
-import { ArrowDown, ArrowRight, CheckCircle2, Phone } from 'lucide-react';
-import { motion, useScroll, useSpring, useTransform } from 'motion/react';
+import React, { useState } from 'react';
+import { Calendar, Pause, Play } from 'lucide-react';
+import { motion } from 'motion/react';
 
 export interface TrustCapabilityItem {
   num: string;
+  glyph: string;
   title: string;
   text: string;
 }
@@ -13,221 +14,180 @@ interface ClayCurtainTrustSectionProps {
   onBookConsultation: () => void;
 }
 
+const PLANETARY_RING_SLOTS = [
+  { glyph: '☉\uFE0E', rot: 'rotate-[0deg]', unrot: '-rotate-[0deg]' },
+  { glyph: '☽\uFE0E', rot: 'rotate-[30deg]', unrot: '-rotate-[30deg]' },
+  { glyph: '☿\uFE0E', rot: 'rotate-[60deg]', unrot: '-rotate-[60deg]' },
+  { glyph: '♀\uFE0E', rot: 'rotate-[90deg]', unrot: '-rotate-[90deg]' },
+  { glyph: '♂\uFE0E', rot: 'rotate-[120deg]', unrot: '-rotate-[120deg]' },
+  { glyph: '♃\uFE0E', rot: 'rotate-[150deg]', unrot: '-rotate-[150deg]' },
+  { glyph: '♄\uFE0E', rot: 'rotate-[180deg]', unrot: '-rotate-[180deg]' },
+  { glyph: '♅\uFE0E', rot: 'rotate-[210deg]', unrot: '-rotate-[210deg]' },
+  { glyph: '♆\uFE0E', rot: 'rotate-[240deg]', unrot: '-rotate-[240deg]' },
+  { glyph: '♇\uFE0E', rot: 'rotate-[270deg]', unrot: '-rotate-[270deg]' },
+  { glyph: '☊\uFE0E', rot: 'rotate-[300deg]', unrot: '-rotate-[300deg]' },
+  { glyph: '☋\uFE0E', rot: 'rotate-[330deg]', unrot: '-rotate-[330deg]' }
+];
+
 /**
- * Morflax "Clay Style" scroll-pinned showcase:
- * 1. Continuous scroll-driven background morph: Obsidian (#0A0B0F) -> Royal Crimson (#4A0A14) -> Matte Clay (#EFE3CE).
- * 2. Smooth dark-ink / light-ink crossfade & sculpted clay 3D card choreography.
- * 3. Next section obsidian curtain slides smoothly up from the bottom over the clay stage.
+ * Interactive Cosmic Orbital Wheel & Session Panel for "Why Our Panel Is Trusted":
+ * Mirrors the deep cosmic studio card with photo preview, 6 clickable trust selectors,
+ * live active summary box, and rotating 12-planet orbital dial with Pause/Resume control.
  */
 export const ClayCurtainTrustSection: React.FC<ClayCurtainTrustSectionProps> = ({
   items,
   onBookConsultation
 }) => {
-  const trackRef = useRef<HTMLDivElement>(null);
+  const [isRotating, setIsRotating] = useState(true);
+  const [selectedIdx, setSelectedIdx] = useState(0);
 
-  const { scrollYProgress } = useScroll({
-    target: trackRef,
-    offset: ['start start', 'end end']
-  });
-
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 110,
-    damping: 26,
-    mass: 0.55
-  });
-
-  // 1. Background color morph from obsidian -> royal crimson -> sunlit matte clay
-  const bgColor = useTransform(
-    smoothProgress,
-    [0, 0.24, 0.5, 0.78, 1],
-    ['#0A0B0F', '#4A0A14', '#EDE0CA', '#F5ECD9', '#EFE3CE']
-  );
-
-  // 2. Smooth light-ink -> dark-ink headline crossfade matching clay background brightness
-  const lightTextOpacity = useTransform(smoothProgress, [0.22, 0.42], [1, 0]);
-  const darkTextOpacity = useTransform(smoothProgress, [0.28, 0.48], [0, 1]);
-
-  // 3. Stage receding slightly as the bottom curtain wipes up
-  const clayStageScale = useTransform(smoothProgress, [0.56, 0.95], [1, 0.91]);
-  const clayStageY = useTransform(smoothProgress, [0.56, 0.95], [0, -36]);
-  const clayStageOpacity = useTransform(smoothProgress, [0.62, 0.94], [1, 0.25]);
-
-  // 4. Staggered 3D Clay card arrivals & sculptural floating tilt
-  const card0Y = useTransform(smoothProgress, [0, 0.35], [34, 0]);
-  const card1Y = useTransform(smoothProgress, [0.05, 0.42], [58, 0]);
-  const card2Y = useTransform(smoothProgress, [0.1, 0.48], [48, 0]);
-  const card3Y = useTransform(smoothProgress, [0.15, 0.54], [72, 0]);
-
-  const card0Rotate = useTransform(smoothProgress, [0, 0.45], [-3, 0]);
-  const card1Rotate = useTransform(smoothProgress, [0.05, 0.48], [3, 0]);
-  const card2Rotate = useTransform(smoothProgress, [0.1, 0.52], [-2.5, 0]);
-  const card3Rotate = useTransform(smoothProgress, [0.15, 0.56], [2.5, 0]);
-
-  const cardMotionStyles = [
-    { y: card0Y, rotateZ: card0Rotate },
-    { y: card1Y, rotateZ: card1Rotate },
-    { y: card2Y, rotateZ: card2Rotate },
-    { y: card3Y, rotateZ: card3Rotate }
-  ];
-
-  // 5. Curtain rising cleanly from bottom over the clay showcase (0.58 -> 0.96)
-  const curtainY = useTransform(smoothProgress, [0.58, 0.96], ['104%', '0%']);
-  const curtainRadius = useTransform(smoothProgress, [0.58, 0.94], [48, 0]);
-  const curtainInnerOpacity = useTransform(smoothProgress, [0.66, 0.9], [0, 1]);
-  const curtainInnerY = useTransform(smoothProgress, [0.66, 0.94], [32, 0]);
+  const selectedItem = items[selectedIdx] || items[0];
 
   return (
     <section
       id="why-trusted-clay"
-      ref={trackRef}
       aria-label="Why Our Panel Is Trusted"
-      className="relative h-[230vh] sm:h-[250vh] motion-reduce:h-auto"
+      className="py-12 sm:py-16 bg-[#0A0B0F] border-y border-white/[0.07]"
     >
-      <motion.div
-        style={{ backgroundColor: bgColor }}
-        className="sticky top-0 h-screen min-h-[620px] w-full overflow-hidden flex items-center justify-center motion-reduce:relative motion-reduce:h-auto motion-reduce:py-16"
-      >
-        {/* Subtle Ambient Depth Mesh */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_65%_55%_at_50%_42%,rgba(255,255,255,0.12),transparent_72%)]"
-        />
+      <div className="max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div className="text-center max-w-2xl mx-auto space-y-2.5">
+          <p className="text-xs font-medium tracking-[0.14em] text-[#FAD96D]">
+            Why Our Panel Is Trusted
+          </p>
+          <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-white leading-tight text-balance">
+            Classical Rigor Without Fear or Hype
+          </h2>
+          <p className="text-sm sm:text-base text-[#B6BAC7] leading-relaxed">
+            Click any pillar below to inspect how Acharya Hanish Bagga and our certified panel guide
+            your birth chart session.
+          </p>
+        </div>
 
-        {/* Pinned Clay Stage Content */}
+        {/* Cosmic Orbital Wheel Showcase Card matching reference */}
         <motion.div
-          style={{
-            scale: clayStageScale,
-            y: clayStageY,
-            opacity: clayStageOpacity
-          }}
-          className="relative z-10 max-w-[1260px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center will-change-transform motion-reduce:transform-none motion-reduce:opacity-100"
+          initial={false}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          className="rounded-3xl border-2 border-[#CFA053]/65 bg-gradient-to-br from-[#0F0B1A] via-[#171128] to-[#0B0814] text-amber-50 p-6 sm:p-8 lg:p-10 shadow-2xl"
         >
-          {/* Left Narrative Column with Crossfading Light -> Ink Typography */}
-          <div className="lg:col-span-5 relative min-h-[160px] sm:min-h-[210px] flex items-center">
-            {/* Light Ink Layer (Visible on Dark Obsidian & Crimson Phases) */}
-            <motion.div
-              style={{ opacity: lightTextOpacity }}
-              className="space-y-3 sm:space-y-4 w-full motion-reduce:hidden"
-            >
-              <p className="text-xs font-semibold tracking-[0.14em] text-[#FAD96D]">
-                Why Our Panel Is Trusted
-              </p>
-              <h2 className="font-serif-display text-3xl sm:text-4xl lg:text-[46px] font-bold text-white leading-[1.08] text-balance">
-                Classical Rigor Without Fear or Hype
-              </h2>
-              <p className="text-sm sm:text-base text-[#F4E6CC] leading-relaxed max-w-md">
-                Every consultation combines manual birth-chart precision with realistic, practical
-                steps you can actually apply in daily life.
-              </p>
-            </motion.div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* Left Side: Studio Session Visual + 2-Column Trust Selector + Active Summary */}
+            <div className="lg:col-span-5 space-y-5">
+              <div className="rounded-2xl overflow-hidden border border-indigo-400/25 shadow-xl relative">
+                <img
+                  src="/ag-images/gallery-5.webp"
+                  alt="Consultation Session with Acharya Hanish Bagga and Certified Panel"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-56 sm:h-64 object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent flex items-end p-4">
+                  <p className="text-xs font-semibold text-[#F5CF86]">
+                    In-Person in Indirapuram or Private Phone / Video Session
+                  </p>
+                </div>
+              </div>
 
-            {/* Dark Espresso Ink Layer (Revealed as Background Washes into Warm Matte Clay) */}
-            <motion.div
-              style={{ opacity: darkTextOpacity }}
-              aria-hidden="true"
-              className="space-y-3 sm:space-y-4 w-full absolute inset-0 flex flex-col justify-center motion-reduce:relative motion-reduce:opacity-100"
-            >
-              <p className="text-xs font-bold tracking-[0.14em] text-[#7A131D]">
-                Why Our Panel Is Trusted
-              </p>
-              <h2 className="font-serif-display text-3xl sm:text-4xl lg:text-[46px] font-bold text-[#1D120C] leading-[1.08] text-balance">
-                Classical Rigor Without Fear or Hype
-              </h2>
-              <p className="text-sm sm:text-base text-[#3B291E] font-medium leading-relaxed max-w-md">
-                Every consultation combines manual birth-chart precision with realistic, practical
-                steps you can actually apply in daily life.
-              </p>
-            </motion.div>
-          </div>
+              <div className="grid grid-cols-2 gap-2">
+                {items.map((item, idx) => {
+                  const isActive = idx === selectedIdx;
+                  return (
+                    <button
+                      key={item.num}
+                      type="button"
+                      onClick={() => setSelectedIdx(idx)}
+                      className={`rounded-xl border px-3 py-2 text-left text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
+                        isActive
+                          ? 'border-[#F3C873] bg-[#F3C873] text-[#1A0D06]'
+                          : 'border-indigo-400/25 bg-[#1B1530] text-indigo-100 hover:border-[#F3C873]/60'
+                      }`}
+                    >
+                      <span aria-hidden="true">{item.glyph}</span>
+                      <span className="truncate">{item.title}</span>
+                    </button>
+                  );
+                })}
+              </div>
 
-          {/* Right Sculpted Matte Clay 3D Bento Stack */}
-          <div className="lg:col-span-7 perspective-[1400px]">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-5">
-              {items.map((cap, idx) => {
-                const motionStyle = cardMotionStyles[idx] || cardMotionStyles[0];
-                return (
-                  <motion.div
-                    key={cap.num}
-                    style={motionStyle}
-                    className="rounded-3xl bg-gradient-to-br from-[#FFFDF9] via-[#FAF2E3] to-[#EFE0C3] border border-white/80 p-5 sm:p-6 flex flex-col justify-between gap-2.5 shadow-[0_24px_52px_-16px_rgba(32,16,8,0.28),inset_0_2px_6px_rgba(255,255,255,0.95),inset_0_-4px_10px_rgba(184,148,96,0.2)] text-[#1D120C] will-change-transform motion-reduce:transform-none"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-mono tabular-nums font-bold text-[#7A131D]">
-                        {cap.num}.
-                      </span>
-                      <CheckCircle2 className="w-4 h-4 text-[#9A5D12] shrink-0" aria-hidden="true" />
-                    </div>
-                    <h3 className="font-serif-display text-base sm:text-lg font-bold text-[#1D120C] leading-snug">
-                      {cap.title}
-                    </h3>
-                    <p className="text-xs sm:text-[13px] text-[#4A3525] leading-relaxed">
-                      {cap.text}
-                    </p>
-                  </motion.div>
-                );
-              })}
+              <div className="rounded-xl border border-indigo-400/25 bg-[#161028] p-4 space-y-3">
+                <p className="text-xs sm:text-sm text-indigo-100/90 leading-relaxed">
+                  <strong className="text-[#F5CF86]">{selectedItem.title}:</strong>{' '}
+                  {selectedItem.text}
+                </p>
+                <button
+                  type="button"
+                  onClick={onBookConsultation}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#F5CF86] bg-[#3E160A] px-4 py-2.5 text-xs font-bold text-[#FBE1A6] hover:bg-[#57200F] transition cursor-pointer whitespace-nowrap"
+                >
+                  <Calendar className="w-3.5 h-3.5" />
+                  <span>Book Consultation Now</span>
+                </button>
+              </div>
             </div>
-          </div>
-        </motion.div>
 
-        {/* Bottom-Up Sliding Curtain Panel (Wipes up seamlessly into Choose Your Consultation) */}
-        <motion.div
-          style={{
-            y: curtainY,
-            borderTopLeftRadius: curtainRadius,
-            borderTopRightRadius: curtainRadius
-          }}
-          className="absolute inset-0 z-30 bg-[#070709] border-t border-white/[0.14] shadow-[0_-32px_90px_rgba(0,0,0,0.65)] flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 will-change-transform motion-reduce:hidden"
-        >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_45%_at_50%_48%,rgba(242,190,71,0.14),transparent_70%)]"
-          />
+            {/* Right Side: Interactive Planetary Orbit Wheel + Pause Rotation Toggle */}
+            <div className="lg:col-span-7 flex flex-col items-center justify-center space-y-6">
+              <div className="relative w-[280px] h-[280px] sm:w-[340px] sm:h-[340px] flex items-center justify-center">
+                <div className="absolute inset-3 rounded-full border border-dashed border-[#F3C873]/35" />
+                <div className="absolute inset-12 rounded-full border border-indigo-400/25" />
 
-          <motion.div
-            style={{
-              opacity: curtainInnerOpacity,
-              y: curtainInnerY
-            }}
-            className="relative z-10 max-w-3xl mx-auto text-center space-y-5 will-change-transform"
-          >
-            <p className="text-xs font-semibold tracking-[0.16em] text-[#FAD96D]">
-              Next Step · Direct Consultation
-            </p>
-            <h2 className="font-serif-display text-3xl sm:text-5xl lg:text-[54px] font-bold text-white leading-[1.06] text-balance">
-              Single Fee. Full Chart Clarity. Zero Time Cutoffs.
-            </h2>
-            <p className="text-sm sm:text-base text-[#CBD0DE] max-w-xl mx-auto leading-relaxed">
-              Every session focuses completely on resolving your questions in full—without watching a
-              countdown clock.
-            </p>
+                {/* Rotating Planetary Glyphs Ring */}
+                <div
+                  className={`absolute inset-0 celestial-wheel-spin [animation-duration:42s] ${
+                    isRotating ? '[animation-play-state:running]' : '[animation-play-state:paused]'
+                  }`}
+                >
+                  {PLANETARY_RING_SLOTS.map((slot, idx) => (
+                    <div
+                      key={slot.glyph}
+                      className={`absolute left-1/2 top-1/2 -ml-4 -mt-4 w-8 h-8 flex items-center justify-center ${slot.rot}`}
+                    >
+                      <div className="-translate-y-[124px] sm:-translate-y-[150px]">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedIdx(idx % items.length)}
+                          aria-label={`Select ${items[idx % items.length].title}`}
+                          className={`w-8 h-8 rounded-full border border-[#F3C873]/50 bg-[#22183A] hover:border-[#F3C873] text-[#F8D994] text-xs font-bold flex items-center justify-center shadow cursor-pointer transition-colors ${slot.unrot}`}
+                        >
+                          <span aria-hidden="true">{slot.glyph}</span>
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
 
-            <div className="pt-2 flex flex-wrap items-center justify-center gap-3.5">
-              <a
-                href="tel:+917300004326"
-                className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#FAD96D] via-[#E8AA2C] to-[#FAD96D] hover:brightness-105 text-[#1A0D04] text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-lg tabular-nums whitespace-nowrap"
-              >
-                <Phone className="w-4 h-4 shrink-0" />
-                <span>Call Now · +91 73000-04326</span>
-              </a>
+                {/* Center Dial Seal */}
+                <div className="relative z-10 w-36 h-36 sm:w-40 sm:h-40 rounded-full border-2 border-[#F3C873]/70 bg-gradient-to-b from-[#3E160A] to-[#1D0A04] flex flex-col items-center justify-center text-center p-4 shadow-2xl">
+                  <span className="text-2xl text-[#F5CF86] leading-none" aria-hidden="true">
+                    {selectedItem.glyph}
+                  </span>
+                  <span className="font-serif-display text-xs sm:text-sm font-bold text-amber-50 mt-2 leading-tight">
+                    {selectedItem.title}
+                  </span>
+                </div>
+              </div>
 
               <button
                 type="button"
-                onClick={onBookConsultation}
-                className="px-6 py-3 rounded-xl border border-white/[0.18] bg-white/[0.06] hover:bg-white/[0.12] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                onClick={() => setIsRotating((prev) => !prev)}
+                className="inline-flex items-center gap-2 rounded-xl border border-indigo-400/40 bg-[#1B1530] px-5 py-2 text-xs font-bold text-indigo-100 hover:border-[#F3C873]/60 hover:text-[#F5CF86] transition cursor-pointer whitespace-nowrap"
               >
-                <span>Book Consultation</span>
-                <ArrowRight className="w-4 h-4" />
+                {isRotating ? (
+                  <>
+                    <Pause className="w-3.5 h-3.5" />
+                    <span>Pause Rotation</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="w-3.5 h-3.5" />
+                    <span>Resume Rotation</span>
+                  </>
+                )}
               </button>
             </div>
-
-            <div className="pt-4 inline-flex items-center gap-1.5 text-xs text-[#A8ACB8]">
-              <span>Scroll down to select a consultation plan</span>
-              <ArrowDown className="w-3.5 h-3.5 text-[#FAD96D] vastu-scroll-nudge" aria-hidden="true" />
-            </div>
-          </motion.div>
+          </div>
         </motion.div>
-      </motion.div>
+      </div>
     </section>
   );
 };

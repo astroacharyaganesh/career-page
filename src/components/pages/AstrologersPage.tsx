@@ -169,23 +169,39 @@ const TEAM_FILTERS: { id: TeamFilter; label: string }[] = [
 const TRUST_CAPABILITIES: TrustCapabilityItem[] = [
   {
     num: '01',
-    title: 'Classical Jyotish Scholars',
-    text: 'Certified Parashari, Dashamsha & Lal Kitab practitioners examining charts manually.'
+    glyph: '☉\uFE0E',
+    title: 'Classical Jyotish',
+    text: 'Certified Parashari, Dashamsha & Lal Kitab scholars examining your birth chart manually.'
   },
   {
     num: '02',
-    title: 'Hanish Bagga Mentorship',
-    text: 'Every specialist is personally trained and reviewed on real cases by Acharya Hanish Bagga.'
+    glyph: '♃\uFE0E',
+    title: 'Hanish Mentored',
+    text: 'Every specialist on the panel is personally mentored and evaluated by Acharya Hanish Bagga.'
   },
   {
     num: '03',
-    title: 'Zero Automated Printouts',
-    text: 'Direct chart interpretation tailored to your life context—never generic software scripts.'
+    glyph: '☿\uFE0E',
+    title: 'Manual Reading',
+    text: 'Zero automated software printouts or scripted forecasts—clear insight tailored to you.'
   },
   {
     num: '04',
-    title: 'Dedicated 1-Hour Callback',
-    text: 'Prompt coordinator follow-up within 1 hour to schedule your session seamlessly.'
+    glyph: '♄\uFE0E',
+    title: 'Doable Remedies',
+    text: 'Simple everyday remedies aligned with your chart without fear-driven rituals or upsells.'
+  },
+  {
+    num: '05',
+    glyph: '♀\uFE0E',
+    title: '100% Private',
+    text: 'Discreet one-on-one consultations focused completely on your questions and timeline.'
+  },
+  {
+    num: '06',
+    glyph: '☽\uFE0E',
+    title: '1-Hour Callback',
+    text: 'Prompt coordinator callback within 1 hour of booking plus direct line at +91 73000-04326.'
   }
 ];
 
@@ -899,34 +915,35 @@ export const AstrologersPage: React.FC<AstrologersPageProps> = ({ onOpenBooking 
         </div>
       </section>
 
-      {/* 4B. MORFLAX CLAY-STYLE SCROLL SECTION WITH COLOR MORPH & CURTAIN WIPE */}
+      {/* 4B. COSMIC ORBITAL TRUST SHOWCASE */}
       <ClayCurtainTrustSection
         items={TRUST_CAPABILITIES}
         onBookConsultation={() => openTeamConsultationModal()}
       />
 
-      {/* 5. SCROLL-STAGGERED CONSULTATION PACKAGES — SINGLE FEE CLARITY + DIRECT CALL NOW */}
+      {/* 5. SCROLL-STAGGERED CONSULTATION PACKAGES — CURTAIN REVEAL + SEQUENTIAL TYPED PRICING */}
       <section
         id="choose-consultation"
         ref={consultationSectionRef}
-        className="py-16 sm:py-24 bg-[#070709]"
+        className="pt-12 pb-16 sm:pt-14 sm:pb-20 bg-[#070709]"
       >
         <motion.div
-          initial={false}
-          animate={isConsultationInView ? { opacity: 1, y: 0 } : { opacity: 0.94, y: 12 }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          className="max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12 will-change-transform motion-reduce:transform-none"
+          initial={{ opacity: 0.9, y: 36 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+          className="max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10 will-change-transform motion-reduce:transform-none"
         >
-          <div className="text-center max-w-2xl mx-auto space-y-3">
+          <div className="text-center max-w-2xl mx-auto space-y-2.5">
             <p className="text-xs font-medium tracking-[0.14em] text-[#EAB63B]">
-              Transparent Consultation Plans
+              Single Fee · Full Chart Clarity · Zero Time Cutoffs
             </p>
             <h2 className="font-serif-display text-3xl sm:text-4xl lg:text-[42px] font-bold text-white text-balance">
               Choose Your Consultation
             </h2>
             <p className="text-sm sm:text-base text-[#B6BAC7] leading-relaxed">
-              Full consultation clarity on one transparent fee—reach us directly by phone or schedule
-              your slot online.
+              Every session focuses completely on resolving your questions in full—reach us directly
+              by phone or schedule your slot online.
             </p>
           </div>
 
