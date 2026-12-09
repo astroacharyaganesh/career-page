@@ -10,6 +10,7 @@ import {
   Download,
   Heart,
   HeartPulse,
+  Loader2,
   Plane,
   Printer,
   RotateCcw,
@@ -21,70 +22,62 @@ import { motion } from 'motion/react';
 import { ScrollProgressThread } from '../ScrollReveal';
 import { calculateMoonSign, type MoonSignCalculationResult } from '../../data/moonSignCalculator';
 import heritageDeskBg from '../../assets/images/astrologers_heritage_desk_1796125728301.jpg';
-import topicCareerImg from '../../assets/images/report_topic_career_1796800474097.jpg';
-import topicHealthImg from '../../assets/images/report_topic_health_1796800473418.jpg';
-import topicRelationshipImg from '../../assets/images/report_topic_relationship_1796800473608.jpg';
-import topicTravelImg from '../../assets/images/report_topic_travel_1796800473080.jpg';
-import topicVehicleImg from '../../assets/images/report_topic_vehicle_1796800475199.jpg';
+import astroCardCareer from '../../assets/images/astro_card_career_1796806987000.jpg';
+import astroCardHealth from '../../assets/images/astro_card_health_1796806985653.jpg';
+import astroCardRelationship from '../../assets/images/astro_card_relationship_1796806986488.jpg';
+import astroCardTravel from '../../assets/images/astro_card_travel_1796806987166.jpg';
+import astroCardVehicle from '../../assets/images/journey_foundation_diya_1795866703071.jpg';
 import hanishPortrait from '../../assets/images/regenerated_image_1787726256429.png';
 
 interface ReportPageProps {
   onOpenBooking?: () => void;
 }
 
-type ReportTopicId = 'Career' | 'Health' | 'Relationship' | 'Travel' | 'Vehicle Purchase';
-type GenderOption = 'Male' | 'Female' | 'Other';
-type LanguageOption = 'English' | 'Hindi';
-
-interface ClarityTopicItem {
-  id: ReportTopicId;
+interface ReportAreaItem {
+  id: string;
   title: string;
   description: string;
   image: string;
   imageAlt: string;
-  placeholderQuestion: string;
   vedicHousesFocus: string;
   timingGuidance: string;
   remedyNote: string;
 }
 
-const CLARITY_TOPICS: ClarityTopicItem[] = [
+const REPORT_LIFE_AREAS: ReportAreaItem[] = [
   {
     id: 'Career',
     title: 'Career',
     description: 'Job, promotion, career change or business direction?',
-    image: topicCareerImg,
-    imageAlt: 'Business professional looking over a golden sunlit skyline for career direction',
-    placeholderQuestion: 'e.g. Will I get a job change or promotion this year?',
+    image: astroCardCareer,
+    imageAlt: 'Classical Vedic Kundli birth chart parchment with antique brass Sun medallion and warm diya lamp',
     vedicHousesFocus: '10th House (Karma Bhava), 6th House, Saturn & Dashamsha (D10) alignment',
     timingGuidance:
-      'Strong progressive momentum aligns during favourable Jupiter and 10th-lord sub-periods (Antardasha). Focused skill preparation over the next 45–90 days improves offer outcomes.',
+      'Strong progressive momentum aligns during favourable Jupiter and 10th-lord sub-periods (Antardasha). Focused preparation over the next 45–90 days supports growth.',
     remedyNote:
-      'Offer water to the rising Sun (Surya Arghya) on Sunday mornings and stay consistent with written priority planning on Saturdays.'
+      'Offer water to the rising Sun (Surya Arghya) on Sunday mornings and stay consistent with priority planning on Saturdays.'
   },
   {
     id: 'Health',
     title: 'Health',
     description: 'Understand health-related planetary tendencies.',
-    image: topicHealthImg,
-    imageAlt: 'Medical stethoscope beside a heart emblem representing balanced vitality and wellness',
-    placeholderQuestion: 'e.g. Which planetary periods need extra attention for my health?',
+    image: astroCardHealth,
+    imageAlt: 'Illuminated Vedic lunar Nakshatra mandala parchment with copper Moon crescent and Rudraksha mala',
     vedicHousesFocus: 'Lagna (1st House), 6th House & Lunar vitality balance',
     timingGuidance:
-      'Monitor stressful Rahu/Saturn transit weeks by keeping meal timings regular and prioritising restful sleep before lunar transitions.',
+      'Balance demanding Rahu/Saturn transit weeks by keeping meal timings regular and prioritising calm rest before lunar transitions.',
     remedyNote:
-      'Observe light evening meals on Mondays and maintain calm morning pranayama for steady pranic vitality alongside medical advice.'
+      'Observe light evening meals on Mondays and maintain calm morning pranayama for steady pranic vitality alongside medical care.'
   },
   {
     id: 'Relationship',
     title: 'Relationship',
     description: 'Love, marriage, compatibility or relationship concerns?',
-    image: topicRelationshipImg,
-    imageAlt: 'Two golden bands resting on warm silk fabric representing harmony and commitment',
-    placeholderQuestion: 'e.g. When does favourable timing for marriage or reconciliation open?',
+    image: astroCardRelationship,
+    imageAlt: 'Traditional golden Navamsha Vedic marriage scroll beside antique gold bands and lit brass diya',
     vedicHousesFocus: '7th House (Kalatra Bhava), Venus, Jupiter & Navamsha (D9) harmony',
     timingGuidance:
-      'Emotional clarity deepens once the running Moon-Venus transit harmonises with your 7th-lord period—avoid rushed ultimatums during fiery Mars days.',
+      'Emotional harmony deepens as supportive Moon-Venus transits align with your 7th-lord period—avoid rushed decisions during heated Mars days.',
     remedyNote:
       'Practise calm honest dialogue on Fridays and offer white sweets or grains modestly to cultivate Shukra harmony.'
   },
@@ -92,49 +85,47 @@ const CLARITY_TOPICS: ClarityTopicItem[] = [
     id: 'Travel',
     title: 'Travel',
     description: 'Foreign travel, relocation or important journeys?',
-    image: topicTravelImg,
-    imageAlt: 'Passenger airplane soaring above warm golden clouds toward distant destinations',
-    placeholderQuestion: 'e.g. Do my planetary transits support overseas study, visa, or relocation?',
+    image: astroCardTravel,
+    imageAlt: 'Antique brass celestial astrolabe and magnetic compass resting on a golden Vedic constellation chart map',
     vedicHousesFocus: '9th House (Long Journeys), 12th House (Foreign Residence) & Rahu-Moon axis',
     timingGuidance:
-      'Air and overseas documentation windows brighten noticeably during expanding 9th-house or 12th-house sub-periods paired with waxing Moon days.',
+      'Overseas travel and relocation windows brighten noticeably during active 9th-house or 12th-house sub-periods paired with waxing Moon days.',
     remedyNote:
-      'Keep travel documents organised on Thursdays and donate a small portion of grains before embarking on long journeys.'
+      'Organise travel plans on Thursdays and donate a small portion of grains before embarking on long journeys.'
   },
   {
     id: 'Vehicle Purchase',
     title: 'Vehicle Purchase',
     description: 'Is the timing suitable for your vehicle purchase?',
-    image: topicVehicleImg,
-    imageAlt: 'Dark metallic SUV parked in golden sunlight representing auspicious vehicle timing',
-    placeholderQuestion: 'e.g. Which month and vehicle colour align best with my birth chart?',
+    image: astroCardVehicle,
+    imageAlt: 'Carved wooden Vedic zodiac mandala wheel beside glowing brass diya oil lamp and classic Jyotish texts',
     vedicHousesFocus: '4th House (Vahana & Comfort), Venus & Mars chart strength',
     timingGuidance:
-      'Vehicle acquisition and safe ownership comfort favour periods free of heavy 4th-house affliction, especially on clean Shukla Paksha Pushya or Rohini lunar days.',
+      'Vehicle acquisition favours periods clear of 4th-house affliction, especially during clean Shukla Paksha Pushya or Rohini lunar days.',
     remedyNote:
-      'Choose balanced neutral or warm metallic shades suited to your ascendant lord and perform a simple temple blessing on delivery day.'
+      'Choose balanced neutral or warm shades suited to your ascendant lord and perform a simple temple blessing on delivery day.'
   }
 ];
 
 const REPORT_DELIVERABLES = [
   {
-    title: 'Personalised Analysis',
-    desc: 'Based on your birth chart.',
+    title: 'Personalised Complete Analysis',
+    desc: 'Every major area — Career, Health, Relationship, Travel & Vehicle — covered in one PDF.',
     icon: Compass
   },
   {
-    title: 'Focused Answer',
-    desc: 'Specific guidance for your selected concern.',
+    title: 'Focused Clarity Across Houses',
+    desc: 'Covers your Lagna, 4th, 6th, 7th, 9th, 10th & 12th houses together.',
     icon: Target
   },
   {
     title: 'Key Timing Insights',
-    desc: 'Understand important planetary periods.',
+    desc: 'Understand important planetary periods and upcoming favourable windows.',
     icon: Calendar
   },
   {
-    title: 'Downloadable PDF',
-    desc: 'Keep your report for future reference.',
+    title: 'Downloadable Complete PDF',
+    desc: 'Instant download to save and revisit whenever you need clarity.',
     icon: Download
   }
 ];
@@ -142,37 +133,34 @@ const REPORT_DELIVERABLES = [
 const HOW_IT_WORKS_STEPS = [
   {
     num: '01',
-    title: 'Choose Your Question',
-    desc: 'Career, health, relationship, travel or purchase.',
+    title: 'Review Complete Coverage',
+    desc: 'Career, health, relationship, travel & purchase—all included in one report.',
     icon: Target
   },
   {
     num: '02',
-    title: 'Share Birth Details',
-    desc: 'Enter accurate details for personalised analysis.',
+    title: 'Enter Birth Details',
+    desc: 'Fill 6 simple details and complete the ₹499 trial preview.',
     icon: Calendar
   },
   {
     num: '03',
-    title: 'Download Your Report',
-    desc: 'Receive your PDF and unlock the consultation benefit.',
+    title: 'Download Complete PDF',
+    desc: 'Receive your full birth-chart PDF and unlock 20% off personal consultation.',
     icon: Download
   }
 ];
 
 interface GeneratedReportSnapshot {
-  topic: ClarityTopicItem;
   fullName: string;
-  gender: GenderOption;
   email: string;
   phone: string;
   birthDate: string;
   birthTime: string;
   birthPlace: string;
-  language: LanguageOption;
-  question: string;
   moonResult: MoonSignCalculationResult | null;
   referenceCode: string;
+  demoTxnId: string;
   generatedAtFormatted: string;
 }
 
@@ -185,29 +173,20 @@ function escapeHtml(text: string): string {
 }
 
 export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
-  const [selectedTopicId, setSelectedTopicId] = useState<ReportTopicId>('Career');
   const [fullName, setFullName] = useState('');
-  const [gender, setGender] = useState<GenderOption>('Male');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [birthDate, setBirthDate] = useState('');
   const [birthTime, setBirthTime] = useState('');
   const [birthPlace, setBirthPlace] = useState('');
-  const [reportLanguage, setReportLanguage] = useState<LanguageOption>('English');
-  const [question, setQuestion] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [isSimulatingPayment, setIsSimulatingPayment] = useState(false);
   const [generatedReport, setGeneratedReport] = useState<GeneratedReportSnapshot | null>(null);
 
   const formSectionRef = useRef<HTMLElement>(null);
   const fullNameInputRef = useRef<HTMLInputElement>(null);
 
-  const selectedTopic =
-    CLARITY_TOPICS.find((t) => t.id === selectedTopicId) || CLARITY_TOPICS[0];
-
-  const scrollToFormWithTopic = (topicId?: ReportTopicId) => {
-    if (topicId) {
-      setSelectedTopicId(topicId);
-    }
+  const scrollToForm = () => {
     formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     window.setTimeout(() => {
       fullNameInputRef.current?.focus();
@@ -220,7 +199,6 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
     const trimmedEmail = email.trim();
     const phoneDigits = phone.replace(/\D/g, '');
     const trimmedPlace = birthPlace.trim();
-    const trimmedQuestion = question.trim();
 
     if (!trimmedName) {
       setErrorMsg('Please enter your full name.');
@@ -239,52 +217,62 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
       return;
     }
     if (!birthTime) {
-      setErrorMsg('Please enter your birth time for accurate analysis.');
+      setErrorMsg('Please enter your time of birth for accurate analysis.');
       return;
     }
     if (!trimmedPlace) {
       setErrorMsg('Please enter your birth place.');
       return;
     }
-    if (!trimmedQuestion) {
-      setErrorMsg('Please write your specific question or concern.');
-      return;
-    }
 
     setErrorMsg('');
-    const moonResult = calculateMoonSign({ birthDate, birthTime });
-    const now = new Date();
-    const refDigits = String(now.getTime()).slice(-6);
+    setIsSimulatingPayment(true);
 
-    setGeneratedReport({
-      topic: selectedTopic,
-      fullName: trimmedName,
-      gender,
-      email: trimmedEmail,
-      phone: phone.trim(),
-      birthDate,
-      birthTime,
-      birthPlace: trimmedPlace,
-      language: reportLanguage,
-      question: trimmedQuestion,
-      moonResult,
-      referenceCode: `AG-RPT-${refDigits}`,
-      generatedAtFormatted: now.toLocaleDateString('en-IN', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric'
-      })
-    });
+    // Simulated trial payment flow (no actual money deduction — developer trial demonstration)
+    window.setTimeout(() => {
+      const moonResult = calculateMoonSign({ birthDate, birthTime });
+      const now = new Date();
+      const refDigits = String(now.getTime()).slice(-6);
+
+      setGeneratedReport({
+        fullName: trimmedName,
+        email: trimmedEmail,
+        phone: phone.trim(),
+        birthDate,
+        birthTime,
+        birthPlace: trimmedPlace,
+        moonResult,
+        referenceCode: `AG-RPT-${refDigits}`,
+        demoTxnId: `DEMO-TRIAL-${refDigits}`,
+        generatedAtFormatted: now.toLocaleDateString('en-IN', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        })
+      });
+      setIsSimulatingPayment(false);
+    }, 650);
   };
 
   const handleDownloadReportDocument = () => {
     if (!generatedReport || typeof window === 'undefined') return;
-    const { moonResult, topic } = generatedReport;
+    const { moonResult } = generatedReport;
+
+    const areasHtml = REPORT_LIFE_AREAS.map(
+      (area, index) => `
+      <div class="area-block">
+        <h2>${index + 1}. ${escapeHtml(area.title)} Outlook</h2>
+        <p class="houses"><strong>Vedic Houses Reviewed:</strong> ${escapeHtml(area.vedicHousesFocus)}</p>
+        <p>${escapeHtml(area.timingGuidance)}</p>
+        <p><strong>Practical Vedic Guidance:</strong> ${escapeHtml(area.remedyNote)}</p>
+      </div>`
+    ).join('');
+
     const htmlContent = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>Personalised Astrology Report - ${escapeHtml(generatedReport.fullName)}</title>
+<title>Complete Personalised Astrology Report - ${escapeHtml(generatedReport.fullName)}</title>
 <style>
   body { font-family: Georgia, serif; background: #faf4e8; color: #2b1a10; margin: 0; padding: 36px; line-height: 1.6; }
   .sheet { max-width: 780px; margin: 0 auto; background: #fffdf8; border: 2px solid #cfa053; border-radius: 16px; padding: 36px 40px; }
@@ -293,8 +281,10 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
   h1 { margin: 6px 0 4px; color: #4a0e14; font-size: 28px; }
   .meta { font-size: 13px; color: #6b523e; font-family: sans-serif; }
   .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; background: #f8eedc; padding: 16px; border-radius: 10px; margin-bottom: 24px; font-family: sans-serif; font-size: 13px; }
-  h2 { color: #5e1118; font-size: 18px; margin: 22px 0 8px; }
-  p { margin: 6px 0 14px; font-family: sans-serif; font-size: 14px; color: #3a2618; }
+  .area-block { border-bottom: 1px solid #eedec2; padding-bottom: 14px; margin-bottom: 16px; }
+  h2 { color: #5e1118; font-size: 18px; margin: 14px 0 6px; }
+  .houses { font-size: 12px; color: #7a4b1e; font-family: sans-serif; }
+  p { margin: 5px 0 10px; font-family: sans-serif; font-size: 14px; color: #3a2618; }
   .benefit { background: #3a0f15; color: #fff6df; padding: 18px 22px; border-radius: 12px; margin-top: 26px; font-family: sans-serif; }
   .benefit strong { color: #fad96d; }
 </style>
@@ -302,30 +292,24 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
 <body>
   <div class="sheet">
     <div class="header">
-      <div class="brand">Acharya Ganesh · Personalised Astrology Report</div>
-      <h1>${escapeHtml(topic.title)} Clarity Report</h1>
-      <div class="meta">Prepared for ${escapeHtml(generatedReport.fullName)} · Ref: ${escapeHtml(generatedReport.referenceCode)} · Date: ${escapeHtml(generatedReport.generatedAtFormatted)}</div>
+      <div class="brand">Acharya Ganesh · Complete Personalised Astrology Report</div>
+      <h1>Complete 5-Area Vedic Birth Chart Report</h1>
+      <div class="meta">Prepared for ${escapeHtml(generatedReport.fullName)} · Ref: ${escapeHtml(generatedReport.referenceCode)} · Demo Txn: ${escapeHtml(generatedReport.demoTxnId)} · Date: ${escapeHtml(generatedReport.generatedAtFormatted)}</div>
     </div>
     <div class="grid">
       <div><strong>Date of Birth:</strong> ${escapeHtml(generatedReport.birthDate)} at ${escapeHtml(generatedReport.birthTime)}</div>
       <div><strong>Birth Place:</strong> ${escapeHtml(generatedReport.birthPlace)}</div>
       <div><strong>Janma Rashi (Moon Sign):</strong> ${escapeHtml(moonResult ? `${moonResult.profile.name} (${moonResult.profile.vedicName})` : 'Assessed via Sidereal Lagna')}</div>
       <div><strong>Janma Nakshatra:</strong> ${escapeHtml(moonResult ? `${moonResult.nakshatraName} · Pada ${moonResult.pada}` : 'Assessed via Birth Time')}</div>
-      <div><strong>Language:</strong> ${escapeHtml(generatedReport.language)}</div>
-      <div><strong>Vedic Houses Reviewed:</strong> ${escapeHtml(topic.vedicHousesFocus)}</div>
+      <div><strong>Contact Email:</strong> ${escapeHtml(generatedReport.email)}</div>
+      <div><strong>Plan Status:</strong> ₹499 Trial Preview (Demo Mode)</div>
     </div>
-    <h2>1. Your Specific Question</h2>
-    <p>“${escapeHtml(generatedReport.question)}”</p>
-    <h2>2. Birth Chart &amp; Planetary Assessment</h2>
     <p>${escapeHtml(
       moonResult
-        ? `Your Sidereal Moon rests in ${moonResult.profile.name} (${moonResult.profile.vedicName}) at ${moonResult.degreeInSignFormatted} in ${moonResult.nakshatraName} Nakshatra (ruled by ${moonResult.nakshatraLord}). Balancing this lunar placement against ${topic.vedicHousesFocus} highlights clear room for measured, confident steps on your question.`
-        : `Evaluated against classical Parashari principles governing ${topic.vedicHousesFocus}.`
+        ? `Your Sidereal Moon rests in ${moonResult.profile.name} (${moonResult.profile.vedicName}) at ${moonResult.degreeInSignFormatted} in ${moonResult.nakshatraName} Nakshatra (ruled by ${moonResult.nakshatraLord}). Below is your complete reading across all five key life areas.`
+        : 'Below is your complete classical Parashari reading across all five key life areas.'
     )}</p>
-    <h2>3. Key Timing Window</h2>
-    <p>${escapeHtml(topic.timingGuidance)}</p>
-    <h2>4. Practical Vedic Remedy Guidance</h2>
-    <p>${escapeHtml(topic.remedyNote)}</p>
+    ${areasHtml}
     <div class="benefit">
       <div><strong>Exclusive Benefit Unlocked:</strong> 20% OFF a Personal 1-on-1 Consultation with Astrologer Hanish Bagga.</div>
       <div style="margin-top:6px;font-size:13px;">Quote reference <strong>${escapeHtml(generatedReport.referenceCode)}</strong> on WhatsApp or call +91 73000-04326.</div>
@@ -339,7 +323,7 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
     const link = document.createElement('a');
     const safeName = generatedReport.fullName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     link.href = url;
-    link.download = `acharya-ganesh-${safeName}-report.html`;
+    link.download = `acharya-ganesh-${safeName}-complete-report.html`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -371,7 +355,7 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
         {/* Radiant Golden Zodiac Chakra Mandala Glow (Crisp Vector SVG) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute right-[10%] lg:right-[22%] top-1/2 -translate-y-1/2 w-[360px] sm:w-[460px] lg:w-[540px] aspect-square opacity-35"
+          className="pointer-events-none absolute right-[8%] lg:right-[24%] top-1/2 -translate-y-1/2 w-[360px] sm:w-[460px] lg:w-[560px] aspect-square opacity-35"
         >
           <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(245,180,65,0.45)_0%,rgba(218,125,32,0.18)_42%,transparent_72%)]" />
           <svg viewBox="0 0 200 200" className="w-full h-full stroke-[#F4C862] fill-none">
@@ -390,10 +374,10 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
           </svg>
         </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 lg:pt-12">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 lg:pt-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-4 items-end">
             {/* Left Column: Exact Headline, Areas Strip, Birth Details + PDF Icons & CTA */}
-            <div className="lg:col-span-7 pb-8 sm:pb-10 lg:pb-12 space-y-4 sm:space-y-5">
+            <div className="lg:col-span-7 pb-6 sm:pb-10 lg:pb-14 space-y-4 sm:space-y-5 self-center">
               <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-[46px] font-bold leading-[1.08] tracking-tight">
                 <span className="text-white block">Get Your Personalised</span>
                 <span className="text-[#EFC356] block">Astrology Report</span>
@@ -403,8 +387,8 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
                 One report covering the key areas of your life.
               </p>
 
-              {/* Cream-Gold Topic Strip */}
-              <div className="inline-flex flex-wrap items-center rounded-xl bg-[#FCE7A2] text-[#281105] px-2.5 sm:px-3 py-1.5 shadow-md">
+              {/* Cream-Gold All-Included Strip */}
+              <div className="inline-flex flex-wrap items-center rounded-xl bg-[#FCE7A2] text-[#281105] px-3 py-2 shadow-md">
                 {(
                   [
                     { id: 'Career', icon: Briefcase },
@@ -415,7 +399,6 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
                   ] as const
                 ).map((item, idx) => {
                   const IconComp = item.icon;
-                  const active = selectedTopicId === item.id;
                   return (
                     <React.Fragment key={item.id}>
                       {idx > 0 && (
@@ -425,12 +408,8 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
                       )}
                       <button
                         type="button"
-                        onClick={() => scrollToFormWithTopic(item.id)}
-                        className={`inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-md text-xs sm:text-[13px] font-semibold transition cursor-pointer whitespace-nowrap ${
-                          active
-                            ? 'bg-[#6A1019] text-[#FCE29E]'
-                            : 'hover:bg-[#E8C973]/60 text-[#281105]'
-                        }`}
+                        onClick={scrollToForm}
+                        className="inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-md text-xs sm:text-[13px] font-semibold text-[#281105] hover:bg-[#E8C973]/60 transition cursor-pointer whitespace-nowrap"
                       >
                         <IconComp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span>{item.id}</span>
@@ -476,11 +455,11 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
                 </div>
               </div>
 
-              {/* Primary Gold Pill Button — Works on Desktop & Full-Width on Mobile */}
+              {/* Primary Gold Pill Button — Prominent on Both Mobile & Desktop */}
               <div className="pt-1">
                 <button
                   type="button"
-                  onClick={() => scrollToFormWithTopic()}
+                  onClick={scrollToForm}
                   className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-gradient-to-r from-[#FAD96D] via-[#F2B737] to-[#FAD96D] hover:brightness-105 active:scale-[0.98] text-[#1C0B03] text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 shadow-[0_10px_28px_rgba(242,190,71,0.34)] transition-all cursor-pointer whitespace-nowrap"
                 >
                   <span>Get My Report</span>
@@ -489,14 +468,14 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
               </div>
             </div>
 
-            {/* Right Column: Sharp High-Res Portrait of Astrologer Hanish Bagga */}
+            {/* Right Column: Larger High-Res Portrait of Astrologer Hanish Bagga */}
             <div className="lg:col-span-5 flex justify-center lg:justify-end items-end relative">
-              <div className="w-[240px] sm:w-[290px] lg:w-[340px] aspect-square flex items-end justify-center relative">
+              <div className="w-[300px] sm:w-[370px] lg:w-[440px] xl:w-[475px] h-[300px] sm:h-[370px] lg:h-[430px] xl:h-[460px] flex items-end justify-center relative">
                 <img
                   src={hanishPortrait}
                   alt="Astrologer Hanish Bagga, Founder of Acharya Ganesh"
                   referrerPolicy="no-referrer"
-                  className="w-full h-full object-contain object-bottom drop-shadow-[0_14px_32px_rgba(0,0,0,0.65)]"
+                  className="w-full h-full object-contain object-bottom drop-shadow-[0_18px_36px_rgba(0,0,0,0.7)]"
                 />
               </div>
             </div>
@@ -504,7 +483,7 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
         </div>
       </section>
 
-      {/* 2. WHAT DO YOU WANT CLARITY ON? (5 TOPIC CARDS) */}
+      {/* 2. ALL 5 LIFE AREAS COVERED IN ONE REPORT */}
       <section id="what-clarity" className="py-12 sm:py-16 bg-[#FAF3E6]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
           <div className="flex items-center justify-center gap-4">
@@ -522,58 +501,47 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5">
-            {CLARITY_TOPICS.map((topic) => {
-              const isSelected = selectedTopicId === topic.id;
-              return (
-                <article
-                  key={topic.id}
-                  className={`rounded-2xl bg-[#FFFDF8] border transition-all duration-200 flex flex-col justify-between overflow-hidden ${
-                    isSelected
-                      ? 'border-[#8E350B] ring-2 ring-[#E5B84B]/60 shadow-[0_16px_34px_-14px_rgba(122,19,29,0.28)] -translate-y-0.5'
-                      : 'border-[#E2C492] hover:border-[#C58C35] shadow-[0_10px_24px_-16px_rgba(92,46,10,0.18)]'
-                  }`}
-                >
-                  <div>
-                    <div className="aspect-[4/3] bg-[#E8D7BC] overflow-hidden">
-                      <img
-                        src={topic.image}
-                        alt={topic.imageAlt}
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.04]"
-                      />
-                    </div>
-                    <div className="px-4 pt-4 pb-3 text-center space-y-1.5">
-                      <h3 className="font-serif-display text-lg sm:text-xl font-bold text-[#2D140B]">
-                        {topic.title}
-                      </h3>
-                      <p className="text-xs sm:text-[13px] text-[#5A4230] leading-relaxed">
-                        {topic.description}
-                      </p>
-                    </div>
+            {REPORT_LIFE_AREAS.map((area) => (
+              <article
+                key={area.id}
+                className="rounded-2xl bg-[#FFFDF8] border border-[#E2C492] hover:border-[#C58C35] shadow-[0_10px_24px_-16px_rgba(92,46,10,0.18)] transition-all duration-200 flex flex-col justify-between overflow-hidden"
+              >
+                <div>
+                  <div className="aspect-[4/3] bg-[#2D140B] overflow-hidden">
+                    <img
+                      src={area.image}
+                      alt={area.imageAlt}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.04]"
+                    />
                   </div>
+                  <div className="px-4 pt-4 pb-3 text-center space-y-1.5">
+                    <h3 className="font-serif-display text-lg sm:text-xl font-bold text-[#2D140B]">
+                      {area.title}
+                    </h3>
+                    <p className="text-xs sm:text-[13px] text-[#5A4230] leading-relaxed">
+                      {area.description}
+                    </p>
+                  </div>
+                </div>
 
-                  <div className="px-4 pb-4">
-                    <button
-                      type="button"
-                      onClick={() => scrollToFormWithTopic(topic.id)}
-                      className={`w-full py-2.5 px-3 rounded-lg text-xs font-bold inline-flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap ${
-                        isSelected
-                          ? 'bg-[#6A1019] text-[#FCE29E] shadow-sm'
-                          : 'bg-gradient-to-r from-[#8E350B] to-[#A64212] hover:brightness-110 text-white'
-                      }`}
-                    >
-                      <span>{isSelected ? 'Selected Question' : 'Select This Question'}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
+                <div className="px-4 pb-4">
+                  <button
+                    type="button"
+                    onClick={scrollToForm}
+                    className="w-full py-2.5 px-3 rounded-lg bg-gradient-to-r from-[#8E350B] to-[#A64212] hover:brightness-110 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap"
+                  >
+                    <span>Get Report</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 3. SPLIT DELIVERABLES & INTERACTIVE REPORT GENERATOR FORM */}
+      {/* 3. SPLIT DELIVERABLES & STREAMLINED COMPLETE PDF REPORT FORM */}
       <section id="report-form" ref={formSectionRef} className="pb-14 sm:pb-20 bg-[#FAF3E6]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-stretch">
@@ -606,18 +574,18 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
                 </div>
               </div>
 
-              {/* Focused Chart Summary Note at Card Base */}
+              {/* Complete 5-Area Coverage Note */}
               <div className="relative z-10 mt-8 pt-5 border-t border-[#DEC08D]/70 text-xs text-[#6B4A2D] leading-relaxed">
-                Prepared individually using your Janma Rashi, Nakshatra, Dasha periods, and{' '}
+                Includes all five life areas —{' '}
                 <strong className="text-[#4A1216] font-semibold">
-                  {selectedTopic.vedicHousesFocus}
-                </strong>
-                .
+                  Career, Health, Relationship, Travel &amp; Vehicle Purchase
+                </strong>{' '}
+                — generated from your Janma Rashi &amp; Nakshatra.
               </div>
             </div>
 
-            {/* Right Column: Interactive Report Form or Generated Live Report Card */}
-            <div className="lg:col-span-7 rounded-2xl border border-[#DEC292] bg-[#FFFDF9] p-6 sm:p-8 shadow-[0_18px_42px_-18px_rgba(92,46,10,0.22)]">
+            {/* Right Column: Compact 6-Field Form or Trial Report Result */}
+            <div className="lg:col-span-7 rounded-2xl border border-[#DEC292] bg-[#FFFDF9] p-6 sm:p-8 shadow-[0_18px_42px_-18px_rgba(92,46,10,0.22)] flex flex-col justify-center">
               {generatedReport ? (
                 <motion.div
                   initial={{ opacity: 0, y: 12 }}
@@ -627,25 +595,25 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#EAD7B7] pb-4">
                     <div className="space-y-1">
-                      <p className="text-xs font-bold uppercase tracking-wider text-[#8E350B]">
-                        Report Ready · {generatedReport.referenceCode}
+                      <p className="text-xs font-bold uppercase tracking-wider text-emerald-800">
+                        Trial Payment Simulated (₹499 · ₹0 Deducted) · {generatedReport.demoTxnId}
                       </p>
                       <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#3D0C0F]">
-                        {generatedReport.topic.title} Clarity Report
+                        Your Complete Astrology Report
                       </h2>
                       <p className="text-xs text-[#5A4230]">
                         Prepared for <strong>{generatedReport.fullName}</strong> (
                         {generatedReport.birthDate} at {generatedReport.birthTime},{' '}
-                        {generatedReport.birthPlace}) · {generatedReport.language}
+                        {generatedReport.birthPlace}) · Ref {generatedReport.referenceCode}
                       </p>
                     </div>
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5 whitespace-nowrap">
                       <CheckCircle2 className="w-4 h-4 text-emerald-700" />
-                      <span>Instant Download Ready</span>
+                      <span>Demo Report Ready</span>
                     </span>
                   </div>
 
-                  {/* Real Calculated Sidereal Janma Rashi & Nakshatra Metrics */}
+                  {/* Real Calculated Sidereal Janma Rashi & Nakshatra */}
                   {generatedReport.moonResult && (
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl bg-[#FAF2E2] border border-[#E2C698] p-4">
                       <div>
@@ -678,23 +646,22 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
                     </div>
                   )}
 
-                  <div className="space-y-3 text-sm text-[#3A2618] leading-relaxed">
-                    <div className="rounded-xl border border-[#EAD7B7] bg-[#FFFBF3] p-4 space-y-1">
-                      <h3 className="font-bold text-[#4A1216] text-xs uppercase tracking-wider">
-                        Your Question
-                      </h3>
-                      <p className="italic text-[#2B1910]">“{generatedReport.question}”</p>
-                    </div>
-
-                    <div className="rounded-xl border border-[#EAD7B7] bg-[#FFFBF3] p-4 space-y-1.5">
-                      <h3 className="font-bold text-[#4A1216] text-xs uppercase tracking-wider">
-                        Key Timing &amp; Remedy Insight
-                      </h3>
-                      <p>{generatedReport.topic.timingGuidance}</p>
-                      <p className="text-xs text-[#5A4230] pt-1">
-                        <strong>Practical Guidance:</strong> {generatedReport.topic.remedyNote}
-                      </p>
-                    </div>
+                  {/* All 5 Life Areas Summary Inside Complete PDF */}
+                  <div className="space-y-2.5 max-h-[260px] overflow-y-auto pr-1 text-xs sm:text-[13px] text-[#3A2618]">
+                    {REPORT_LIFE_AREAS.map((area) => (
+                      <div
+                        key={area.id}
+                        className="rounded-xl border border-[#EAD7B7] bg-[#FFFBF3] p-3.5 space-y-1"
+                      >
+                        <h3 className="font-bold text-[#4A1216] text-xs uppercase tracking-wider">
+                          {area.title} · {area.vedicHousesFocus}
+                        </h3>
+                        <p className="leading-relaxed">{area.timingGuidance}</p>
+                        <p className="text-[11px] text-[#6B4A2D]">
+                          <strong>Remedy:</strong> {area.remedyNote}
+                        </p>
+                      </div>
+                    ))}
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -704,7 +671,7 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
                       className="px-6 py-3 rounded-full bg-gradient-to-r from-[#8E350B] via-[#A94412] to-[#8E350B] hover:brightness-110 text-white text-sm font-bold inline-flex items-center gap-2 shadow-md transition cursor-pointer whitespace-nowrap"
                     >
                       <Download className="w-4 h-4" />
-                      <span>Download Report File</span>
+                      <span>Download Complete Report</span>
                     </button>
 
                     <button
@@ -722,46 +689,27 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
                       className="px-4 py-3 text-xs font-semibold text-[#6B4A2D] hover:text-[#3D0C0F] inline-flex items-center gap-1.5 transition cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
-                      <span>Generate Another</span>
+                      <span>Try Another</span>
                     </button>
                   </div>
                 </motion.div>
               ) : (
-                <form onSubmit={handleGenerateReport} className="space-y-4" noValidate>
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1">
+                <form onSubmit={handleGenerateReport} className="space-y-5" noValidate>
+                  <div className="space-y-1">
                     <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#3D0C0F]">
-                      Get Your Personalised Answer
+                      Get Your Complete Report PDF
                     </h2>
+                    <p className="text-xs sm:text-sm text-[#5A4230]">
+                      Enter your birth details once to generate your complete 5-area astrology PDF.
+                    </p>
                   </div>
 
-                  {/* Selected Topic Selector Row */}
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-                    <label
-                      htmlFor="report-topic-select"
-                      className="text-xs sm:text-sm font-bold text-[#3D0C0F] whitespace-nowrap"
-                    >
-                      Selected Topic:
-                    </label>
-                    <select
-                      id="report-topic-select"
-                      value={selectedTopicId}
-                      onChange={(e) => setSelectedTopicId(e.target.value as ReportTopicId)}
-                      className="flex-1 rounded-lg border border-[#DEC69E] bg-[#FAF4E8] px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#2B1910] focus:border-[#8E350B] focus:bg-white focus:outline-none"
-                    >
-                      {CLARITY_TOPICS.map((t) => (
-                        <option key={t.id} value={t.id}>
-                          {t.title}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Form Grid Fields */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  {/* Clean 6-Field Layout */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label
                         htmlFor="report-full-name"
-                        className="block text-xs font-bold text-[#3D0C0F] mb-1"
+                        className="block text-xs font-bold text-[#3D0C0F] mb-1.5"
                       >
                         Full Name <span className="text-red-600">*</span>
                       </label>
@@ -773,33 +721,14 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder="Enter your name"
-                        className="w-full rounded-lg border border-[#DEC69E] bg-[#FFFDF9] px-3.5 py-2 text-xs sm:text-sm text-[#2B1910] placeholder:text-[#9A8A7B] focus:border-[#8E350B] focus:outline-none focus:ring-2 focus:ring-[#8E350B]/15"
+                        className="w-full rounded-lg border border-[#DEC69E] bg-[#FFFDF9] px-3.5 py-2.5 text-sm text-[#2B1910] placeholder:text-[#9A8A7B] focus:border-[#8E350B] focus:outline-none focus:ring-2 focus:ring-[#8E350B]/15"
                       />
                     </div>
 
                     <div>
                       <label
-                        htmlFor="report-gender"
-                        className="block text-xs font-bold text-[#3D0C0F] mb-1"
-                      >
-                        Gender <span className="text-red-600">*</span>
-                      </label>
-                      <select
-                        id="report-gender"
-                        value={gender}
-                        onChange={(e) => setGender(e.target.value as GenderOption)}
-                        className="w-full rounded-lg border border-[#DEC69E] bg-[#FFFDF9] px-3.5 py-2 text-xs sm:text-sm text-[#2B1910] focus:border-[#8E350B] focus:outline-none focus:ring-2 focus:ring-[#8E350B]/15"
-                      >
-                        <option value="Male">Male</option>
-                        <option value="Female">Female</option>
-                        <option value="Other">Other</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label
                         htmlFor="report-email"
-                        className="block text-xs font-bold text-[#3D0C0F] mb-1"
+                        className="block text-xs font-bold text-[#3D0C0F] mb-1.5"
                       >
                         Email <span className="text-red-600">*</span>
                       </label>
@@ -810,16 +739,16 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="you@example.com"
-                        className="w-full rounded-lg border border-[#DEC69E] bg-[#FFFDF9] px-3.5 py-2 text-xs sm:text-sm text-[#2B1910] placeholder:text-[#9A8A7B] focus:border-[#8E350B] focus:outline-none focus:ring-2 focus:ring-[#8E350B]/15"
+                        className="w-full rounded-lg border border-[#DEC69E] bg-[#FFFDF9] px-3.5 py-2.5 text-sm text-[#2B1910] placeholder:text-[#9A8A7B] focus:border-[#8E350B] focus:outline-none focus:ring-2 focus:ring-[#8E350B]/15"
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="report-phone"
-                        className="block text-xs font-bold text-[#3D0C0F] mb-1"
+                        className="block text-xs font-bold text-[#3D0C0F] mb-1.5"
                       >
-                        Phone <span className="text-red-600">*</span>
+                        Phone Number <span className="text-red-600">*</span>
                       </label>
                       <input
                         id="report-phone"
@@ -828,14 +757,14 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="10-digit mobile number"
-                        className="w-full rounded-lg border border-[#DEC69E] bg-[#FFFDF9] px-3.5 py-2 text-xs sm:text-sm text-[#2B1910] placeholder:text-[#9A8A7B] focus:border-[#8E350B] focus:outline-none focus:ring-2 focus:ring-[#8E350B]/15"
+                        className="w-full rounded-lg border border-[#DEC69E] bg-[#FFFDF9] px-3.5 py-2.5 text-sm text-[#2B1910] placeholder:text-[#9A8A7B] focus:border-[#8E350B] focus:outline-none focus:ring-2 focus:ring-[#8E350B]/15"
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="report-dob"
-                        className="block text-xs font-bold text-[#3D0C0F] mb-1"
+                        className="block text-xs font-bold text-[#3D0C0F] mb-1.5"
                       >
                         Date of Birth <span className="text-red-600">*</span>
                       </label>
@@ -845,16 +774,16 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
                         required
                         value={birthDate}
                         onChange={(e) => setBirthDate(e.target.value)}
-                        className="w-full rounded-lg border border-[#DEC69E] bg-[#FFFDF9] px-3.5 py-2 text-xs sm:text-sm text-[#2B1910] focus:border-[#8E350B] focus:outline-none focus:ring-2 focus:ring-[#8E350B]/15"
+                        className="w-full rounded-lg border border-[#DEC69E] bg-[#FFFDF9] px-3.5 py-2.5 text-sm text-[#2B1910] focus:border-[#8E350B] focus:outline-none focus:ring-2 focus:ring-[#8E350B]/15"
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="report-birth-time"
-                        className="block text-xs font-bold text-[#3D0C0F] mb-1"
+                        className="block text-xs font-bold text-[#3D0C0F] mb-1.5"
                       >
-                        Birth Time <span className="text-red-600">*</span>
+                        Time of Birth <span className="text-red-600">*</span>
                       </label>
                       <input
                         id="report-birth-time"
@@ -862,14 +791,14 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
                         required
                         value={birthTime}
                         onChange={(e) => setBirthTime(e.target.value)}
-                        className="w-full rounded-lg border border-[#DEC69E] bg-[#FFFDF9] px-3.5 py-2 text-xs sm:text-sm text-[#2B1910] focus:border-[#8E350B] focus:outline-none focus:ring-2 focus:ring-[#8E350B]/15"
+                        className="w-full rounded-lg border border-[#DEC69E] bg-[#FFFDF9] px-3.5 py-2.5 text-sm text-[#2B1910] focus:border-[#8E350B] focus:outline-none focus:ring-2 focus:ring-[#8E350B]/15"
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="report-birth-place"
-                        className="block text-xs font-bold text-[#3D0C0F] mb-1"
+                        className="block text-xs font-bold text-[#3D0C0F] mb-1.5"
                       >
                         Birth Place <span className="text-red-600">*</span>
                       </label>
@@ -879,46 +808,10 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
                         required
                         value={birthPlace}
                         onChange={(e) => setBirthPlace(e.target.value)}
-                        placeholder="Enter your birth place"
-                        className="w-full rounded-lg border border-[#DEC69E] bg-[#FFFDF9] px-3.5 py-2 text-xs sm:text-sm text-[#2B1910] placeholder:text-[#9A8A7B] focus:border-[#8E350B] focus:outline-none focus:ring-2 focus:ring-[#8E350B]/15"
+                        placeholder="City, State"
+                        className="w-full rounded-lg border border-[#DEC69E] bg-[#FFFDF9] px-3.5 py-2.5 text-sm text-[#2B1910] placeholder:text-[#9A8A7B] focus:border-[#8E350B] focus:outline-none focus:ring-2 focus:ring-[#8E350B]/15"
                       />
                     </div>
-
-                    <div>
-                      <label
-                        htmlFor="report-language"
-                        className="block text-xs font-bold text-[#3D0C0F] mb-1"
-                      >
-                        Report Language <span className="text-red-600">*</span>
-                      </label>
-                      <select
-                        id="report-language"
-                        value={reportLanguage}
-                        onChange={(e) => setReportLanguage(e.target.value as LanguageOption)}
-                        className="w-full rounded-lg border border-[#DEC69E] bg-[#FFFDF9] px-3.5 py-2 text-xs sm:text-sm text-[#2B1910] focus:border-[#8E350B] focus:outline-none focus:ring-2 focus:ring-[#8E350B]/15"
-                      >
-                        <option value="English">English</option>
-                        <option value="Hindi">Hindi</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="report-question"
-                      className="block text-xs font-bold text-[#3D0C0F] mb-1"
-                    >
-                      Specific Question / Concern <span className="text-red-600">*</span>
-                    </label>
-                    <textarea
-                      id="report-question"
-                      rows={3}
-                      required
-                      value={question}
-                      onChange={(e) => setQuestion(e.target.value)}
-                      placeholder={selectedTopic.placeholderQuestion}
-                      className="w-full rounded-lg border border-[#DEC69E] bg-[#FFFDF9] px-3.5 py-2 text-xs sm:text-sm text-[#2B1910] placeholder:text-[#9A8A7B] focus:border-[#8E350B] focus:outline-none focus:ring-2 focus:ring-[#8E350B]/15 resize-none"
-                    />
                   </div>
 
                   {errorMsg && (
@@ -930,23 +823,38 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
                     </p>
                   )}
 
-                  {/* Bottom Price + Submit Bar */}
-                  <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <div className="flex items-baseline gap-2.5 tabular-nums">
-                      <span className="text-lg sm:text-xl text-[#8D7866] line-through font-medium">
-                        ₹1,100
-                      </span>
-                      <span className="font-serif-display text-3xl sm:text-4xl font-bold text-[#3D0C0F] leading-none">
-                        ₹1
-                      </span>
+                  {/* Trial ₹499 Price + Fake Payment Action Bar */}
+                  <div className="pt-2 border-t border-[#EAD7B7] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="space-y-0.5 tabular-nums">
+                      <div className="flex items-baseline gap-2">
+                        <span className="font-serif-display text-3xl sm:text-4xl font-bold text-[#3D0C0F] leading-none">
+                          ₹499
+                        </span>
+                        <span className="text-xs font-semibold text-[#8E350B]">
+                          Trial Demo Mode
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#6B4A2D]">
+                        Simulated payment for developer preview — no money deducted.
+                      </p>
                     </div>
 
                     <button
                       type="submit"
-                      className="w-full sm:w-auto flex-1 max-w-sm py-3 px-6 rounded-full bg-gradient-to-r from-[#8E350B] via-[#A94412] to-[#8E350B] hover:brightness-110 active:scale-[0.98] text-white text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer whitespace-nowrap"
+                      disabled={isSimulatingPayment}
+                      className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-gradient-to-r from-[#8E350B] via-[#A94412] to-[#8E350B] hover:brightness-110 active:scale-[0.98] disabled:opacity-75 text-white text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer whitespace-nowrap shrink-0"
                     >
-                      <span>Generate My Report</span>
-                      <ArrowRight className="w-4 h-4" />
+                      {isSimulatingPayment ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>Processing Trial ₹499...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Pay ₹499 &amp; Get PDF Report</span>
+                          <ArrowRight className="w-4 h-4 shrink-0" />
+                        </>
+                      )}
                     </button>
                   </div>
                 </form>
