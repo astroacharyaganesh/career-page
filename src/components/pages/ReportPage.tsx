@@ -2,11 +2,15 @@ import React, { useRef, useState } from 'react';
 import {
   ArrowRight,
   Award,
+  Briefcase,
   Calendar,
+  Car,
   CheckCircle2,
   Compass,
   Download,
-  FileText,
+  Heart,
+  HeartPulse,
+  Plane,
   Printer,
   RotateCcw,
   ShieldCheck,
@@ -16,7 +20,7 @@ import {
 import { motion } from 'motion/react';
 import { ScrollProgressThread } from '../ScrollReveal';
 import { calculateMoonSign, type MoonSignCalculationResult } from '../../data/moonSignCalculator';
-import heroKundliBg from '../../assets/images/report_hero_kundli_1796800473143.jpg';
+import heritageDeskBg from '../../assets/images/astrologers_heritage_desk_1796125728301.jpg';
 import topicCareerImg from '../../assets/images/report_topic_career_1796800474097.jpg';
 import topicHealthImg from '../../assets/images/report_topic_health_1796800473418.jpg';
 import topicRelationshipImg from '../../assets/images/report_topic_relationship_1796800473608.jpg';
@@ -349,77 +353,152 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
       {/* 1. HERO BANNER */}
       <section
         id="report-hero"
-        className="relative overflow-hidden bg-[#22080D] text-white border-b-2 border-[#D4A446]/60"
+        className="relative overflow-hidden bg-gradient-to-r from-[#1A0509] via-[#3A0D16] to-[#26080E] text-white border-b-2 border-[#D4A446]/60"
       >
+        {/* Crisp High-Res Desk & Bookshelf Ambient Right Layer */}
         <img
-          src={heroKundliBg}
-          alt="Illuminated Vedic birth chart parchment resting beside an antique brass armillary globe and astrology texts"
+          src={heritageDeskBg}
+          alt=""
+          aria-hidden="true"
           referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-cover object-right opacity-85"
+          className="pointer-events-none absolute inset-y-0 right-0 w-full lg:w-[60%] h-full object-cover object-center opacity-25 mix-blend-luminosity"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#1D070C]/95 via-[#2C0B13]/82 to-[#1B070B]/25"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#1A0509] via-[#340A13]/88 to-[#24070C]/55"
         />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
-          <div className="max-w-2xl space-y-5">
-            <p className="text-xs sm:text-[13px] font-bold uppercase tracking-[0.2em] text-[#F4CA64]">
-              Personalised Astrology Report
-            </p>
+        {/* Radiant Golden Zodiac Chakra Mandala Glow (Crisp Vector SVG) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-[10%] lg:right-[22%] top-1/2 -translate-y-1/2 w-[360px] sm:w-[460px] lg:w-[540px] aspect-square opacity-35"
+        >
+          <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(245,180,65,0.45)_0%,rgba(218,125,32,0.18)_42%,transparent_72%)]" />
+          <svg viewBox="0 0 200 200" className="w-full h-full stroke-[#F4C862] fill-none">
+            <circle cx="100" cy="100" r="94" strokeWidth="0.7" />
+            <circle cx="100" cy="100" r="76" strokeWidth="0.6" />
+            <circle cx="100" cy="100" r="56" strokeWidth="0.6" />
+            <circle cx="100" cy="100" r="34" strokeWidth="0.7" strokeDasharray="2 2" />
+            {Array.from({ length: 12 }).map((_, idx) => {
+              const rad = (idx * 30 * Math.PI) / 180;
+              const x1 = 100 + 34 * Math.cos(rad);
+              const y1 = 100 + 34 * Math.sin(rad);
+              const x2 = 100 + 94 * Math.cos(rad);
+              const y2 = 100 + 94 * Math.sin(rad);
+              return <line key={idx} x1={x1} y1={y1} x2={x2} y2={y2} strokeWidth="0.55" />;
+            })}
+          </svg>
+        </div>
 
-            <h1 className="font-serif-display text-3xl sm:text-5xl lg:text-[54px] font-bold text-white leading-[1.06] tracking-tight text-balance">
-              Have a Question About Your Future?
-            </h1>
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 lg:pt-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-4 items-end">
+            {/* Left Column: Exact Headline, Areas Strip, Birth Details + PDF Icons & CTA */}
+            <div className="lg:col-span-7 pb-8 sm:pb-10 lg:pb-12 space-y-4 sm:space-y-5">
+              <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-[46px] font-bold leading-[1.08] tracking-tight">
+                <span className="text-white block">Get Your Personalised</span>
+                <span className="text-[#EFC356] block">Astrology Report</span>
+              </h1>
 
-            <div>
-              <button
-                type="button"
-                onClick={() =>
-                  document.getElementById('what-clarity')?.scrollIntoView({ behavior: 'smooth' })
-                }
-                className="inline-flex items-center rounded-full border border-[#E5B84B]/80 bg-[#2E0B12]/75 px-4 sm:px-5 py-1.5 text-xs sm:text-sm font-semibold text-[#FCE29E] hover:border-[#FAD96D] transition cursor-pointer text-left"
-              >
-                Career, Health, Relationship, Travel or Vehicle Purchase?
-              </button>
+              <p className="text-sm sm:text-base lg:text-lg text-[#F7EFE4] leading-snug">
+                One report covering the key areas of your life.
+              </p>
+
+              {/* Cream-Gold Topic Strip */}
+              <div className="inline-flex flex-wrap items-center rounded-xl bg-[#FCE7A2] text-[#281105] px-2.5 sm:px-3 py-1.5 shadow-md">
+                {(
+                  [
+                    { id: 'Career', icon: Briefcase },
+                    { id: 'Health', icon: HeartPulse },
+                    { id: 'Relationship', icon: Heart },
+                    { id: 'Travel', icon: Plane },
+                    { id: 'Vehicle Purchase', icon: Car }
+                  ] as const
+                ).map((item, idx) => {
+                  const IconComp = item.icon;
+                  const active = selectedTopicId === item.id;
+                  return (
+                    <React.Fragment key={item.id}>
+                      {idx > 0 && (
+                        <span aria-hidden="true" className="text-[#B68B2E] px-1.5 sm:px-2 text-xs">
+                          |
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => scrollToFormWithTopic(item.id)}
+                        className={`inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-md text-xs sm:text-[13px] font-semibold transition cursor-pointer whitespace-nowrap ${
+                          active
+                            ? 'bg-[#6A1019] text-[#FCE29E]'
+                            : 'hover:bg-[#E8C973]/60 text-[#281105]'
+                        }`}
+                      >
+                        <IconComp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>{item.id}</span>
+                      </button>
+                    </React.Fragment>
+                  );
+                })}
+              </div>
+
+              {/* Dual Highlights: Based on Your Birth Details | Downloadable PDF */}
+              <div className="flex flex-wrap items-center gap-6 sm:gap-8 pt-1">
+                <div className="flex items-center gap-3">
+                  <svg
+                    viewBox="0 0 40 40"
+                    className="w-10 h-10 stroke-[#EFC356] fill-none shrink-0"
+                    strokeWidth="1.6"
+                    aria-hidden="true"
+                  >
+                    <rect x="3" y="3" width="34" height="34" rx="2" />
+                    <line x1="3" y1="3" x2="37" y2="37" />
+                    <line x1="37" y1="3" x2="3" y2="37" />
+                    <polygon points="20,3 37,20 20,37 3,20" />
+                  </svg>
+                  <span className="text-xs sm:text-sm font-medium text-[#F6ECE0] leading-tight">
+                    Based on Your
+                    <br />
+                    Birth Details
+                  </span>
+                </div>
+
+                <span
+                  aria-hidden="true"
+                  className="hidden sm:block h-10 w-px bg-[#F4CA64]/30"
+                />
+
+                <div className="flex items-center gap-3">
+                  <Download className="w-8 h-8 text-[#EFC356] shrink-0" aria-hidden="true" />
+                  <span className="text-xs sm:text-sm font-medium text-[#F6ECE0] leading-tight">
+                    Downloadable
+                    <br />
+                    PDF
+                  </span>
+                </div>
+              </div>
+
+              {/* Primary Gold Pill Button — Works on Desktop & Full-Width on Mobile */}
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={() => scrollToFormWithTopic()}
+                  className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-gradient-to-r from-[#FAD96D] via-[#F2B737] to-[#FAD96D] hover:brightness-105 active:scale-[0.98] text-[#1C0B03] text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 shadow-[0_10px_28px_rgba(242,190,71,0.34)] transition-all cursor-pointer whitespace-nowrap"
+                >
+                  <span>Get My Report</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" />
+                </button>
+              </div>
             </div>
 
-            <p className="text-sm sm:text-base text-[#F2EAE0] leading-relaxed max-w-xl">
-              Get a personalised astrology report based on your birth details — clear, focused and
-              downloadable.
-            </p>
-
-            {/* Unboxed Metadata Highlights with Clean + Separators */}
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs sm:text-[13px] font-medium text-[#FCE29E]">
-              <span className="inline-flex items-center gap-1.5">
-                <FileText className="w-4 h-4 text-[#FAD96D] shrink-0" aria-hidden="true" />
-                <span>Personalised PDF</span>
-              </span>
-              <span aria-hidden="true" className="text-[#D4A446]">
-                +
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Compass className="w-4 h-4 text-[#FAD96D] shrink-0" aria-hidden="true" />
-                <span>Based on Birth Chart</span>
-              </span>
-              <span aria-hidden="true" className="text-[#D4A446]">
-                +
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Download className="w-4 h-4 text-[#FAD96D] shrink-0" aria-hidden="true" />
-                <span>Instant Download</span>
-              </span>
-            </div>
-
-            <div className="pt-1">
-              <button
-                type="button"
-                onClick={() => scrollToFormWithTopic()}
-                className="px-7 py-3.5 rounded-full bg-gradient-to-r from-[#FAD96D] via-[#E8AA2C] to-[#FAD96D] hover:brightness-105 active:scale-[0.98] text-[#281105] text-sm sm:text-base font-bold inline-flex items-center gap-2 shadow-[0_10px_28px_rgba(242,190,71,0.35)] transition-all cursor-pointer whitespace-nowrap"
-              >
-                <span>Get My Personalised Report</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
+            {/* Right Column: Sharp High-Res Portrait of Astrologer Hanish Bagga */}
+            <div className="lg:col-span-5 flex justify-center lg:justify-end items-end relative">
+              <div className="w-[240px] sm:w-[290px] lg:w-[340px] aspect-square flex items-end justify-center relative">
+                <img
+                  src={hanishPortrait}
+                  alt="Astrologer Hanish Bagga, Founder of Acharya Ganesh"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-contain object-bottom drop-shadow-[0_14px_32px_rgba(0,0,0,0.65)]"
+                />
+              </div>
             </div>
           </div>
         </div>
