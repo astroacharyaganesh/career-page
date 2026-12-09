@@ -102,13 +102,14 @@ export const PROMO_MARQUEE_ITEMS: PromoMarqueeItem[] = [
 
 export const HEADER_NAV_LINKS = [
   { label: 'Home', href: '/' },
+  { label: 'About', href: '/about-us/' },
+  { label: 'Courses', href: '/#astrology-courses' },
+  { label: 'Reports', href: '/reports/' },
   { label: 'Horoscope', href: '/horoscope/' },
   { label: 'Panchang', href: '/panchang/' },
   { label: 'Services', href: '/#services-offered' },
   { label: 'Astrologers', href: '/astrologers/' },
   { label: 'Main Door Vastu', href: '/services/main-door-vastu/' },
-  { label: 'Courses', href: '/#astrology-courses' },
-  { label: 'About', href: '/about-us/' },
   { label: 'Blogs', href: '/blogs/main-door-vastu/' },
   { label: 'Contact', href: '/#footer-contact' }
 ];
@@ -591,7 +592,7 @@ export const FOOTER_QUICK_LINKS = [
   { label: 'Services', href: '/#services-offered' },
   { label: 'Astrologers', href: '/astrologers/' },
   { label: 'About', href: '/about-us/' },
-  { label: 'Reports', href: 'https://acharyaganesh.com/reports' },
+  { label: 'Reports', href: '/reports/' },
   { label: 'Online Puja', href: 'https://acharyaganesh.com/online-puja' },
   { label: 'FAQs', href: '/#home-faqs' }
 ];

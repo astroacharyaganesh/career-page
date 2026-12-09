@@ -25,7 +25,8 @@ export type AppRoute =
   | { kind: 'blog-post'; pathname: '/blogs/main-door-vastu/' }
   | { kind: 'main-door-vastu-service'; pathname: '/services/main-door-vastu/' }
   | { kind: 'about-us'; pathname: '/about-us/' }
-  | { kind: 'astrologers'; pathname: '/astrologers/' };
+  | { kind: 'astrologers'; pathname: '/astrologers/' }
+  | { kind: 'reports'; pathname: '/reports/' };
 
 export interface BreadcrumbItem {
   label: string;
@@ -96,6 +97,10 @@ export function parseAppRoute(rawPath: string): AppRoute {
     normalized === '/team/'
   ) {
     return { kind: 'astrologers', pathname: '/astrologers/' };
+  }
+
+  if (normalized === '/reports/' || normalized === '/report/') {
+    return { kind: 'reports', pathname: '/reports/' };
   }
 
   const horoscopeDetailMatch = normalized.match(
@@ -443,6 +448,43 @@ export function getRouteSeoMetadata(route: AppRoute): RouteSeoMetadata {
     };
   }
 
+  if (route.kind === 'reports') {
+    const canonicalUrl = `${SITE_ORIGIN}/reports/`;
+    const title = 'Personalised Astrology Report (₹1) – Career, Health, Marriage & Travel | Acharya Ganesh';
+    const description =
+      'Get a downloadable personalised Vedic astrology report based on your birth details for Career, Health, Relationship, Travel, or Vehicle Purchase.';
+    const breadcrumbs: BreadcrumbItem[] = [
+      { label: 'Home', href: '/' },
+      { label: 'Reports', href: '/reports/' }
+    ];
+
+    return {
+      title,
+      description,
+      canonicalUrl,
+      breadcrumbs,
+      jsonLd: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Service',
+          name: 'Personalised Astrology Report',
+          description,
+          url: canonicalUrl,
+          provider: {
+            '@type': 'Organization',
+            name: 'Acharya Ganesh'
+          },
+          offers: {
+            '@type': 'Offer',
+            priceCurrency: 'INR',
+            price: '1'
+          }
+        },
+        buildBreadcrumbSchema(breadcrumbs)
+      ]
+    };
+  }
+
   // Homepage
   const title = 'Best Astrologer Online Consultation India | Acharya Ganesh';
   const description =
@@ -482,7 +524,7 @@ function buildBreadcrumbSchema(items: BreadcrumbItem[]): Record<string, unknown>
 }
 
 export function getAllSitemapPaths(): string[] {
-  const paths = ['/', '/horoscope/', '/panchang/', '/panchang/today/', '/blogs/main-door-vastu/', '/services/main-door-vastu/', '/astrologers/', '/about-us/'];
+  const paths = ['/', '/horoscope/', '/panchang/', '/panchang/today/', '/blogs/main-door-vastu/', '/services/main-door-vastu/', '/astrologers/', '/reports/', '/about-us/'];
   for (const period of HOROSCOPE_PERIODS) {
     const periodSlug = PERIOD_TO_SLUG[period];
     for (const sign of ZODIAC_HOROSCOPES) {

@@ -30,6 +30,9 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({ onOpenBooking }) => {
         pathname.startsWith('/team/')
       );
     }
+    if (href.startsWith('/reports/')) {
+      return pathname.startsWith('/reports/') || pathname.startsWith('/report/');
+    }
     if (href.startsWith('/about-us/')) {
       return (
         pathname.startsWith('/about-us/') ||

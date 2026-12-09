@@ -21,6 +21,7 @@ import { BlogPostPage } from './components/pages/BlogPostPage';
 import { MainDoorVastuServicePage } from './components/pages/MainDoorVastuServicePage';
 import { AboutPage } from './components/pages/AboutPage';
 import { AstrologersPage } from './components/pages/AstrologersPage';
+import { ReportPage } from './components/pages/ReportPage';
 import { ConsultationTier } from './types';
 
 interface AppProps {
@@ -95,6 +96,8 @@ const AppShell: React.FC = () => {
         <AboutPage onOpenBooking={() => handleOpenBooking('executive')} />
       ) : route.kind === 'astrologers' ? (
         <AstrologersPage onOpenBooking={() => handleOpenBooking('executive')} />
+      ) : route.kind === 'reports' ? (
+        <ReportPage onOpenBooking={() => handleOpenBooking('executive')} />
       ) : (
         <PanchangPage mode="hub" onOpenBooking={() => handleOpenBooking('executive')} />
       )}
