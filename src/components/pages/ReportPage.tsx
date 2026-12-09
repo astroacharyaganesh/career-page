@@ -20,7 +20,11 @@ import {
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { ScrollProgressThread } from '../ScrollReveal';
-import { calculateMoonSign, type MoonSignCalculationResult } from '../../data/moonSignCalculator';
+import {
+  generateVarshphalReport,
+  type VarshphalReportData
+} from '../../data/varshphalEngine';
+import { VarshphalReportDocument } from '../reports/VarshphalReportDocument';
 import heritageDeskBg from '../../assets/images/astrologers_heritage_desk_1796125728301.jpg';
 import astroCardCareer from '../../assets/images/astro_card_career_1796806987000.jpg';
 import astroCardHealth from '../../assets/images/astro_card_health_1796806985653.jpg';
@@ -177,27 +181,6 @@ const HOW_IT_WORKS_STEPS = [
   }
 ];
 
-interface GeneratedReportSnapshot {
-  fullName: string;
-  email: string;
-  phone: string;
-  birthDate: string;
-  birthTime: string;
-  birthPlace: string;
-  moonResult: MoonSignCalculationResult | null;
-  referenceCode: string;
-  demoTxnId: string;
-  generatedAtFormatted: string;
-}
-
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
 export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -207,9 +190,10 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
   const [birthPlace, setBirthPlace] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [isSimulatingPayment, setIsSimulatingPayment] = useState(false);
-  const [generatedReport, setGeneratedReport] = useState<GeneratedReportSnapshot | null>(null);
+  const [generatedReport, setGeneratedReport] = useState<VarshphalReportData | null>(null);
 
   const formSectionRef = useRef<HTMLElement>(null);
+  const previewSectionRef = useRef<HTMLElement>(null);
   const fullNameInputRef = useRef<HTMLInputElement>(null);
 
   const scrollToForm = () => {
@@ -256,100 +240,74 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
 
     // Simulated trial payment flow (no actual money deduction — developer trial demonstration)
     window.setTimeout(() => {
-      const moonResult = calculateMoonSign({ birthDate, birthTime });
-      const now = new Date();
-      const refDigits = String(now.getTime()).slice(-6);
-
-      setGeneratedReport({
+      const reportData = generateVarshphalReport({
         fullName: trimmedName,
         email: trimmedEmail,
         phone: phone.trim(),
         birthDate,
         birthTime,
-        birthPlace: trimmedPlace,
-        moonResult,
-        referenceCode: `AG-RPT-${refDigits}`,
-        demoTxnId: `DEMO-TRIAL-${refDigits}`,
-        generatedAtFormatted: now.toLocaleDateString('en-IN', {
-          day: '2-digit',
-          month: 'short',
-          year: 'numeric'
-        })
+        birthPlace: trimmedPlace
       });
+
+      setGeneratedReport(reportData);
       setIsSimulatingPayment(false);
-    }, 650);
+      window.setTimeout(() => {
+        previewSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 150);
+    }, 550);
   };
 
-  const handleDownloadReportDocument = () => {
-    if (!generatedReport || typeof window === 'undefined') return;
-    const { moonResult } = generatedReport;
+  const handlePrintPdfReport = () => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    document.body.classList.add('varshphal-printing');
+    const cleanup = () => {
+      document.body.classList.remove('varshphal-printing');
+      window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
+    window.setTimeout(() => {
+      window.print();
+      window.setTimeout(cleanup, 1200);
+    }, 60);
+  };
 
-    const areasHtml = REPORT_LIFE_AREAS.map(
-      (area, index) => `
-      <div class="area-block">
-        <h2>${index + 1}. ${escapeHtml(area.title)} Outlook</h2>
-        <p class="houses"><strong>Vedic Houses Reviewed:</strong> ${escapeHtml(area.vedicHousesFocus)}</p>
-        <p>${escapeHtml(area.timingGuidance)}</p>
-        <p><strong>Practical Vedic Guidance:</strong> ${escapeHtml(area.remedyNote)}</p>
-      </div>`
-    ).join('');
+  const handleDownloadStandaloneHtml = () => {
+    if (!generatedReport || typeof window === 'undefined' || typeof document === 'undefined') return;
+    const rootNode = document.getElementById('varshphal-print-root');
+    if (!rootNode) return;
 
-    const htmlContent = `<!doctype html>
+    const styleTags = Array.from(document.querySelectorAll('style, link[rel="stylesheet"]'))
+      .map((el) => el.outerHTML)
+      .join('\n');
+
+    const titleSafe = generatedReport.fullName.replace(/[<>]/g, '');
+    const htmlDoc = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>Complete Personalised Astrology Report - ${escapeHtml(generatedReport.fullName)}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Varshphal 2027 Report (35 Pages) - ${titleSafe}</title>
+${styleTags}
 <style>
-  body { font-family: Georgia, serif; background: #faf4e8; color: #2b1a10; margin: 0; padding: 36px; line-height: 1.6; }
-  .sheet { max-width: 780px; margin: 0 auto; background: #fffdf8; border: 2px solid #cfa053; border-radius: 16px; padding: 36px 40px; }
-  .header { border-bottom: 2px solid #e6cba0; padding-bottom: 18px; margin-bottom: 24px; }
-  .brand { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #8c4a12; font-weight: bold; }
-  h1 { margin: 6px 0 4px; color: #4a0e14; font-size: 28px; }
-  .meta { font-size: 13px; color: #6b523e; font-family: sans-serif; }
-  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; background: #f8eedc; padding: 16px; border-radius: 10px; margin-bottom: 24px; font-family: sans-serif; font-size: 13px; }
-  .area-block { border-bottom: 1px solid #eedec2; padding-bottom: 14px; margin-bottom: 16px; }
-  h2 { color: #5e1118; font-size: 18px; margin: 14px 0 6px; }
-  .houses { font-size: 12px; color: #7a4b1e; font-family: sans-serif; }
-  p { margin: 5px 0 10px; font-family: sans-serif; font-size: 14px; color: #3a2618; }
-  .benefit { background: #3a0f15; color: #fff6df; padding: 18px 22px; border-radius: 12px; margin-top: 26px; font-family: sans-serif; }
-  .benefit strong { color: #fad96d; }
+  body { background: #EDE3D4; margin: 0; padding: 24px 0; }
+  @media print {
+    body { background: #ffffff !important; padding: 0 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    .varshphal-page { box-shadow: none !important; border: none !important; margin: 0 !important; break-inside: avoid; }
+    .varshphal-page-break { break-after: page; page-break-after: always; }
+  }
 </style>
 </head>
 <body>
-  <div class="sheet">
-    <div class="header">
-      <div class="brand">Acharya Ganesh · Complete Personalised Astrology Report</div>
-      <h1>Complete 5-Area Vedic Birth Chart Report</h1>
-      <div class="meta">Prepared for ${escapeHtml(generatedReport.fullName)} · Ref: ${escapeHtml(generatedReport.referenceCode)} · Demo Txn: ${escapeHtml(generatedReport.demoTxnId)} · Date: ${escapeHtml(generatedReport.generatedAtFormatted)}</div>
-    </div>
-    <div class="grid">
-      <div><strong>Date of Birth:</strong> ${escapeHtml(generatedReport.birthDate)} at ${escapeHtml(generatedReport.birthTime)}</div>
-      <div><strong>Birth Place:</strong> ${escapeHtml(generatedReport.birthPlace)}</div>
-      <div><strong>Janma Rashi (Moon Sign):</strong> ${escapeHtml(moonResult ? `${moonResult.profile.name} (${moonResult.profile.vedicName})` : 'Assessed via Sidereal Lagna')}</div>
-      <div><strong>Janma Nakshatra:</strong> ${escapeHtml(moonResult ? `${moonResult.nakshatraName} · Pada ${moonResult.pada}` : 'Assessed via Birth Time')}</div>
-      <div><strong>Contact Email:</strong> ${escapeHtml(generatedReport.email)}</div>
-      <div><strong>Plan Status:</strong> ₹499 Trial Preview (Demo Mode)</div>
-    </div>
-    <p>${escapeHtml(
-      moonResult
-        ? `Your Sidereal Moon rests in ${moonResult.profile.name} (${moonResult.profile.vedicName}) at ${moonResult.degreeInSignFormatted} in ${moonResult.nakshatraName} Nakshatra (ruled by ${moonResult.nakshatraLord}). Below is your complete reading across all five key life areas.`
-        : 'Below is your complete classical Parashari reading across all five key life areas.'
-    )}</p>
-    ${areasHtml}
-    <div class="benefit">
-      <div><strong>Exclusive Benefit Unlocked:</strong> 20% OFF a Personal 1-on-1 Consultation with Astrologer Hanish Bagga.</div>
-      <div style="margin-top:6px;font-size:13px;">Quote reference <strong>${escapeHtml(generatedReport.referenceCode)}</strong> on WhatsApp or call +91 73000-04326.</div>
-    </div>
-  </div>
+${rootNode.outerHTML}
 </body>
 </html>`;
 
-    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+    const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     const safeName = generatedReport.fullName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     link.href = url;
-    link.download = `acharya-ganesh-${safeName}-complete-report.html`;
+    link.download = `acharya-ganesh-${safeName}-varshphal-2027-35pages.html`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -358,12 +316,14 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
 
   return (
     <main className="flex-1 bg-[#FAF3E6] text-[#2B1910] relative">
-      <ScrollProgressThread />
+      <div className="varshphal-no-print">
+        <ScrollProgressThread />
+      </div>
 
       {/* 1. HERO BANNER */}
       <section
         id="report-hero"
-        className="relative overflow-hidden bg-gradient-to-r from-[#1A0509] via-[#3A0D16] to-[#26080E] text-white border-b-2 border-[#D4A446]/60"
+        className="varshphal-no-print relative overflow-hidden bg-gradient-to-r from-[#1A0509] via-[#3A0D16] to-[#26080E] text-white border-b-2 border-[#D4A446]/60"
       >
         {/* Crisp High-Res Desk & Bookshelf Ambient Right Layer */}
         <img
@@ -509,10 +469,10 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
         </div>
       </section>
 
-      {/* 2. ALL 5 LIFE AREAS — RIGHTWARD ROLLING CELESTIAL SHOWCASE */}
+      {/* 2. ALL 5 LIFE AREAS — LEFTWARD ROLLING CELESTIAL SHOWCASE */}
       <section
         id="what-clarity"
-        className="relative overflow-hidden py-14 sm:py-16 bg-gradient-to-b from-[#FAF0DC] via-[#FDF8EC] to-[#F7EACF]"
+        className="varshphal-no-print relative overflow-hidden py-14 sm:py-16 bg-gradient-to-b from-[#FAF0DC] via-[#FDF8EC] to-[#F7EACF]"
       >
         {/* Subtle Corner Zodiac Arch Linework (Matches Reference Aesthetic) */}
         <svg
@@ -718,7 +678,7 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
       </section>
 
       {/* 3. SPLIT DELIVERABLES & STREAMLINED COMPLETE PDF REPORT FORM */}
-      <section id="report-form" ref={formSectionRef} className="pb-14 sm:pb-20 bg-[#FAF3E6]">
+      <section id="report-form" ref={formSectionRef} className="varshphal-no-print pb-14 sm:pb-20 bg-[#FAF3E6]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-stretch">
             {/* Left Column: What You'll Receive in Your Report */}
@@ -750,13 +710,13 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
                 </div>
               </div>
 
-              {/* Complete 5-Area Coverage Note */}
+              {/* Complete 35-Page Coverage Note */}
               <div className="relative z-10 mt-8 pt-5 border-t border-[#DEC08D]/70 text-xs text-[#6B4A2D] leading-relaxed">
-                Includes all five life areas —{' '}
+                Generates a complete{' '}
                 <strong className="text-[#4A1216] font-semibold">
-                  Career, Health, Relationship, Travel &amp; Vehicle Purchase
+                  35-Page Personalised Varshphal PDF
                 </strong>{' '}
-                — generated from your Janma Rashi &amp; Nakshatra.
+                with D1/D9 Kundli charts, 2027 timing map, monthly transits &amp; Chandra Gochar.
               </div>
             </div>
 
@@ -775,88 +735,81 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
                         Trial Payment Simulated (₹499 · ₹0 Deducted) · {generatedReport.demoTxnId}
                       </p>
                       <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#3D0C0F]">
-                        Your Complete Astrology Report
+                        Your 35-Page Varshphal Report Is Ready
                       </h2>
                       <p className="text-xs text-[#5A4230]">
                         Prepared for <strong>{generatedReport.fullName}</strong> (
-                        {generatedReport.birthDate} at {generatedReport.birthTime},{' '}
-                        {generatedReport.birthPlace}) · Ref {generatedReport.referenceCode}
+                        {generatedReport.birthDateDisplay} · {generatedReport.birthTimeDisplay},{' '}
+                        {generatedReport.birthPlaceDisplay}) · Ref {generatedReport.referenceCode}
                       </p>
                     </div>
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5 whitespace-nowrap">
                       <CheckCircle2 className="w-4 h-4 text-emerald-700" />
-                      <span>Demo Report Ready</span>
+                      <span>35 / 35 Pages Built</span>
                     </span>
                   </div>
 
-                  {/* Real Calculated Sidereal Janma Rashi & Nakshatra */}
-                  {generatedReport.moonResult && (
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl bg-[#FAF2E2] border border-[#E2C698] p-4">
-                      <div>
-                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#7A593C] block">
-                          Moon Sign (Rashi)
-                        </span>
-                        <span className="font-serif-display text-base font-bold text-[#3D0C0F]">
-                          {generatedReport.moonResult.profile.name} (
-                          {generatedReport.moonResult.profile.vedicName})
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#7A593C] block">
-                          Janma Nakshatra
-                        </span>
-                        <span className="font-serif-display text-base font-bold text-[#3D0C0F] tabular-nums">
-                          {generatedReport.moonResult.nakshatraName} · Pada{' '}
-                          {generatedReport.moonResult.pada}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#7A593C] block">
-                          Moon Degree
-                        </span>
-                        <span className="font-serif-display text-base font-bold text-[#3D0C0F] tabular-nums">
-                          {generatedReport.moonResult.degreeInSignFormatted} (
-                          {generatedReport.moonResult.nakshatraLord})
-                        </span>
-                      </div>
+                  {/* Real Calculated Sidereal Lagna, Rashi & Nakshatra */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl bg-[#FAF2E2] border border-[#E2C698] p-4">
+                    <div>
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#7A593C] block">
+                        Janma Lagna (D1 / D9)
+                      </span>
+                      <span className="font-serif-display text-base font-bold text-[#3D0C0F]">
+                        {generatedReport.lagna.d1Rashi} {generatedReport.lagna.d1DegreeFormatted}
+                      </span>
+                      <span className="block text-[11px] text-[#6B4A2D]">
+                        D9: {generatedReport.lagna.d9Rashi}
+                      </span>
                     </div>
-                  )}
-
-                  {/* All 5 Life Areas Summary Inside Complete PDF */}
-                  <div className="space-y-2.5 max-h-[260px] overflow-y-auto pr-1 text-xs sm:text-[13px] text-[#3A2618]">
-                    {REPORT_LIFE_AREAS.map((area) => (
-                      <div
-                        key={area.id}
-                        className="rounded-xl border border-[#EAD7B7] bg-[#FFFBF3] p-3.5 space-y-1"
-                      >
-                        <h3 className="font-bold text-[#4A1216] text-xs uppercase tracking-wider">
-                          {area.title} · {area.vedicHousesFocus}
-                        </h3>
-                        <p className="leading-relaxed">{area.timingGuidance}</p>
-                        <p className="text-[11px] text-[#6B4A2D]">
-                          <strong>Remedy:</strong> {area.remedyNote}
-                        </p>
-                      </div>
-                    ))}
+                    <div>
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#7A593C] block">
+                        Janma Rashi (Moon)
+                      </span>
+                      <span className="font-serif-display text-base font-bold text-[#3D0C0F]">
+                        {generatedReport.moon.d1Rashi} ({generatedReport.moon.d1RashiVedic})
+                      </span>
+                      <span className="block text-[11px] text-[#6B4A2D] tabular-nums">
+                        {generatedReport.moon.d1DegreeFormatted} · House {generatedReport.moon.d1House}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#7A593C] block">
+                        Birth Nakshatra
+                      </span>
+                      <span className="font-serif-display text-base font-bold text-[#3D0C0F] tabular-nums">
+                        {generatedReport.nakshatraName} · Pada {generatedReport.nakshatraPada}
+                      </span>
+                      <span className="block text-[11px] text-[#6B4A2D]">
+                        Lord: {generatedReport.nakshatraLord}
+                      </span>
+                    </div>
                   </div>
+
+                  <p className="text-xs sm:text-[13px] text-[#4A2E1A] leading-relaxed">
+                    Your complete <strong>35-page A4 report</strong> has been calculated with your
+                    D1 &amp; D9 diamond charts, 10-planet birth placements table, 2027 Timing Map,
+                    monthly favourable &amp; caution dates (09:00–18:00 IST), sidereal planetary
+                    transits, and full Chandra Gochar tables below.
+                  </p>
 
                   <div className="flex flex-wrap items-center gap-3 pt-1">
                     <button
                       type="button"
-                      onClick={handleDownloadReportDocument}
+                      onClick={handlePrintPdfReport}
                       className="px-6 py-3 rounded-full bg-gradient-to-r from-[#8E350B] via-[#A94412] to-[#8E350B] hover:brightness-110 text-white text-sm font-bold inline-flex items-center gap-2 shadow-md transition cursor-pointer whitespace-nowrap"
                     >
-                      <Download className="w-4 h-4" />
-                      <span>Download Complete Report</span>
+                      <Printer className="w-4 h-4" />
+                      <span>Download / Save 35-Page PDF</span>
                     </button>
 
                     <button
                       type="button"
-                      onClick={() => typeof window !== 'undefined' && window.print()}
+                      onClick={handleDownloadStandaloneHtml}
                       className="px-5 py-3 rounded-full border border-[#CFA053] bg-[#FAF2E2] hover:bg-[#F3E2BA] text-[#4A1216] text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition cursor-pointer whitespace-nowrap"
                     >
-                      <Printer className="w-4 h-4" />
-                      <span>Print / Save as PDF</span>
+                      <Download className="w-4 h-4" />
+                      <span>Download 35-Page HTML</span>
                     </button>
 
                     <button
@@ -1040,8 +993,55 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
         </div>
       </section>
 
+      {/* FULL 35-PAGE PERSONALISED VARSHPHAL REPORT PREVIEW & PDF OUTPUT */}
+      {generatedReport && (
+        <section
+          id="varshphal-preview-section"
+          ref={previewSectionRef}
+          className="bg-[#EADFD0] border-y-2 border-[#CFA053]/70 py-8 sm:py-10 print:bg-white print:border-0 print:py-0"
+        >
+          {/* Non-printing sticky action bar */}
+          <div className="varshphal-no-print max-w-[820px] mx-auto px-4 mb-6">
+            <div className="rounded-xl bg-[#270D09] text-white px-5 py-4 shadow-lg border border-[#613127] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#E6AE6F]">
+                  35-PAGE VARSHPHAL 2027 DOCUMENT PREVIEW
+                </div>
+                <div className="font-serif-display text-lg sm:text-xl text-white">
+                  {generatedReport.fullName} — {generatedReport.lagna.d1Rashi} Lagna &amp;{' '}
+                  {generatedReport.moon.d1Rashi} Moon
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={handlePrintPdfReport}
+                  className="px-4 py-2 rounded-lg bg-[#E59E36] hover:bg-[#EDA943] text-[#27120C] text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>Save 35-Page PDF</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadStandaloneHtml}
+                  className="px-3.5 py-2 rounded-lg border border-[#7A493A] bg-[#361510] hover:bg-[#491D16] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download HTML</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Horizontal overflow guard on small screens while keeping exact 210mm x 297mm pages */}
+          <div className="varshphal-scroll-shell overflow-x-auto px-3 sm:px-6 pb-4">
+            <VarshphalReportDocument report={generatedReport} onOpenBooking={onOpenBooking} />
+          </div>
+        </section>
+      )}
+
       {/* 4. EXCLUSIVE REPORT BENEFIT BANNER */}
-      <section className="relative overflow-hidden bg-gradient-to-r from-[#1A080C] via-[#3A0F18] to-[#1C0910] text-white border-y-2 border-[#D4A446]/60">
+      <section className="varshphal-no-print relative overflow-hidden bg-gradient-to-r from-[#1A080C] via-[#3A0F18] to-[#1C0910] text-white border-y-2 border-[#D4A446]/60">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_48%_68%_at_86%_50%,rgba(242,190,71,0.22),transparent_70%),radial-gradient(ellipse_42%_60%_at_18%_60%,rgba(242,190,71,0.14),transparent_70%)]"
@@ -1109,7 +1109,7 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
       </section>
 
       {/* 5. HOW IT WORKS + WHY THIS REPORT FOOTER BAR */}
-      <section className="py-12 sm:py-16 bg-[#FAF3E6]">
+      <section className="varshphal-no-print py-12 sm:py-16 bg-[#FAF3E6]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="flex items-center justify-center gap-4">
             <span
