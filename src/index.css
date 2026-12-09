@@ -81,6 +81,30 @@
   }
 }
 
+@keyframes report-roll-left {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.report-roll-track {
+  animation: 36s linear infinite report-roll-left;
+}
+
+.report-roll-track:hover,
+.report-roll-track:focus-within {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .report-roll-track {
+    animation: none;
+  }
+}
+
 @keyframes cc-star-blink {
   0%, 100% {
     opacity: 1;

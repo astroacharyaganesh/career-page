@@ -36,7 +36,8 @@ interface ReportPageProps {
 interface ReportAreaItem {
   id: string;
   title: string;
-  description: string;
+  points: [string, string, string];
+  icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
   image: string;
   imageAlt: string;
   vedicHousesFocus: string;
@@ -48,7 +49,12 @@ const REPORT_LIFE_AREAS: ReportAreaItem[] = [
   {
     id: 'Career',
     title: 'Career',
-    description: 'Job, promotion, career change or business direction?',
+    points: [
+      'Study & educational path',
+      'Job shift & promotion timing',
+      'Business & income growth'
+    ],
+    icon: Briefcase,
     image: astroCardCareer,
     imageAlt: 'Classical Vedic Kundli birth chart parchment with antique brass Sun medallion and warm diya lamp',
     vedicHousesFocus: '10th House (Karma Bhava), 6th House, Saturn & Dashamsha (D10) alignment',
@@ -60,7 +66,12 @@ const REPORT_LIFE_AREAS: ReportAreaItem[] = [
   {
     id: 'Health',
     title: 'Health',
-    description: 'Understand health-related planetary tendencies.',
+    points: [
+      'Vitality & energy trends',
+      'Stress & immunity balance',
+      'Careful transit periods'
+    ],
+    icon: HeartPulse,
     image: astroCardHealth,
     imageAlt: 'Illuminated Vedic lunar Nakshatra mandala parchment with copper Moon crescent and Rudraksha mala',
     vedicHousesFocus: 'Lagna (1st House), 6th House & Lunar vitality balance',
@@ -72,7 +83,12 @@ const REPORT_LIFE_AREAS: ReportAreaItem[] = [
   {
     id: 'Relationship',
     title: 'Relationship',
-    description: 'Love, marriage, compatibility or relationship concerns?',
+    points: [
+      'Love & chart compatibility',
+      'Marriage & commitment windows',
+      'Partnership harmony path'
+    ],
+    icon: Heart,
     image: astroCardRelationship,
     imageAlt: 'Traditional golden Navamsha Vedic marriage scroll beside antique gold bands and lit brass diya',
     vedicHousesFocus: '7th House (Kalatra Bhava), Venus, Jupiter & Navamsha (D9) harmony',
@@ -84,7 +100,12 @@ const REPORT_LIFE_AREAS: ReportAreaItem[] = [
   {
     id: 'Travel',
     title: 'Travel',
-    description: 'Foreign travel, relocation or important journeys?',
+    points: [
+      'Foreign travel possibilities',
+      'Relocation & visa timing',
+      'Auspicious journey dates'
+    ],
+    icon: Plane,
     image: astroCardTravel,
     imageAlt: 'Antique brass celestial astrolabe and magnetic compass resting on a golden Vedic constellation chart map',
     vedicHousesFocus: '9th House (Long Journeys), 12th House (Foreign Residence) & Rahu-Moon axis',
@@ -96,7 +117,12 @@ const REPORT_LIFE_AREAS: ReportAreaItem[] = [
   {
     id: 'Vehicle Purchase',
     title: 'Vehicle Purchase',
-    description: 'Is the timing suitable for your vehicle purchase?',
+    points: [
+      'Best Muhurta purchase timing',
+      'Favourable vehicle colours',
+      'Long-term road safety'
+    ],
+    icon: Car,
     image: astroCardVehicle,
     imageAlt: 'Carved wooden Vedic zodiac mandala wheel beside glowing brass diya oil lamp and classic Jyotish texts',
     vedicHousesFocus: '4th House (Vahana & Comfort), Venus & Mars chart strength',
@@ -483,61 +509,211 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
         </div>
       </section>
 
-      {/* 2. ALL 5 LIFE AREAS COVERED IN ONE REPORT */}
-      <section id="what-clarity" className="py-12 sm:py-16 bg-[#FAF3E6]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
-          <div className="flex items-center justify-center gap-4">
+      {/* 2. ALL 5 LIFE AREAS — RIGHTWARD ROLLING CELESTIAL SHOWCASE */}
+      <section
+        id="what-clarity"
+        className="relative overflow-hidden py-14 sm:py-16 bg-gradient-to-b from-[#FAF0DC] via-[#FDF8EC] to-[#F7EACF]"
+      >
+        {/* Subtle Corner Zodiac Arch Linework (Matches Reference Aesthetic) */}
+        <svg
+          viewBox="0 0 220 220"
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -left-24 w-64 sm:w-80 h-64 sm:h-80 stroke-[#CFA053]/30 fill-none"
+        >
+          <circle cx="110" cy="110" r="105" strokeWidth="1" />
+          <circle cx="110" cy="110" r="82" strokeWidth="0.9" />
+          <circle cx="110" cy="110" r="58" strokeWidth="0.8" />
+          {Array.from({ length: 12 }).map((_, i) => {
+            const rad = (i * 30 * Math.PI) / 180;
+            return (
+              <line
+                key={i}
+                x1={110 + 58 * Math.cos(rad)}
+                y1={110 + 58 * Math.sin(rad)}
+                x2={110 + 105 * Math.cos(rad)}
+                y2={110 + 105 * Math.sin(rad)}
+                strokeWidth="0.8"
+              />
+            );
+          })}
+        </svg>
+
+        <svg
+          viewBox="0 0 220 220"
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -right-24 w-64 sm:w-80 h-64 sm:h-80 stroke-[#CFA053]/30 fill-none"
+        >
+          <circle cx="110" cy="110" r="105" strokeWidth="1" />
+          <circle cx="110" cy="110" r="82" strokeWidth="0.9" />
+          <circle cx="110" cy="110" r="58" strokeWidth="0.8" />
+          {Array.from({ length: 12 }).map((_, i) => {
+            const rad = (i * 30 * Math.PI) / 180;
+            return (
+              <line
+                key={i}
+                x1={110 + 58 * Math.cos(rad)}
+                y1={110 + 58 * Math.sin(rad)}
+                x2={110 + 105 * Math.cos(rad)}
+                y2={110 + 105 * Math.sin(rad)}
+                strokeWidth="0.8"
+              />
+            );
+          })}
+        </svg>
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3 mb-9 sm:mb-11">
+          <div className="flex items-center justify-center gap-3 text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em] text-[#5E2814]">
             <span
               aria-hidden="true"
-              className="hidden sm:block h-px w-20 bg-gradient-to-r from-transparent to-[#CFA053]"
+              className="hidden sm:block h-px w-16 bg-gradient-to-r from-transparent to-[#CFA053]"
             />
-            <h2 className="font-serif-display text-2xl sm:text-3xl lg:text-4xl font-bold text-[#3D0C0F] text-center">
-              What Do You Want Clarity On?
-            </h2>
+            <span aria-hidden="true" className="text-[#C89235]">
+              ✦
+            </span>
+            <span>Personalized Astrology Reports</span>
+            <span aria-hidden="true" className="text-[#C89235]">
+              ✦
+            </span>
             <span
               aria-hidden="true"
-              className="hidden sm:block h-px w-20 bg-gradient-to-l from-transparent to-[#CFA053]"
+              className="hidden sm:block h-px w-16 bg-gradient-to-l from-transparent to-[#CFA053]"
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5">
-            {REPORT_LIFE_AREAS.map((area) => (
-              <article
-                key={area.id}
-                className="rounded-2xl bg-[#FFFDF8] border border-[#E2C492] hover:border-[#C58C35] shadow-[0_10px_24px_-16px_rgba(92,46,10,0.18)] transition-all duration-200 flex flex-col justify-between overflow-hidden"
+          <h2 className="font-serif-display text-3xl sm:text-4xl lg:text-[44px] font-bold text-[#440B10] leading-[1.12]">
+            What Do You Want{' '}
+            <span className="italic relative inline-block px-1">
+              Clarity
+              <svg
+                viewBox="0 0 140 12"
+                aria-hidden="true"
+                className="w-full h-2.5 -mt-0.5 text-[#D89D32] fill-none"
               >
-                <div>
-                  <div className="aspect-[4/3] bg-[#2D140B] overflow-hidden">
-                    <img
-                      src={area.image}
-                      alt={area.imageAlt}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.04]"
-                    />
-                  </div>
-                  <div className="px-4 pt-4 pb-3 text-center space-y-1.5">
-                    <h3 className="font-serif-display text-lg sm:text-xl font-bold text-[#2D140B]">
-                      {area.title}
-                    </h3>
-                    <p className="text-xs sm:text-[13px] text-[#5A4230] leading-relaxed">
-                      {area.description}
-                    </p>
-                  </div>
-                </div>
+                <path
+                  d="M2 8 Q 70 1 138 7"
+                  stroke="currentColor"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>{' '}
+            On?
+          </h2>
 
-                <div className="px-4 pb-4">
-                  <button
-                    type="button"
-                    onClick={scrollToForm}
-                    className="w-full py-2.5 px-3 rounded-lg bg-gradient-to-r from-[#8E350B] to-[#A64212] hover:brightness-110 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap"
-                  >
-                    <span>Get Report</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </article>
+          <p className="text-sm sm:text-base text-[#4A2E1A] max-w-2xl mx-auto">
+            Get personalized, astrology-backed guidance on the areas that matter most to you.
+          </p>
+        </div>
+
+        {/* Continuous Rightward Rolling Carousel Strip (Pauses smoothly on hover/focus) */}
+        <div className="relative z-10 w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_3%,black_97%,transparent)]">
+          <div className="report-roll-track flex w-max items-stretch py-2">
+            {[0, 1].map((dupIdx) => (
+              <div
+                key={dupIdx}
+                aria-hidden={dupIdx === 1}
+                className="flex shrink-0 items-stretch gap-5 sm:gap-6 pr-5 sm:pr-6"
+              >
+                {REPORT_LIFE_AREAS.map((area) => {
+                  const IconComp = area.icon;
+                  return (
+                    <article
+                      key={`${dupIdx}-${area.id}`}
+                      className="w-[272px] sm:w-[292px] lg:w-[304px] shrink-0 rounded-[22px] bg-gradient-to-b from-[#FFFDF9] to-[#FCF2DC] border border-[#E5C689] hover:border-[#C58C35] shadow-[0_14px_32px_-14px_rgba(120,72,22,0.22)] transition-transform duration-300 hover:-translate-y-1 flex flex-col justify-between overflow-hidden"
+                    >
+                      <div>
+                        {/* Card Top Artwork with Curved Warm Arch Bottom */}
+                        <div className="relative h-40 sm:h-44 bg-[#2D140B] overflow-hidden">
+                          <img
+                            src={area.image}
+                            alt={area.imageAlt}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover"
+                          />
+                          <svg
+                            viewBox="0 0 320 26"
+                            preserveAspectRatio="none"
+                            aria-hidden="true"
+                            className="pointer-events-none absolute bottom-0 left-0 w-full h-6 text-[#FFFDF9]"
+                          >
+                            <path d="M0,26 Q160,0 320,26 L320,26 L0,26 Z" fill="currentColor" />
+                          </svg>
+                        </div>
+
+                        {/* Overlapping Circular Crimson-Gold Medallion */}
+                        <div className="relative z-10 -mt-7 flex justify-center">
+                          <span className="w-14 h-14 rounded-full bg-gradient-to-br from-[#8E161E] to-[#4A0A0F] border-2 border-[#FCE49C] ring-4 ring-[#FFFDF8] flex items-center justify-center text-[#FCE49C] shadow-lg">
+                            <IconComp className="w-6 h-6" aria-hidden="true" />
+                          </span>
+                        </div>
+
+                        {/* Title + 3 Clean Scannable Bullet Points (No Comma Strings) */}
+                        <div className="px-5 pt-3 pb-4">
+                          <h3 className="font-serif-display text-xl sm:text-[22px] font-bold text-[#420C10] text-center mb-3">
+                            {area.title}
+                          </h3>
+
+                          <ul className="space-y-1.5 text-xs sm:text-[13px] text-[#4E3422]">
+                            {area.points.map((point) => (
+                              <li key={point} className="flex items-start gap-2 leading-snug">
+                                <span
+                                  aria-hidden="true"
+                                  className="text-[#C89235] text-[10px] mt-1 shrink-0"
+                                >
+                                  ✦
+                                </span>
+                                <span>{point}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+
+                      {/* Hairline Gold Diamond Divider + Crimson Pill CTA */}
+                      <div className="px-5 pb-5 space-y-3.5">
+                        <div className="flex items-center justify-center gap-2 text-[#CFA053]">
+                          <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-transparent to-[#DEC08D]" />
+                          <span aria-hidden="true" className="text-[10px]">
+                            ✦
+                          </span>
+                          <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-l from-transparent to-[#DEC08D]" />
+                        </div>
+
+                        <button
+                          type="button"
+                          tabIndex={dupIdx === 1 ? -1 : 0}
+                          onClick={scrollToForm}
+                          className="w-full py-2.5 px-5 rounded-full bg-gradient-to-r from-[#8E161E] via-[#680E14] to-[#4C090E] hover:brightness-110 active:scale-[0.98] text-white text-xs sm:text-[13px] font-semibold inline-flex items-center justify-center gap-2 shadow-[0_6px_18px_rgba(104,14,20,0.3)] transition-all cursor-pointer whitespace-nowrap"
+                        >
+                          <span>Get Report</span>
+                          <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
             ))}
           </div>
+        </div>
+
+        {/* Bottom Celestial Lunar Ornament */}
+        <div className="relative z-10 max-w-lg mx-auto px-4 mt-8 flex items-center justify-center gap-3 text-[#C89235]">
+          <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-transparent to-[#D4A446]" />
+          <span aria-hidden="true" className="text-xs">
+            ✦
+          </span>
+          <span aria-hidden="true" className="text-sm">
+            ☽
+          </span>
+          <span aria-hidden="true" className="w-3 h-3 rounded-full bg-gradient-to-br from-[#F4CA64] to-[#B67A20]" />
+          <span aria-hidden="true" className="text-sm">
+            ☾
+          </span>
+          <span aria-hidden="true" className="text-xs">
+            ✦
+          </span>
+          <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-l from-transparent to-[#D4A446]" />
         </div>
       </section>
 
