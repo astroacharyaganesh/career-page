@@ -24,6 +24,7 @@ import {
   generateVarshphalReport,
   type VarshphalReportData
 } from '../../data/varshphalEngine';
+import { generateVarshphalPdfBlob } from '../../data/varshphalPdfGenerator';
 import { VarshphalReportDocument } from '../reports/VarshphalReportDocument';
 import heritageDeskBg from '../../assets/images/astrologers_heritage_desk_1796125728301.jpg';
 import astroCardCareer from '../../assets/images/astro_card_career_1796806987000.jpg';
@@ -139,23 +140,23 @@ const REPORT_LIFE_AREAS: ReportAreaItem[] = [
 
 const REPORT_DELIVERABLES = [
   {
-    title: 'Personalised Complete Analysis',
-    desc: 'Every major area — Career, Health, Relationship, Travel & Vehicle — covered in one PDF.',
+    title: 'D1 Lagna & D9 Navamsha Charts',
+    desc: 'North-Indian Kundli charts with full 10-planet sidereal degrees and house table.',
     icon: Compass
   },
   {
-    title: 'Focused Clarity Across Houses',
-    desc: 'Covers your Lagna, 4th, 6th, 7th, 9th, 10th & 12th houses together.',
+    title: '2027 Timing Map & Year Glance',
+    desc: 'Month-by-month matrix across Health, Relationships, Career, Education, Travel & Vehicle.',
     icon: Target
   },
   {
-    title: 'Key Timing Insights',
-    desc: 'Understand important planetary periods and upcoming favourable windows.',
+    title: 'Favourable & Caution Dates',
+    desc: 'Daily 09:00–18:00 IST Chandrabala & Tarabala shortlist plus full Chandra Gochar tables.',
     icon: Calendar
   },
   {
-    title: 'Downloadable Complete PDF',
-    desc: 'Instant download to save and revisit whenever you need clarity.',
+    title: 'Instant 35-Page PDF Report',
+    desc: 'Direct vector PDF download formatted identically to the Varshphal 2027 master edition.',
     icon: Download
   }
 ];
@@ -164,7 +165,7 @@ const HOW_IT_WORKS_STEPS = [
   {
     num: '01',
     title: 'Review Complete Coverage',
-    desc: 'Career, health, relationship, travel & purchase—all included in one report.',
+    desc: 'Charts, 2027 timing map, monthly transits & Chandra Gochar—all in 35 pages.',
     icon: Target
   },
   {
@@ -175,8 +176,8 @@ const HOW_IT_WORKS_STEPS = [
   },
   {
     num: '03',
-    title: 'Download Complete PDF',
-    desc: 'Receive your full birth-chart PDF and unlock 20% off personal consultation.',
+    title: 'Download 35-Page PDF',
+    desc: 'Automatically download your personalised 35-page PDF and unlock consultation savings.',
     icon: Download
   }
 ];
@@ -190,7 +191,9 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
   const [birthPlace, setBirthPlace] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [isSimulatingPayment, setIsSimulatingPayment] = useState(false);
+  const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [generatedReport, setGeneratedReport] = useState<VarshphalReportData | null>(null);
+  const [generatedPdfBlob, setGeneratedPdfBlob] = useState<Blob | null>(null);
 
   const formSectionRef = useRef<HTMLElement>(null);
   const previewSectionRef = useRef<HTMLElement>(null);
@@ -239,7 +242,7 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
     setIsSimulatingPayment(true);
 
     // Simulated trial payment flow (no actual money deduction — developer trial demonstration)
-    window.setTimeout(() => {
+    window.setTimeout(async () => {
       const reportData = generateVarshphalReport({
         fullName: trimmedName,
         email: trimmedEmail,
@@ -251,10 +254,49 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
 
       setGeneratedReport(reportData);
       setIsSimulatingPayment(false);
+
+      try {
+        setIsGeneratingPdf(true);
+        const pdfBlob = await generateVarshphalPdfBlob(reportData);
+        setGeneratedPdfBlob(pdfBlob);
+        triggerBlobPdfDownload(pdfBlob, reportData.fullName);
+      } finally {
+        setIsGeneratingPdf(false);
+      }
+
       window.setTimeout(() => {
         previewSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 150);
     }, 550);
+  };
+
+  const triggerBlobPdfDownload = (blob: Blob, name: string) => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const safeName = name.trim().replace(/[^a-zA-Z0-9]+/g, '-');
+    link.href = url;
+    link.download = `${safeName || 'Varshphal'}-Varshphal-2027-35pages.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+  };
+
+  const handleDownloadDirectPdf = async () => {
+    if (!generatedReport || isGeneratingPdf) return;
+    if (generatedPdfBlob) {
+      triggerBlobPdfDownload(generatedPdfBlob, generatedReport.fullName);
+      return;
+    }
+    try {
+      setIsGeneratingPdf(true);
+      const pdfBlob = await generateVarshphalPdfBlob(generatedReport);
+      setGeneratedPdfBlob(pdfBlob);
+      triggerBlobPdfDownload(pdfBlob, generatedReport.fullName);
+    } finally {
+      setIsGeneratingPdf(false);
+    }
   };
 
   const handlePrintPdfReport = () => {
@@ -269,49 +311,6 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
       window.print();
       window.setTimeout(cleanup, 1200);
     }, 60);
-  };
-
-  const handleDownloadStandaloneHtml = () => {
-    if (!generatedReport || typeof window === 'undefined' || typeof document === 'undefined') return;
-    const rootNode = document.getElementById('varshphal-print-root');
-    if (!rootNode) return;
-
-    const styleTags = Array.from(document.querySelectorAll('style, link[rel="stylesheet"]'))
-      .map((el) => el.outerHTML)
-      .join('\n');
-
-    const titleSafe = generatedReport.fullName.replace(/[<>]/g, '');
-    const htmlDoc = `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Varshphal 2027 Report (35 Pages) - ${titleSafe}</title>
-${styleTags}
-<style>
-  body { background: #EDE3D4; margin: 0; padding: 24px 0; }
-  @media print {
-    body { background: #ffffff !important; padding: 0 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-    .varshphal-page { box-shadow: none !important; border: none !important; margin: 0 !important; break-inside: avoid; }
-    .varshphal-page-break { break-after: page; page-break-after: always; }
-  }
-</style>
-</head>
-<body>
-${rootNode.outerHTML}
-</body>
-</html>`;
-
-    const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    const safeName = generatedReport.fullName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    link.href = url;
-    link.download = `acharya-ganesh-${safeName}-varshphal-2027-35pages.html`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   return (
@@ -796,25 +795,35 @@ ${rootNode.outerHTML}
                   <div className="flex flex-wrap items-center gap-3 pt-1">
                     <button
                       type="button"
-                      onClick={handlePrintPdfReport}
-                      className="px-6 py-3 rounded-full bg-gradient-to-r from-[#8E350B] via-[#A94412] to-[#8E350B] hover:brightness-110 text-white text-sm font-bold inline-flex items-center gap-2 shadow-md transition cursor-pointer whitespace-nowrap"
+                      onClick={handleDownloadDirectPdf}
+                      disabled={isGeneratingPdf}
+                      className="px-6 py-3 rounded-full bg-gradient-to-r from-[#8E350B] via-[#A94412] to-[#8E350B] hover:brightness-110 disabled:opacity-75 text-white text-sm font-bold inline-flex items-center gap-2 shadow-md transition cursor-pointer whitespace-nowrap"
                     >
-                      <Printer className="w-4 h-4" />
-                      <span>Download / Save 35-Page PDF</span>
+                      {isGeneratingPdf ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Download className="w-4 h-4" />
+                      )}
+                      <span>
+                        {isGeneratingPdf ? 'Preparing 35-Page PDF...' : 'Download 35-Page PDF'}
+                      </span>
                     </button>
 
                     <button
                       type="button"
-                      onClick={handleDownloadStandaloneHtml}
+                      onClick={handlePrintPdfReport}
                       className="px-5 py-3 rounded-full border border-[#CFA053] bg-[#FAF2E2] hover:bg-[#F3E2BA] text-[#4A1216] text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition cursor-pointer whitespace-nowrap"
                     >
-                      <Download className="w-4 h-4" />
-                      <span>Download 35-Page HTML</span>
+                      <Printer className="w-4 h-4" />
+                      <span>Print Copy</span>
                     </button>
 
                     <button
                       type="button"
-                      onClick={() => setGeneratedReport(null)}
+                      onClick={() => {
+                        setGeneratedReport(null);
+                        setGeneratedPdfBlob(null);
+                      }}
                       className="px-4 py-3 text-xs font-semibold text-[#6B4A2D] hover:text-[#3D0C0F] inline-flex items-center gap-1.5 transition cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
@@ -826,10 +835,10 @@ ${rootNode.outerHTML}
                 <form onSubmit={handleGenerateReport} className="space-y-5" noValidate>
                   <div className="space-y-1">
                     <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#3D0C0F]">
-                      Get Your Complete Report PDF
+                      Get Your 35-Page Varshphal PDF
                     </h2>
                     <p className="text-xs sm:text-sm text-[#5A4230]">
-                      Enter your birth details once to generate your complete 5-area astrology PDF.
+                      Enter your birth details once to generate your complete 35-page Varshphal 2027 PDF.
                     </p>
                   </div>
 
@@ -1015,19 +1024,24 @@ ${rootNode.outerHTML}
               <div className="flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
-                  onClick={handlePrintPdfReport}
-                  className="px-4 py-2 rounded-lg bg-[#E59E36] hover:bg-[#EDA943] text-[#27120C] text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
+                  onClick={handleDownloadDirectPdf}
+                  disabled={isGeneratingPdf}
+                  className="px-4 py-2 rounded-lg bg-[#E59E36] hover:bg-[#EDA943] disabled:opacity-75 text-[#27120C] text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
                 >
-                  <Printer className="w-3.5 h-3.5" />
-                  <span>Save 35-Page PDF</span>
+                  {isGeneratingPdf ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Download className="w-3.5 h-3.5" />
+                  )}
+                  <span>{isGeneratingPdf ? 'Building PDF...' : 'Download 35-Page PDF'}</span>
                 </button>
                 <button
                   type="button"
-                  onClick={handleDownloadStandaloneHtml}
+                  onClick={handlePrintPdfReport}
                   className="px-3.5 py-2 rounded-lg border border-[#7A493A] bg-[#361510] hover:bg-[#491D16] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
                 >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Download HTML</span>
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>Print Copy</span>
                 </button>
               </div>
             </div>

@@ -195,6 +195,28 @@ export function formatDegMin(deg: number): string {
   return `${String(d).padStart(2, '0')}° ${String(m).padStart(2, '0')}′`;
 }
 
+export function formatCombinedCautionDates(
+  ashtamaFormatted: string,
+  dualFormatted: string | null
+): string {
+  const tokens: string[] = [];
+  for (const part of [ashtamaFormatted, dualFormatted]) {
+    if (!part) continue;
+    for (const raw of part.split(',')) {
+      const cleaned = raw.trim();
+      if (!cleaned || cleaned === 'None' || cleaned === '—') continue;
+      tokens.push(cleaned);
+    }
+  }
+  if (tokens.length === 0) return 'None';
+  tokens.sort((a, b) => {
+    const aStart = parseInt(a.split(/[–-]/)[0], 10) || 0;
+    const bStart = parseInt(b.split(/[–-]/)[0], 10) || 0;
+    return aStart - bStart;
+  });
+  return tokens.join(', ');
+}
+
 function toJulianDay(year: number, month: number, dayFraction: number): number {
   let y = year;
   let m = month;

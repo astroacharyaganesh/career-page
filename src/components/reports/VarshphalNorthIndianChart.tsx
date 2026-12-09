@@ -21,27 +21,27 @@ const HOUSE_ANCHORS: HouseAnchor[] = [
   // H1: top center diamond (shaded #EFE0DC)
   { house: 1, signX: 120, signY: 50, planetX: 120, planetY: 70 },
   // H2: top-left triangle
-  { house: 2, signX: 61, signY: 20, planetX: 61, planetY: 36 },
+  { house: 2, signX: 61, signY: 16, planetX: 61, planetY: 29 },
   // H3: left-upper triangle
-  { house: 3, signX: 22, signY: 54, planetX: 24, planetY: 72 },
+  { house: 3, signX: 22, signY: 52, planetX: 23, planetY: 67 },
   // H4: left center diamond
   { house: 4, signX: 61, signY: 112, planetX: 61, planetY: 132 },
   // H5: left-lower triangle
-  { house: 5, signX: 22, signY: 174, planetX: 24, planetY: 192 },
+  { house: 5, signX: 22, signY: 170, planetX: 23, planetY: 185 },
   // H6: bottom-left triangle
-  { house: 6, signX: 61, signY: 204, planetX: 61, planetY: 221 },
+  { house: 6, signX: 61, signY: 202, planetX: 61, planetY: 217 },
   // H7: bottom center diamond
   { house: 7, signX: 120, signY: 169, planetX: 120, planetY: 189 },
   // H8: bottom-right triangle
-  { house: 8, signX: 179, signY: 204, planetX: 179, planetY: 221 },
+  { house: 8, signX: 179, signY: 202, planetX: 179, planetY: 217 },
   // H9: right-lower triangle
-  { house: 9, signX: 218, signY: 174, planetX: 216, planetY: 192 },
+  { house: 9, signX: 218, signY: 170, planetX: 217, planetY: 185 },
   // H10: right center diamond
   { house: 10, signX: 179, signY: 112, planetX: 179, planetY: 132 },
   // H11: right-upper triangle
-  { house: 11, signX: 218, signY: 54, planetX: 216, planetY: 72 },
+  { house: 11, signX: 218, signY: 52, planetX: 217, planetY: 67 },
   // H12: top-right triangle
-  { house: 12, signX: 179, signY: 20, planetX: 179, planetY: 36 }
+  { house: 12, signX: 179, signY: 16, planetX: 179, planetY: 29 }
 ];
 
 function splitTokensIntoLines(tokens: string[], maxPerLine: number): string[] {
@@ -123,9 +123,15 @@ export const VarshphalNorthIndianChart: React.FC<VarshphalNorthIndianChartProps>
         {HOUSE_ANCHORS.map((anchor) => {
           const signNumber = ((ascRashiIndex + anchor.house - 1) % 12) + 1;
           const tokens = planetsByHouse[anchor.house];
+          const isOuterTriangle =
+            anchor.house !== 1 && anchor.house !== 4 && anchor.house !== 7 && anchor.house !== 10;
           const isNarrowSideTriangle =
             anchor.house === 3 || anchor.house === 5 || anchor.house === 9 || anchor.house === 11;
-          const lines = splitTokensIntoLines(tokens, isNarrowSideTriangle ? 2 : 4);
+          const isTopBottomTriangle =
+            anchor.house === 2 || anchor.house === 6 || anchor.house === 8 || anchor.house === 12;
+          const maxPerLine = isNarrowSideTriangle ? 2 : isTopBottomTriangle ? 3 : 4;
+          const lines = splitTokensIntoLines(tokens, maxPerLine);
+          const lineStep = isOuterTriangle ? 10 : 12;
 
           return (
             <g key={anchor.house}>
@@ -133,7 +139,7 @@ export const VarshphalNorthIndianChart: React.FC<VarshphalNorthIndianChartProps>
                 x={anchor.signX}
                 y={anchor.signY}
                 textAnchor="middle"
-                fontSize="10"
+                fontSize={isOuterTriangle ? '9.2' : '10'}
                 fontWeight="500"
                 fill="#7C2D22"
                 fontFamily="system-ui, -apple-system, sans-serif"
@@ -145,9 +151,9 @@ export const VarshphalNorthIndianChart: React.FC<VarshphalNorthIndianChartProps>
                 <text
                   key={idx}
                   x={anchor.planetX}
-                  y={anchor.planetY + idx * 12}
+                  y={anchor.planetY + idx * lineStep}
                   textAnchor="middle"
-                  fontSize="10.5"
+                  fontSize={isOuterTriangle ? '9.2' : '10.5'}
                   fontWeight="600"
                   fill="#27120C"
                   fontFamily="system-ui, -apple-system, sans-serif"

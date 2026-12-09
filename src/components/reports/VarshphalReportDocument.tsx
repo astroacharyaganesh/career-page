@@ -1,5 +1,10 @@
 import React from 'react';
-import { formatOrdinal, type RatingCode, type VarshphalReportData } from '../../data/varshphalEngine';
+import {
+  formatCombinedCautionDates,
+  formatOrdinal,
+  type RatingCode,
+  type VarshphalReportData
+} from '../../data/varshphalEngine';
 import { CHANDRA_GOCHAR_2027, RASHI_NAMES_ENGLISH } from '../../data/varshphalTransits2027';
 import { VarshphalNorthIndianChart } from './VarshphalNorthIndianChart';
 
@@ -557,9 +562,10 @@ export const VarshphalReportDocument: React.FC<VarshphalReportDocumentProps> = (
           </thead>
           <tbody>
             {report.monthlyReadings.map((m, idx) => {
-              const cautionCombined = m.cautionDualFormatted
-                ? `${m.cautionAshtamaFormatted}, ${m.cautionDualFormatted}`
-                : m.cautionAshtamaFormatted;
+              const cautionCombined = formatCombinedCautionDates(
+                m.cautionAshtamaFormatted,
+                m.cautionDualFormatted
+              );
               return (
                 <tr key={m.monthIndex} className={idx % 2 === 1 ? 'bg-[#FAF1E2]' : 'bg-[#FFFDF9]'}>
                   <td className="py-2.5 px-3.5 font-semibold text-[#27120C]">
