@@ -1,5 +1,6 @@
 import React from 'react';
 import type { NatalPlacementRow } from '../../data/varshphalEngine';
+import type { PlanetAbbr } from '../../data/varshphalLocales';
 
 interface VarshphalNorthIndianChartProps {
   ascRashiIndex: number; // 0 = Aries .. 11 = Pisces
@@ -7,6 +8,8 @@ interface VarshphalNorthIndianChartProps {
   chartType: 'D1' | 'D9';
   eyebrow: string;
   title: string;
+  planetAbbrs?: Record<PlanetAbbr, string>;
+  fontFamily?: string;
 }
 
 interface HouseAnchor {
@@ -60,21 +63,29 @@ export const VarshphalNorthIndianChart: React.FC<VarshphalNorthIndianChartProps>
   placements,
   chartType,
   eyebrow,
-  title
+  title,
+  planetAbbrs,
+  fontFamily = 'system-ui, -apple-system, sans-serif'
 }) => {
   const planetsByHouse: Record<number, string[]> = {};
   for (let h = 1; h <= 12; h++) {
     planetsByHouse[h] = [];
   }
 
+  const labelFor = (abbr: PlanetAbbr) => (planetAbbrs ? planetAbbrs[abbr] : abbr);
+
   for (const p of placements) {
     const h = chartType === 'D1' ? p.d1House : p.d9House;
     if (p.abbr !== 'As') {
-      planetsByHouse[h].push(p.abbr);
+      planetsByHouse[h].push(labelFor(p.abbr));
     }
   }
   // Place "As" last in House 1, matching "Ve As" / "Mo Ma Ju As" order
-  planetsByHouse[1].push('As');
+  planetsByHouse[1].push(labelFor('As'));
+
+  const hasWideAbbr = Boolean(
+    planetAbbrs && (Object.values(planetAbbrs) as string[]).some((tok) => tok.length >= 3)
+  );
 
   return (
     <div className="rounded-xl border border-[#E6D7C3] bg-white p-3.5 sm:p-4">
@@ -129,9 +140,24 @@ export const VarshphalNorthIndianChart: React.FC<VarshphalNorthIndianChartProps>
             anchor.house === 3 || anchor.house === 5 || anchor.house === 9 || anchor.house === 11;
           const isTopBottomTriangle =
             anchor.house === 2 || anchor.house === 6 || anchor.house === 8 || anchor.house === 12;
-          const maxPerLine = isNarrowSideTriangle ? 2 : isTopBottomTriangle ? 3 : 4;
+          const maxPerLine = isNarrowSideTriangle
+            ? 2
+            : isTopBottomTriangle
+            ? hasWideAbbr
+              ? 2
+              : 3
+            : hasWideAbbr
+            ? 3
+            : 4;
           const lines = splitTokensIntoLines(tokens, maxPerLine);
           const lineStep = isOuterTriangle ? 10 : 12;
+          const basePlanetFontSize = isOuterTriangle
+            ? hasWideAbbr
+              ? 8.2
+              : 9.2
+            : hasWideAbbr
+            ? 9.4
+            : 10.5;
 
           return (
             <g key={anchor.house}>
@@ -142,7 +168,7 @@ export const VarshphalNorthIndianChart: React.FC<VarshphalNorthIndianChartProps>
                 fontSize={isOuterTriangle ? '9.2' : '10'}
                 fontWeight="500"
                 fill="#7C2D22"
-                fontFamily="system-ui, -apple-system, sans-serif"
+                fontFamily={fontFamily}
               >
                 {signNumber}
               </text>
@@ -153,10 +179,10 @@ export const VarshphalNorthIndianChart: React.FC<VarshphalNorthIndianChartProps>
                   x={anchor.planetX}
                   y={anchor.planetY + idx * lineStep}
                   textAnchor="middle"
-                  fontSize={isOuterTriangle ? '9.2' : '10.5'}
+                  fontSize={String(basePlanetFontSize)}
                   fontWeight="600"
                   fill="#27120C"
-                  fontFamily="system-ui, -apple-system, sans-serif"
+                  fontFamily={fontFamily}
                 >
                   {lineText}
                 </text>

@@ -39,6 +39,10 @@
   .font-serif-display {
     font-family: 'Playfair Display', Georgia, serif;
   }
+
+  #varshphal-print-root[data-vp-lang]:not([data-vp-lang="en"]) .font-serif-display {
+    font-family: var(--vp-serif, 'Playfair Display', Georgia, serif);
+  }
 }
 
 .text-hero {

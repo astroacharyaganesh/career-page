@@ -10,6 +10,7 @@ import {
   Download,
   Heart,
   HeartPulse,
+  Languages,
   Loader2,
   Plane,
   Printer,
@@ -24,6 +25,12 @@ import {
   generateVarshphalReport,
   type VarshphalReportData
 } from '../../data/varshphalEngine';
+import {
+  ensureBrowserLanguageFonts,
+  getLanguageOption,
+  REPORT_LANGUAGE_OPTIONS,
+  type ReportLanguageCode
+} from '../../data/varshphalLocales';
 import { generateVarshphalPdfBlob } from '../../data/varshphalPdfGenerator';
 import { VarshphalReportDocument } from '../reports/VarshphalReportDocument';
 import heritageDeskBg from '../../assets/images/astrologers_heritage_desk_1796125728301.jpg';
@@ -189,6 +196,7 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
   const [birthDate, setBirthDate] = useState('');
   const [birthTime, setBirthTime] = useState('');
   const [birthPlace, setBirthPlace] = useState('');
+  const [reportLanguage, setReportLanguage] = useState<ReportLanguageCode>('en');
   const [errorMsg, setErrorMsg] = useState('');
   const [isSimulatingPayment, setIsSimulatingPayment] = useState(false);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
@@ -204,6 +212,26 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
     window.setTimeout(() => {
       fullNameInputRef.current?.focus();
     }, 350);
+  };
+
+  const handleLanguageChange = (nextLang: ReportLanguageCode) => {
+    setReportLanguage(nextLang);
+    if (nextLang !== 'en') {
+      void ensureBrowserLanguageFonts(nextLang);
+    }
+    if (generatedReport) {
+      const updated = generateVarshphalReport({
+        fullName: generatedReport.fullName,
+        email: generatedReport.email,
+        phone: generatedReport.phone,
+        birthDate: generatedReport.birthDateIso,
+        birthTime: generatedReport.birthTimeRaw,
+        birthPlace: birthPlace.trim() || generatedReport.birthPlaceDisplay,
+        language: nextLang
+      });
+      setGeneratedReport(updated);
+      setGeneratedPdfBlob(null);
+    }
   };
 
   const handleGenerateReport = (e: React.FormEvent) => {
@@ -240,6 +268,9 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
 
     setErrorMsg('');
     setIsSimulatingPayment(true);
+    if (reportLanguage !== 'en') {
+      void ensureBrowserLanguageFonts(reportLanguage);
+    }
 
     // Simulated trial payment flow (no actual money deduction — developer trial demonstration)
     window.setTimeout(async () => {
@@ -249,7 +280,8 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
         phone: phone.trim(),
         birthDate,
         birthTime,
-        birthPlace: trimmedPlace
+        birthPlace: trimmedPlace,
+        language: reportLanguage
       });
 
       setGeneratedReport(reportData);
@@ -259,7 +291,7 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
         setIsGeneratingPdf(true);
         const pdfBlob = await generateVarshphalPdfBlob(reportData);
         setGeneratedPdfBlob(pdfBlob);
-        triggerBlobPdfDownload(pdfBlob, reportData.fullName);
+        triggerBlobPdfDownload(pdfBlob, reportData.fullName, reportData.language);
       } finally {
         setIsGeneratingPdf(false);
       }
@@ -270,13 +302,14 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
     }, 550);
   };
 
-  const triggerBlobPdfDownload = (blob: Blob, name: string) => {
+  const triggerBlobPdfDownload = (blob: Blob, name: string, langCode: ReportLanguageCode) => {
     if (typeof window === 'undefined' || typeof document === 'undefined') return;
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     const safeName = name.trim().replace(/[^a-zA-Z0-9]+/g, '-');
+    const langOpt = getLanguageOption(langCode);
     link.href = url;
-    link.download = `${safeName || 'Varshphal'}-Varshphal-2027-35pages.pdf`;
+    link.download = `${safeName || 'Varshphal'}-Varshphal-2027-${langOpt.fileTag}-35pages.pdf`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -286,14 +319,14 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
   const handleDownloadDirectPdf = async () => {
     if (!generatedReport || isGeneratingPdf) return;
     if (generatedPdfBlob) {
-      triggerBlobPdfDownload(generatedPdfBlob, generatedReport.fullName);
+      triggerBlobPdfDownload(generatedPdfBlob, generatedReport.fullName, generatedReport.language);
       return;
     }
     try {
       setIsGeneratingPdf(true);
       const pdfBlob = await generateVarshphalPdfBlob(generatedReport);
       setGeneratedPdfBlob(pdfBlob);
-      triggerBlobPdfDownload(pdfBlob, generatedReport.fullName);
+      triggerBlobPdfDownload(pdfBlob, generatedReport.fullName, generatedReport.language);
     } finally {
       setIsGeneratingPdf(false);
     }
@@ -744,7 +777,9 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
                     </div>
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5 whitespace-nowrap">
                       <CheckCircle2 className="w-4 h-4 text-emerald-700" />
-                      <span>35 / 35 Pages Built</span>
+                      <span>
+                        35 Pages · {getLanguageOption(generatedReport.language).nativeLabel}
+                      </span>
                     </span>
                   </div>
 
@@ -783,6 +818,28 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
                         Lord: {generatedReport.nakshatraLord}
                       </span>
                     </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#FAF2E2]/70 border border-[#EAD7B7] px-4 py-2.5">
+                    <label
+                      htmlFor="result-report-language"
+                      className="inline-flex items-center gap-2 text-xs font-bold text-[#3D0C0F]"
+                    >
+                      <Languages className="w-4 h-4 text-[#8E350B]" aria-hidden="true" />
+                      <span>PDF Language:</span>
+                    </label>
+                    <select
+                      id="result-report-language"
+                      value={generatedReport.language}
+                      onChange={(e) => handleLanguageChange(e.target.value as ReportLanguageCode)}
+                      className="rounded-lg border border-[#DEC69E] bg-[#FFFDF9] px-3 py-1.5 text-xs font-semibold text-[#2B1910] focus:border-[#8E350B] focus:outline-none cursor-pointer"
+                    >
+                      {REPORT_LANGUAGE_OPTIONS.map((opt) => (
+                        <option key={opt.code} value={opt.code}>
+                          {opt.dropdownLabel}
+                        </option>
+                      ))}
+                    </select>
                   </div>
 
                   <p className="text-xs sm:text-[13px] text-[#4A2E1A] leading-relaxed">
@@ -949,6 +1006,28 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
                         placeholder="City, State"
                         className="w-full rounded-lg border border-[#DEC69E] bg-[#FFFDF9] px-3.5 py-2.5 text-sm text-[#2B1910] placeholder:text-[#9A8A7B] focus:border-[#8E350B] focus:outline-none focus:ring-2 focus:ring-[#8E350B]/15"
                       />
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <label
+                        htmlFor="report-language"
+                        className="flex items-center gap-1.5 text-xs font-bold text-[#3D0C0F] mb-1.5"
+                      >
+                        <Languages className="w-3.5 h-3.5 text-[#8E350B]" aria-hidden="true" />
+                        <span>Report Language (PDF &amp; Preview)</span>
+                      </label>
+                      <select
+                        id="report-language"
+                        value={reportLanguage}
+                        onChange={(e) => handleLanguageChange(e.target.value as ReportLanguageCode)}
+                        className="w-full rounded-lg border border-[#DEC69E] bg-[#FFFDF9] px-3.5 py-2.5 text-sm font-medium text-[#2B1910] focus:border-[#8E350B] focus:outline-none focus:ring-2 focus:ring-[#8E350B]/15 cursor-pointer"
+                      >
+                        {REPORT_LANGUAGE_OPTIONS.map((opt) => (
+                          <option key={opt.code} value={opt.code}>
+                            {opt.dropdownLabel}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                   </div>
 

@@ -7,8 +7,16 @@ import {
   type TransitStay2027
 } from './varshphalTransits2027';
 
+import {
+  formatLocalizedBirthDate,
+  getVarshphalLocale,
+  translateTransitDate,
+  type PlanetKey,
+  type ReportLanguageCode
+} from './varshphalLocales';
+
 export type RatingCode = 'S' | 'P' | 'M' | 'R';
-export type RatingLabel = 'Supportive' | 'Steady' | 'Mixed' | 'Review';
+export type RatingLabel = string;
 
 export type LifeDomainKey =
   | 'Health'
@@ -86,6 +94,7 @@ const GEO_PLACES: GeoPlaceCoord[] = [
 
 export interface NatalPlacementRow {
   point: 'Lagna' | 'Sun' | 'Moon' | 'Mars' | 'Mercury' | 'Jupiter' | 'Venus' | 'Saturn' | 'Rahu' | 'Ketu';
+  pointDisplay: string;
   abbr: 'As' | 'Su' | 'Mo' | 'Ma' | 'Me' | 'Ju' | 'Ve' | 'Sa' | 'Ra' | 'Ke';
   siderealLon: number;
   d1RashiIndex: number; // 0..11
@@ -101,12 +110,15 @@ export interface NatalPlacementRow {
 
 export interface MonthlyDomainReading {
   domain: LifeDomainKey;
+  domainDisplay: string;
   code: RatingCode;
-  label: RatingLabel;
+  label: string;
   text: string;
 }
 
-export interface MonthlyTransitRow extends TransitStay2027 {
+export interface MonthlyTransitRow extends Omit<TransitStay2027, 'planet'> {
+  planetKey: TransitStay2027['planet'];
+  planet: string;
   house: number; // 1..12
   houseFormatted: string; // "01".."12"
 }
@@ -114,7 +126,7 @@ export interface MonthlyTransitRow extends TransitStay2027 {
 export interface MonthlyVarshphalReading {
   monthIndex: number; // 1..12
   monthName: string;
-  shortName: string; // JAN..DEC
+  shortName: string;
   subtitle: string;
   highlightSummary: string;
   readings: MonthlyDomainReading[];
@@ -128,7 +140,7 @@ export interface MonthlyVarshphalReading {
 }
 
 export interface MajorShiftRow {
-  planet: 'Jupiter' | 'Saturn';
+  planet: string;
   rashiEntered: string;
   d1House: number;
   d1HouseOrdinal: string;
@@ -137,6 +149,7 @@ export interface MajorShiftRow {
 }
 
 export interface VarshphalReportData {
+  language: ReportLanguageCode;
   fullName: string;
   firstNameUpper: string;
   email: string;
@@ -157,7 +170,7 @@ export interface VarshphalReportData {
   placements: NatalPlacementRow[];
   d9BoundaryNote: string;
   yearGlanceThemes: string;
-  yearGlanceCards: Array<{ title: LifeDomainKey; text: string }>;
+  yearGlanceCards: Array<{ key: LifeDomainKey; title: string; text: string }>;
   timingMapSummaries: Array<{ title: string; text: string }>;
   monthlyReadings: MonthlyVarshphalReading[];
   majorShifts: MajorShiftRow[];
@@ -197,18 +210,19 @@ export function formatDegMin(deg: number): string {
 
 export function formatCombinedCautionDates(
   ashtamaFormatted: string,
-  dualFormatted: string | null
+  dualFormatted: string | null,
+  noneLabel = 'None'
 ): string {
   const tokens: string[] = [];
   for (const part of [ashtamaFormatted, dualFormatted]) {
     if (!part) continue;
     for (const raw of part.split(',')) {
       const cleaned = raw.trim();
-      if (!cleaned || cleaned === 'None' || cleaned === '—') continue;
+      if (!cleaned || cleaned === 'None' || cleaned === '—' || cleaned === noneLabel) continue;
       tokens.push(cleaned);
     }
   }
-  if (tokens.length === 0) return 'None';
+  if (tokens.length === 0) return noneLabel;
   tokens.sort((a, b) => {
     const aStart = parseInt(a.split(/[–-]/)[0], 10) || 0;
     const bStart = parseInt(b.split(/[–-]/)[0], 10) || 0;
@@ -446,25 +460,48 @@ function getHouseNumber(targetRashi: number, ascRashi: number): number {
   return ((targetRashi - ascRashi + 12) % 12) + 1;
 }
 
-function buildD9BoundaryNote(lagnaSiderealLon: number, lagnaD9RashiIndex: number): string {
+function buildD9BoundaryNote(
+  lagnaSiderealLon: number,
+  lagnaD9RashiIndex: number,
+  lang: ReportLanguageCode
+): string {
+  const locale = getVarshphalLocale(lang);
   const navSpan = 30 / 9; // 3.3333°
   const degInSign = lagnaSiderealLon % 30;
   const posInNav = degInSign % navSpan; // 0 .. 3.3333°
   const distToPrev = posInNav;
   const distToNext = navSpan - posInNav;
-  const prevRashi = RASHI_NAMES_ENGLISH[(lagnaD9RashiIndex + 11) % 12];
-  const nextRashi = RASHI_NAMES_ENGLISH[(lagnaD9RashiIndex + 1) % 12];
-  const currRashi = RASHI_NAMES_ENGLISH[lagnaD9RashiIndex];
+  const prevRashi = locale.rashis[(lagnaD9RashiIndex + 11) % 12];
+  const nextRashi = locale.rashis[(lagnaD9RashiIndex + 1) % 12];
+  const currRashi = locale.rashis[lagnaD9RashiIndex];
 
   if (distToPrev <= 0.35) {
     const mins = Math.max(1, Math.round(distToPrev * 4));
-    return `Birth time sensitivity: the D9 Lagna is close to the ${prevRashi}–${currRashi} boundary. Going back by roughly ${mins === 1 ? 'a minute' : `${mins} minutes`} can switch the D9 ascendant to ${prevRashi}.`;
+    return locale.templates.page2BirthTimeSensitivity(
+      'back',
+      prevRashi,
+      currRashi,
+      mins,
+      Math.round(posInNav * 60)
+    );
   }
   if (distToNext <= 0.35) {
     const mins = Math.max(1, Math.round(distToNext * 4));
-    return `Birth time sensitivity: the D9 Lagna is close to the ${currRashi}–${nextRashi} boundary. Moving forward by roughly ${mins === 1 ? 'a minute' : `${mins} minutes`} can switch the D9 ascendant to ${nextRashi}.`;
+    return locale.templates.page2BirthTimeSensitivity(
+      'forward',
+      currRashi,
+      nextRashi,
+      mins,
+      Math.round(posInNav * 60)
+    );
   }
-  return `Birth time note: D9 Lagna rests cleanly in ${currRashi} (${Math.round(posInNav * 60)}′ past the previous Navamsha pada cusp).`;
+  return locale.templates.page2BirthTimeSensitivity(
+    'clean',
+    currRashi,
+    nextRashi,
+    1,
+    Math.round(posInNav * 60)
+  );
 }
 
 /**
@@ -524,8 +561,8 @@ function isCautionChandrabala(transitRashi: number, natalMoonRashi: number): boo
   return h === 4 || h === 8 || h === 12;
 }
 
-function compressDateRanges(days: number[]): string {
-  if (days.length === 0) return 'None this month';
+function compressDateRanges(days: number[], emptyLabel = 'None this month'): string {
+  if (days.length === 0) return emptyLabel;
   const sorted = [...days].sort((a, b) => a - b);
   const parts: string[] = [];
   let start = sorted[0];
@@ -543,8 +580,8 @@ function compressDateRanges(days: number[]): string {
   return parts.join(', ');
 }
 
-function formatDateListSingle(days: number[]): string {
-  if (days.length === 0) return 'None';
+function formatDateListSingle(days: number[], emptyLabel = 'None'): string {
+  if (days.length === 0) return emptyLabel;
   return [...days].sort((a, b) => a - b).join(', ');
 }
 
@@ -632,52 +669,6 @@ function scoreHousesForDomain(
   return { code: 'R', label: 'Review' };
 }
 
-const MONTH_SUBTITLES = [
-  'Put a repeatable work routine in place',
-  'Build a clearer communication plan',
-  'Revise first, then share the work',
-  'Turn professional visibility into useful contacts',
-  'Refine your own direction',
-  'Close loose ends before changing pace',
-  'Build a stronger base for work and study',
-  'Put creative work under realistic deadlines',
-  'Turn study and creative work into a routine',
-  'Manage partnerships and reopen useful contacts',
-  'Shift from reach to depth',
-  'Finish well and plan what to carry forward'
-];
-
-const MONTH_CTA_QUESTIONS = [
-  { title: 'Unsure where to focus at work this month?', sub: 'Bring your work and study priorities to Hanish Bagga.' },
-  { title: 'Need to decide what to commit to in February?', sub: 'Discuss a deadline, course or travel plan before you commit.' },
-  { title: 'Unsure when to present your work?', sub: 'Ask Hanish Bagga about timing for a pitch, application or review.' },
-  { title: 'Need help deciding which opportunity to follow?', sub: 'Review an important career conversation or collaboration.' },
-  { title: 'Considering a career move or a new course?', sub: 'Bring the two options you are weighing to your consultation.' },
-  { title: 'Juggling work, home and travel plans?', sub: 'Ask how the June changes relate to your priorities.' },
-  { title: 'Making a study, work or vehicle decision?', sub: 'Bring the decision and your preferred timeline to your session.' },
-  { title: 'Overloaded with deadlines or travel plans?', sub: 'Discuss which commitments you can prioritise this month.' },
-  { title: 'Trying to balance work and exam preparation?', sub: 'Discuss a schedule for the deadlines that matter most.' },
-  { title: 'Facing a difficult partnership conversation?', sub: 'Talk through the situation and your timing with Hanish Bagga.' },
-  { title: 'Wondering when to start a course or project?', sub: 'Review your plans against the late-November changes.' },
-  { title: 'Planning a year-end decision or longer trip?', sub: 'Review your options before finalising your plans.' }
-];
-
-const SHORT_MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-const FULL_MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December'
-];
-
 function format12HourTime(time24: string): string {
   const parts = time24.split(':').map(Number);
   if (parts.length !== 2 || Number.isNaN(parts[0]) || Number.isNaN(parts[1])) {
@@ -689,12 +680,6 @@ function format12HourTime(time24: string): string {
   return `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${suffix}`;
 }
 
-function formatBirthDateHuman(isoDate: string): string {
-  const [y, m, d] = isoDate.split('-').map(Number);
-  if (!y || !m || !d) return isoDate;
-  return `${d} ${FULL_MONTHS[m - 1] || ''} ${y}`;
-}
-
 export function generateVarshphalReport(input: {
   fullName: string;
   email: string;
@@ -702,7 +687,10 @@ export function generateVarshphalReport(input: {
   birthDate: string; // YYYY-MM-DD
   birthTime: string; // HH:MM
   birthPlace: string;
+  language?: ReportLanguageCode;
 }): VarshphalReportData {
+  const language: ReportLanguageCode = input.language ?? 'en';
+  const locale = getVarshphalLocale(language);
   const place = resolveBirthPlace(input.birthPlace);
   const [year, month, day] = input.birthDate.split('-').map(Number);
   let hour = 12;
@@ -758,15 +746,16 @@ export function generateVarshphalReport(input: {
     const d9Idx = getD9RashiIndex(item.lon);
     return {
       point: item.point,
+      pointDisplay: locale.planets[item.point],
       abbr: item.abbr,
       siderealLon: item.lon,
       d1RashiIndex: d1Idx,
-      d1Rashi: RASHI_NAMES_ENGLISH[d1Idx],
+      d1Rashi: locale.rashis[d1Idx],
       d1RashiVedic: RASHI_NAMES_VEDIC[d1Idx],
       d1DegreeFormatted: formatDegMin(item.lon % 30),
       d1House: getHouseNumber(d1Idx, ascRashiIndex),
       d9RashiIndex: d9Idx,
-      d9Rashi: RASHI_NAMES_ENGLISH[d9Idx],
+      d9Rashi: locale.rashis[d9Idx],
       d9RashiVedic: RASHI_NAMES_VEDIC[d9Idx],
       d9House: getHouseNumber(d9Idx, ascD9RashiIndex)
     };
@@ -777,6 +766,8 @@ export function generateVarshphalReport(input: {
   const mercuryRow = placements[4];
   const nakIndex = Math.floor(moonSid / (360 / 27)) % 27;
   const nakInfo = NAKSHATRA_DETAILS[nakIndex] || NAKSHATRA_DETAILS[0];
+  const nakNameLocalized = locale.nakshatras[nakIndex] || nakInfo.name;
+  const nakLordLocalized = locale.planets[(nakInfo.lord as PlanetKey) || 'Mars'] || nakInfo.lord;
   const pada = moonCalc?.pada ?? 1;
 
   // Compute key 2027 house placements relative to user's D1 Lagna
@@ -786,11 +777,12 @@ export function generateVarshphalReport(input: {
   const satPiscesH = getHouseNumber(11, ascRashiIndex); // Pisces
   const satAriesH = getHouseNumber(0, ascRashiIndex); // Aries
   const marsScorpioH = getHouseNumber(7, ascRashiIndex); // Scorpio
-  const marsSagH = getHouseNumber(8, ascRashiIndex); // Sagittarius
   const rahuTransitHouse = getHouseNumber(9, ascRashiIndex); // Capricorn
   const ketuTransitHouse = getHouseNumber(3, ascRashiIndex); // Cancer
 
-  const monthlyReadings: MonthlyVarshphalReading[] = FULL_MONTHS.map((monthName, idx) => {
+  const ord = (houseNum: number) => locale.ordinal(houseNum);
+
+  const monthlyReadings: MonthlyVarshphalReading[] = locale.months.map((monthName, idx) => {
     const monthIndex = idx + 1;
 
     // Active transits in this month
@@ -798,16 +790,23 @@ export function generateVarshphalReport(input: {
       t.monthsActive.includes(monthIndex)
     ).map((t) => {
       const h = getHouseNumber(t.rashiIndex, ascRashiIndex);
+      const nextIdx = RASHI_NAMES_ENGLISH.indexOf(t.nextRashi as (typeof RASHI_NAMES_ENGLISH)[number]);
       return {
         ...t,
+        planetKey: t.planet,
+        planet: locale.planets[t.planet],
+        rashi: locale.rashis[t.rashiIndex],
+        nextRashi: nextIdx >= 0 ? locale.rashis[nextIdx] : t.nextRashi,
+        entered: translateTransitDate(t.entered, language),
+        exits: translateTransitDate(t.exits, language),
         house: h,
         houseFormatted: String(h).padStart(2, '0')
       };
     });
 
     // Helper to get primary transit house during mid-month
-    const getMidMonthHouse = (planet: TransitStay2027['planet']) => {
-      const matches = monthTransits.filter((t) => t.planet === planet);
+    const getMidMonthHouse = (planetKey: TransitStay2027['planet']) => {
+      const matches = monthTransits.filter((t) => t.planetKey === planetKey);
       return matches[matches.length - 1]?.house ?? 1;
     };
 
@@ -830,13 +829,11 @@ export function generateVarshphalReport(input: {
       const n09 = getMoonNakshatraAtIst(2027, monthIndex, d, 9, 0);
       const n18 = getMoonNakshatraAtIst(2027, monthIndex, d, 18, 0);
 
-      // Ashtama Chandra throughout 09:00–18:00 IST
       if (isAshtamaChandra(r09, moonRow.d1RashiIndex) && isAshtamaChandra(r18, moonRow.d1RashiIndex)) {
         ashtamaDays.push(d);
         continue;
       }
 
-      // Caution on both lunar checks throughout 09:00–18:00 IST
       const badCh09 = isCautionChandrabala(r09, moonRow.d1RashiIndex);
       const badCh18 = isCautionChandrabala(r18, moonRow.d1RashiIndex);
       const badTa09 = isCautionTara(n09, nakIndex);
@@ -846,7 +843,6 @@ export function generateVarshphalReport(input: {
         continue;
       }
 
-      // Favourable: both Chandrabala AND Tarabala hold throughout 09:00–18:00 IST
       if (
         isFavourableChandrabala(r09, moonRow.d1RashiIndex) &&
         isFavourableChandrabala(r18, moonRow.d1RashiIndex) &&
@@ -865,97 +861,66 @@ export function generateVarshphalReport(input: {
     const vehScore = scoreHousesForDomain('Vehicle Purchase', jupH, satH, marsH, venH, merH, sunH);
 
     const lagnaRashiName = lagnaRow.d1Rashi;
-    const highlightSummary = (() => {
-      switch (monthIndex) {
-        case 1:
-          return `Saturn stays in your ${formatOrdinal(satPiscesH)} house. Jupiter shifts from your ${formatOrdinal(jupJunToNovH)} to your ${formatOrdinal(jupJanToJunH)} on 25 January, moving your focus toward steady preparation and daily skill-building.`;
-        case 2:
-          return `Jupiter works through your ${formatOrdinal(jupJanToJunH)} house all month. Mercury moves back from your ${formatOrdinal(getHouseNumber(10, ascRashiIndex))} to your ${formatOrdinal(getHouseNumber(9, ascRashiIndex))} on 24 February.`;
-        case 3:
-          return `Mars enters your ${formatOrdinal(getHouseNumber(3, ascRashiIndex))} house on 9 March. Mercury reaches your ${formatOrdinal(getHouseNumber(10, ascRashiIndex))} on 12 March and Venus follows on 21 March.`;
-        case 4:
-          return `Venus enters your ${formatOrdinal(getHouseNumber(11, ascRashiIndex))} house on 15 April. Mercury reaches your ${formatOrdinal(getHouseNumber(12, ascRashiIndex))} on 22 April and Mars shifts on 26 April.`;
-        case 5:
-          return `Mercury enters your ${formatOrdinal(getHouseNumber(1, ascRashiIndex))} house on 6 May and your ${formatOrdinal(getHouseNumber(2, ascRashiIndex))} on 23 May. The Sun enters your ${formatOrdinal(getHouseNumber(1, ascRashiIndex))} on 15 May.`;
-        case 6:
-          return `Saturn enters your ${formatOrdinal(satAriesH)} house on 3 June. Jupiter enters your ${formatOrdinal(jupJunToNovH)} on 26 June, bringing attention to your base and work setup.`;
-        case 7:
-          return `Jupiter stays in your ${formatOrdinal(jupJunToNovH)} house, while Mars enters your ${formatOrdinal(getHouseNumber(5, ascRashiIndex))} on 5 July. Use the month to build a steady base for practice and focused output.`;
-        case 8:
-          return `Mercury enters your ${formatOrdinal(getHouseNumber(4, ascRashiIndex))} house on 14 August. Mars shifts from your ${formatOrdinal(getHouseNumber(5, ascRashiIndex))} to your ${formatOrdinal(getHouseNumber(6, ascRashiIndex))} on 24 August.`;
-        case 9:
-          return `Venus enters your ${formatOrdinal(getHouseNumber(5, ascRashiIndex))} house on 9 September. Mercury moves from your ${formatOrdinal(getHouseNumber(5, ascRashiIndex))} to your ${formatOrdinal(getHouseNumber(6, ascRashiIndex))} on 21 September.`;
-        case 10:
-          return `Mars enters your ${formatOrdinal(marsScorpioH)} house on 8 October. Saturn returns to your ${formatOrdinal(satPiscesH)} on 20 October and Mercury revisits your ${formatOrdinal(getHouseNumber(5, ascRashiIndex))} on 21 October.`;
-        case 11:
-          return `Saturn is settled in your ${formatOrdinal(satPiscesH)} house. Jupiter enters your ${formatOrdinal(jupNovOnwardH)} house on 26 November, bringing deeper focus to growth and planning.`;
-        default:
-          return `Jupiter remains in your ${formatOrdinal(jupNovOnwardH)} and Saturn in your ${formatOrdinal(satPiscesH)} house. Mars reaches your ${formatOrdinal(getHouseNumber(9, ascRashiIndex))} house on 27 December.`;
-      }
-    })();
+    const highlightSummary = locale.templates.monthHighlight(monthIndex, {
+      satPiscesH: ord(satPiscesH),
+      satAriesH: ord(satAriesH),
+      jup1H: ord(jupJanToJunH),
+      jup2H: ord(jupJunToNovH),
+      jup3H: ord(jupNovOnwardH),
+      marsScorpioH: ord(marsScorpioH),
+      h: (rashiIdx) => ord(getHouseNumber(rashiIdx, ascRashiIndex))
+    });
 
-    const readings: MonthlyDomainReading[] = [
-      {
-        domain: 'Health',
-        ...healthScore,
-        text:
-          healthScore.code === 'M' || healthScore.code === 'R'
-            ? `Saturn in your ${formatOrdinal(satH)} and Mars crossing your ${formatOrdinal(marsH)} call for protected rest and unhurried meal schedules.`
-            : `Keep sleep, meal timings and workload sustainable through ${monthName}; adjust pace before deadlines cluster.`
-      },
-      {
-        domain: 'Relationships',
-        ...relScore,
-        text:
-          relScore.code === 'R'
-            ? `Mars in your ${formatOrdinal(marsH)} intensifies direct dialogue. Clarify shared expectations calmly rather than reacting quickly.`
-            : `Venus transiting your ${formatOrdinal(venH)} house shapes conversations around ${lagnaRashiName} priorities—stay transparent on commitments.`
-      },
-      {
-        domain: 'Career',
-        ...carScore,
-        text:
-          carScore.code === 'S'
-            ? `Strong momentum from your ${formatOrdinal(carScore ? merH : 10)} and ${formatOrdinal(jupH)} houses supports presenting finished deliverables and securing clear feedback.`
-            : `Use Saturn in your ${formatOrdinal(satH)} house to tighten deliverables, verify briefs and align timelines in writing.`
-      },
-      {
-        domain: 'Education',
-        ...eduScore,
-        text:
-          eduScore.code === 'S'
-            ? `Jupiter and Mercury across your ${formatOrdinal(jupH)} and ${formatOrdinal(merH)} houses support structured study, practical casework and repeatable progress.`
-            : `Focus on steady revision of core material in early ${monthName}, leaving buffer time for practical self-testing.`
-      },
-      {
-        domain: 'Travel',
-        ...travScore,
-        text: `Transit movement through your ${formatOrdinal(marsH)} and ${formatOrdinal(sunH)} houses favours deliberate itineraries—confirm routes, refunds and dates upfront.`
-      },
-      {
-        domain: 'Vehicle Purchase',
-        ...vehScore,
-        text:
-          vehScore.code === 'S'
-            ? `Jupiter from your ${formatOrdinal(jupH)} supports practical evaluation; inspect service history, paperwork and total on-road cost before booking.`
-            : `Compare models, dealer quotes and warranty terms side by side rather than rushing a deposit in ${monthName}.`
-      }
+    const domainCtx = {
+      monthName,
+      lagna: lagnaRashiName,
+      jupH: ord(jupH),
+      satH: ord(satH),
+      marsH: ord(marsH),
+      venH: ord(venH),
+      merH: ord(merH),
+      sunH: ord(sunH)
+    };
+
+    const domainEntries: Array<{ domain: LifeDomainKey; score: { code: RatingCode } }> = [
+      { domain: 'Health', score: healthScore },
+      { domain: 'Relationships', score: relScore },
+      { domain: 'Career', score: carScore },
+      { domain: 'Education', score: eduScore },
+      { domain: 'Travel', score: travScore },
+      { domain: 'Vehicle Purchase', score: vehScore }
     ];
 
-    const whatThisMeansForYou = `Anchor ${monthName} around steady routines for your ${lagnaRashiName} Lagna while timing major talks or launches on favourable Chandrabala dates (${favDays.slice(0, 3).join(', ') || 'late month'}).`;
+    const readings: MonthlyDomainReading[] = domainEntries.map(({ domain, score }) => ({
+      domain,
+      domainDisplay: locale.domains[domain],
+      code: score.code,
+      label: locale.ratings[score.code],
+      text: locale.templates.domainReadingText(domain, score.code, domainCtx)
+    }));
+
+    const favShort = favDays.slice(0, 3).join(', ') || locale.ui.lateMonthWord;
+    const whatThisMeansForYou = locale.templates.whatThisMeansForYou(
+      monthName,
+      lagnaRashiName,
+      favShort
+    );
 
     return {
       monthIndex,
       monthName,
-      shortName: SHORT_MONTHS[idx],
-      subtitle: MONTH_SUBTITLES[idx],
+      shortName: locale.shortMonths[idx],
+      subtitle: locale.templates.monthSubtitles[idx],
       highlightSummary,
       readings,
-      ctaPromptTitle: MONTH_CTA_QUESTIONS[idx].title,
-      ctaPromptSub: MONTH_CTA_QUESTIONS[idx].sub,
-      favourableDatesFormatted: formatDateListSingle(favDays),
-      cautionAshtamaFormatted: compressDateRanges(ashtamaDays),
-      cautionDualFormatted: dualCautionDays.length > 0 ? compressDateRanges(dualCautionDays) : null,
+      ctaPromptTitle: locale.templates.monthCtaQuestions[idx].title,
+      ctaPromptSub: locale.templates.monthCtaQuestions[idx].sub,
+      favourableDatesFormatted: formatDateListSingle(favDays, locale.ui.noneWord),
+      cautionAshtamaFormatted: compressDateRanges(ashtamaDays, locale.ui.noneThisMonth),
+      cautionDualFormatted:
+        dualCautionDays.length > 0
+          ? compressDateRanges(dualCautionDays, locale.ui.noneThisMonth)
+          : null,
       transits: monthTransits,
       whatThisMeansForYou
     };
@@ -963,102 +928,106 @@ export function generateVarshphalReport(input: {
 
   const majorShifts: MajorShiftRow[] = [
     {
-      planet: 'Jupiter',
-      rashiEntered: 'Cancer',
+      planet: locale.planets.Jupiter,
+      rashiEntered: locale.rashis[3],
       d1House: jupJanToJunH,
-      d1HouseOrdinal: formatOrdinal(jupJanToJunH),
-      dateIst: '25 Jan, 00:52',
-      focus: 'Skills, daily effort & practical refinement'
+      d1HouseOrdinal: ord(jupJanToJunH),
+      dateIst: translateTransitDate('25 Jan, 00:52', language),
+      focus: locale.templates.majorShiftFocuses[0]
     },
     {
-      planet: 'Saturn',
-      rashiEntered: 'Aries',
+      planet: locale.planets.Saturn,
+      rashiEntered: locale.rashis[0],
       d1House: satAriesH,
-      d1HouseOrdinal: formatOrdinal(satAriesH),
-      dateIst: '03 Jun, 06:23',
-      focus: 'Long-range structuring & disciplined pacing'
+      d1HouseOrdinal: ord(satAriesH),
+      dateIst: translateTransitDate('03 Jun, 06:23', language),
+      focus: locale.templates.majorShiftFocuses[1]
     },
     {
-      planet: 'Jupiter',
-      rashiEntered: 'Leo',
+      planet: locale.planets.Jupiter,
+      rashiEntered: locale.rashis[4],
       d1House: jupJunToNovH,
-      d1HouseOrdinal: formatOrdinal(jupJunToNovH),
-      dateIst: '26 Jun, 05:43',
-      focus: 'Home base, foundations & core stability'
+      d1HouseOrdinal: ord(jupJunToNovH),
+      dateIst: translateTransitDate('26 Jun, 05:43', language),
+      focus: locale.templates.majorShiftFocuses[2]
     },
     {
-      planet: 'Saturn',
-      rashiEntered: 'Pisces',
+      planet: locale.planets.Saturn,
+      rashiEntered: locale.rashis[11],
       d1House: satPiscesH,
-      d1HouseOrdinal: formatOrdinal(satPiscesH),
-      dateIst: '20 Oct, 06:05',
-      focus: 'Consolidation, networks & committed gains'
+      d1HouseOrdinal: ord(satPiscesH),
+      dateIst: translateTransitDate('20 Oct, 06:05', language),
+      focus: locale.templates.majorShiftFocuses[3]
     },
     {
-      planet: 'Jupiter',
-      rashiEntered: 'Virgo',
+      planet: locale.planets.Jupiter,
+      rashiEntered: locale.rashis[5],
       d1House: jupNovOnwardH,
-      d1HouseOrdinal: formatOrdinal(jupNovOnwardH),
-      dateIst: '26 Nov, 19:17',
-      focus: 'Study, creative output & strategic clarity'
+      d1HouseOrdinal: ord(jupNovOnwardH),
+      dateIst: translateTransitDate('26 Nov, 19:17', language),
+      focus: locale.templates.majorShiftFocuses[4]
     }
   ];
 
-  const yearGlanceThemes = `As a ${lagnaRow.d1Rashi} Lagna with ${moonRow.d1Rashi} Moon (${nakInfo.name} Pada ${pada}), focus on ${formatOrdinal(jupJanToJunH)}-house execution until June, strengthen your ${formatOrdinal(jupJunToNovH)}-house foundation from 26 June, and expand your ${formatOrdinal(jupNovOnwardH)}-house initiatives from 26 November.`;
+  const yearGlanceThemes = locale.templates.yearGlanceThemes(
+    lagnaRow.d1Rashi,
+    moonRow.d1Rashi,
+    nakNameLocalized,
+    pada,
+    ord(jupJanToJunH),
+    ord(jupJunToNovH),
+    ord(jupNovOnwardH)
+  );
 
-  const yearGlanceCards: Array<{ title: LifeDomainKey; text: string }> = [
-    {
-      title: 'Health',
-      text: `Keep sleep, hydration and workload balanced—especially between June and October when Saturn visits your ${formatOrdinal(satAriesH)} house.`
-    },
-    {
-      title: 'Relationships',
-      text: `Your ${moonRow.d1Rashi} Moon in the ${formatOrdinal(moonRow.d1House)} sets the emotional tone. Use calm direct dialogue around ${FULL_MONTHS[9]} when Mars activates your ${formatOrdinal(marsScorpioH)} house.`
-    },
-    {
-      title: 'Career',
-      text: `Natal Mercury in your ${formatOrdinal(mercuryRow.d1House)} rewards clear documentation. Build momentum in March–May and follow up with key contacts after 20 October.`
-    },
-    {
-      title: 'Education',
-      text: `Use Jupiter’s ${formatOrdinal(jupJanToJunH)}-house transit in the first half for hands-on practice, then deepen study as Jupiter moves to your ${formatOrdinal(jupNovOnwardH)} on 26 November.`
-    },
-    {
-      title: 'Travel',
-      text: `Plan short purposeful trips from late January through June. Double-check documentation when Rahu crosses your ${formatOrdinal(rahuTransitHouse)} house.`
-    },
-    {
-      title: 'Vehicle Purchase',
-      text: `Evaluate total cost, insurance and service history steadily; Late June onward aligns well with Jupiter energizing your ${formatOrdinal(jupJunToNovH)} house.`
-    }
+  const ygCardMap = locale.templates.yearGlanceCards({
+    lagna: lagnaRow.d1Rashi,
+    moon: moonRow.d1Rashi,
+    moonH: ord(moonRow.d1House),
+    mercuryH: ord(mercuryRow.d1House),
+    satAriesH: ord(satAriesH),
+    marsScorpioH: ord(marsScorpioH),
+    jup1H: ord(jupJanToJunH),
+    jup2H: ord(jupJunToNovH),
+    jup3H: ord(jupNovOnwardH),
+    rahuH: ord(rahuTransitHouse),
+    octName: locale.months[9]
+  });
+
+  const orderedDomains: LifeDomainKey[] = [
+    'Health',
+    'Relationships',
+    'Career',
+    'Education',
+    'Travel',
+    'Vehicle Purchase'
   ];
 
-  const timingMapSummaries = [
-    {
-      title: 'Career and money',
-      text: `Strongest visibility opens when personal planets cross your ${formatOrdinal(getHouseNumber(10, ascRashiIndex))} and ${formatOrdinal(getHouseNumber(11, ascRashiIndex))} houses. Compare full contractual terms before committing and use late October to reconnect.`
-    },
-    {
-      title: 'Relationships and family',
-      text: `Your ${moonRow.d1Rashi} Moon responds best to steady transparency. Make intentional space for personal conversations around mid-year and clarify expectations in October.`
-    },
-    {
-      title: 'Education and personal growth',
-      text: `Develop a practical skill in the first half during Jupiter’s ${formatOrdinal(jupJanToJunH)}-house phase, then build a concrete deliverable as Jupiter reaches your ${formatOrdinal(jupNovOnwardH)} on 26 November.`
-    }
-  ];
+  const yearGlanceCards = orderedDomains.map((key) => ({
+    key,
+    title: locale.domains[key],
+    text: ygCardMap[key]
+  }));
+
+  const timingMapSummaries = locale.templates.timingMapSummaries({
+    h10: ord(getHouseNumber(10, ascRashiIndex)),
+    h11: ord(getHouseNumber(11, ascRashiIndex)),
+    moon: moonRow.d1Rashi,
+    jup1H: ord(jupJanToJunH),
+    jup3H: ord(jupNovOnwardH)
+  });
 
   const now = new Date();
   const refDigits = String(now.getTime()).slice(-6);
   const firstNameUpper = (input.fullName.trim().split(/\s+/)[0] || 'CLIENT').toUpperCase();
 
   return {
+    language,
     fullName: input.fullName.trim(),
     firstNameUpper,
     email: input.email.trim(),
     phone: input.phone.trim(),
     birthDateIso: input.birthDate,
-    birthDateDisplay: formatBirthDateHuman(input.birthDate),
+    birthDateDisplay: formatLocalizedBirthDate(input.birthDate, language),
     birthTimeRaw: input.birthTime,
     birthTimeDisplay: `${format12HourTime(input.birthTime)} ${place.tzShort}`,
     birthPlaceDisplay: place.label,
@@ -1071,11 +1040,11 @@ export function generateVarshphalReport(input: {
     }),
     lagna: lagnaRow,
     moon: moonRow,
-    nakshatraName: nakInfo.name,
+    nakshatraName: nakNameLocalized,
     nakshatraPada: pada,
-    nakshatraLord: nakInfo.lord,
+    nakshatraLord: nakLordLocalized,
     placements,
-    d9BoundaryNote: buildD9BoundaryNote(lagnaSid, ascD9RashiIndex),
+    d9BoundaryNote: buildD9BoundaryNote(lagnaSid, ascD9RashiIndex, language),
     yearGlanceThemes,
     yearGlanceCards,
     timingMapSummaries,

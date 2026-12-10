@@ -1,12 +1,19 @@
 import { jsPDF } from 'jspdf';
 import {
   formatCombinedCautionDates,
-  formatOrdinal,
+  type LifeDomainKey,
   type NatalPlacementRow,
   type RatingCode,
   type VarshphalReportData
 } from './varshphalEngine';
-import { CHANDRA_GOCHAR_2027, RASHI_NAMES_ENGLISH } from './varshphalTransits2027';
+import {
+  ensureBrowserLanguageFonts,
+  getLanguageOption,
+  getVarshphalLocale,
+  translateTransitDate,
+  type PlanetAbbr
+} from './varshphalLocales';
+import { CHANDRA_GOCHAR_2027 } from './varshphalTransits2027';
 
 type RgbTuple = [number, number, number];
 
@@ -14,6 +21,7 @@ const PAGE_W = 595.28; // A4 width in pt
 const PAGE_H = 841.89; // A4 height in pt
 const ML = 34;
 const CW = PAGE_W - ML * 2; // 527.28 pt
+const CANVAS_SCALE = 2.5; // High-DPI HarfBuzz text overlay for Indic scripts
 
 const COLORS = {
   coverBg: [39, 13, 9] as RgbTuple,
@@ -54,13 +62,6 @@ const RATING_COLORS: Record<RatingCode, { bg: RgbTuple; fg: RgbTuple }> = {
   R: { bg: [246, 226, 223], fg: [126, 37, 31] }
 };
 
-const LABEL_TO_CODE: Record<string, RatingCode> = {
-  Supportive: 'S',
-  Steady: 'P',
-  Mixed: 'M',
-  Review: 'R'
-};
-
 let cachedFontB64: {
   serif: string;
   serifBold: string;
@@ -79,8 +80,8 @@ function arrayBufferToBase64(buf: ArrayBuffer): string {
   return btoa(binary);
 }
 
-async function ensurePdfAssetsLoaded(): Promise<void> {
-  if (!cachedFontB64 && typeof fetch !== 'undefined') {
+async function ensurePdfAssetsLoaded(isEnglish: boolean): Promise<void> {
+  if (isEnglish && !cachedFontB64 && typeof fetch !== 'undefined') {
     try {
       const [serifBuf, serifBoldBuf, sansBuf, sansBoldBuf] = await Promise.all([
         fetch('/fonts/DejaVuSerif.ttf').then((r) => r.arrayBuffer()),
@@ -124,7 +125,7 @@ async function ensurePdfAssetsLoaded(): Promise<void> {
   }
 }
 
-function registerFonts(doc: jsPDF): { serif: string; sans: string } {
+function registerEnglishFonts(doc: jsPDF): { serif: string; sans: string } {
   if (cachedFontB64) {
     doc.addFileToVFS('DejaVuSerif.ttf', cachedFontB64.serif);
     doc.addFont('DejaVuSerif.ttf', 'DejaVuSerif', 'normal');
@@ -147,8 +148,192 @@ function setDraw(doc: jsPDF, rgb: RgbTuple) {
   doc.setDrawColor(rgb[0], rgb[1], rgb[2]);
 }
 
-function setText(doc: jsPDF, rgb: RgbTuple) {
-  doc.setTextColor(rgb[0], rgb[1], rgb[2]);
+/**
+ * Dual-mode PDF text painter:
+ * - For English ('en'): native selectable jsPDF vector fonts (exact ~330 KB PDF).
+ * - For Indic scripts: native browser HarfBuzz-shaped HTML5 transparent canvas overlay
+ *   using loaded Noto Serif/Sans fonts so complex matras, half-letters and repha render cleanly
+ *   on top of 100% vector backgrounds, tables, North-Indian charts, borders & links.
+ */
+class PdfTextPainter {
+  private doc: jsPDF;
+  private isEnglish: boolean;
+  private serifFontName: string;
+  private sansFontName: string;
+
+  private curKind: 'serif' | 'sans' = 'sans';
+  private curWeight: 'normal' | 'bold' = 'normal';
+  private curSizePt = 10;
+  private curRgb: RgbTuple = COLORS.textDark;
+
+  private overlayCanvas: HTMLCanvasElement | null = null;
+  private overlayCtx: CanvasRenderingContext2D | null = null;
+  private hasOverlayText = false;
+
+  constructor(
+    doc: jsPDF,
+    isEnglish: boolean,
+    fonts: { serif: string; sans: string },
+    indicFonts?: { serifFamily: string; sansFamily: string }
+  ) {
+    this.doc = doc;
+    this.isEnglish = isEnglish;
+    if (isEnglish || typeof document === 'undefined') {
+      this.serifFontName = fonts.serif;
+      this.sansFontName = fonts.sans;
+    } else {
+      this.serifFontName = indicFonts?.serifFamily || 'serif';
+      this.sansFontName = indicFonts?.sansFamily || 'sans-serif';
+      this.initCanvas();
+    }
+  }
+
+  private initCanvas() {
+    if (typeof document === 'undefined') return;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(PAGE_W * CANVAS_SCALE);
+    canvas.height = Math.round(PAGE_H * CANVAS_SCALE);
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.setTransform(CANVAS_SCALE, 0, 0, CANVAS_SCALE, 0, 0);
+      ctx.textBaseline = 'alphabetic';
+      this.overlayCanvas = canvas;
+      this.overlayCtx = ctx;
+      this.hasOverlayText = false;
+    }
+  }
+
+  private applyCanvasStyle() {
+    if (!this.overlayCtx) return;
+    const weight = this.curWeight === 'bold' ? '700' : '400';
+    const family = this.curKind === 'serif' ? this.serifFontName : this.sansFontName;
+    this.overlayCtx.font = `${weight} ${this.curSizePt}px ${family}`;
+    this.overlayCtx.fillStyle = `rgb(${this.curRgb[0]}, ${this.curRgb[1]}, ${this.curRgb[2]})`;
+  }
+
+  setStyle(kind: 'serif' | 'sans', weight: 'normal' | 'bold', sizePt: number, rgb: RgbTuple) {
+    this.curKind = kind;
+    this.curWeight = weight;
+    this.curSizePt = sizePt;
+    this.curRgb = rgb;
+
+    if (this.isEnglish) {
+      this.doc.setFont(kind === 'serif' ? this.serifFontName : this.sansFontName, weight);
+      this.doc.setFontSize(sizePt);
+      this.doc.setTextColor(rgb[0], rgb[1], rgb[2]);
+    } else {
+      this.applyCanvasStyle();
+    }
+  }
+
+  setColor(rgb: RgbTuple) {
+    this.curRgb = rgb;
+    if (this.isEnglish) {
+      this.doc.setTextColor(rgb[0], rgb[1], rgb[2]);
+    } else if (this.overlayCtx) {
+      this.overlayCtx.fillStyle = `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
+    }
+  }
+
+  setSize(sizePt: number) {
+    this.curSizePt = sizePt;
+    if (this.isEnglish) {
+      this.doc.setFontSize(sizePt);
+    } else {
+      this.applyCanvasStyle();
+    }
+  }
+
+  setWeight(weight: 'normal' | 'bold') {
+    this.curWeight = weight;
+    if (this.isEnglish) {
+      this.doc.setFont(this.curKind === 'serif' ? this.serifFontName : this.sansFontName, weight);
+    } else {
+      this.applyCanvasStyle();
+    }
+  }
+
+  measureWidth(text: string): number {
+    if (this.isEnglish || !this.overlayCtx) {
+      return this.doc.getTextWidth(text);
+    }
+    this.applyCanvasStyle();
+    return this.overlayCtx.measureText(text).width;
+  }
+
+  splitLines(text: string, maxWidthPt: number): string[] {
+    if (this.isEnglish || !this.overlayCtx) {
+      return this.doc.splitTextToSize(text, maxWidthPt) as string[];
+    }
+    this.applyCanvasStyle();
+    const lines: string[] = [];
+    const paragraphs = text.split('\n');
+    for (const para of paragraphs) {
+      const words = para.split(/\s+/).filter(Boolean);
+      if (words.length === 0) {
+        lines.push('');
+        continue;
+      }
+      let currentLine = words[0];
+      for (let i = 1; i < words.length; i++) {
+        const candidate = `${currentLine} ${words[i]}`;
+        if (this.overlayCtx.measureText(candidate).width <= maxWidthPt) {
+          currentLine = candidate;
+        } else {
+          lines.push(currentLine);
+          currentLine = words[i];
+        }
+      }
+      lines.push(currentLine);
+    }
+    return lines;
+  }
+
+  drawText(
+    text: string | string[],
+    x: number,
+    y: number,
+    opts?: { align?: 'left' | 'center' | 'right'; lineHeightPt?: number }
+  ) {
+    const align = opts?.align || 'left';
+    const lineH = opts?.lineHeightPt ?? this.curSizePt * 1.28;
+
+    if (this.isEnglish || !this.overlayCtx) {
+      if (Array.isArray(text)) {
+        text.forEach((line, idx) => {
+          this.doc.text(line, x, y + idx * lineH, { align });
+        });
+      } else {
+        this.doc.text(text, x, y, { align });
+      }
+      return;
+    }
+
+    this.applyCanvasStyle();
+    this.overlayCtx.textAlign = align;
+    const arr = Array.isArray(text) ? text : [text];
+    arr.forEach((line, idx) => {
+      this.overlayCtx!.fillText(line, x, y + idx * lineH);
+    });
+    this.hasOverlayText = true;
+  }
+
+  flushAndAddPage() {
+    this.flushPageOverlay();
+    this.doc.addPage();
+    if (!this.isEnglish && this.overlayCtx && this.overlayCanvas) {
+      this.overlayCtx.setTransform(1, 0, 0, 1, 0, 0);
+      this.overlayCtx.clearRect(0, 0, this.overlayCanvas.width, this.overlayCanvas.height);
+      this.overlayCtx.setTransform(CANVAS_SCALE, 0, 0, CANVAS_SCALE, 0, 0);
+      this.hasOverlayText = false;
+    }
+  }
+
+  flushPageOverlay() {
+    if (this.isEnglish || !this.overlayCanvas || !this.hasOverlayText) return;
+    const pngDataUrl = this.overlayCanvas.toDataURL('image/png');
+    this.doc.addImage(pngDataUrl, 'PNG', 0, 0, PAGE_W, PAGE_H, undefined, 'FAST');
+  }
 }
 
 function drawChakra(doc: jsPDF, cx: number, cy: number, radius: number) {
@@ -200,30 +385,28 @@ function drawChakra(doc: jsPDF, cx: number, cy: number, radius: number) {
 
 function drawNorthIndianChartPdf(
   doc: jsPDF,
-  fonts: { serif: string; sans: string },
+  painter: PdfTextPainter,
   x: number,
   y: number,
   size: number,
   ascRashiIndex: number,
   placements: NatalPlacementRow[],
-  chartType: 'D1' | 'D9'
+  chartType: 'D1' | 'D9',
+  planetAbbrs: Record<PlanetAbbr, string>
 ) {
   const s = size / 240;
   const px = (vx: number) => x + vx * s;
   const py = (vy: number) => y + vy * s;
 
-  // White background square
   setFill(doc, COLORS.white);
   setDraw(doc, COLORS.chartStroke);
   doc.setLineWidth(0.85);
   doc.rect(px(2), py(2), 236 * s, 236 * s, 'FD');
 
-  // Shaded House 1 top center diamond (#EFE0DC) using 2 crisp triangles
   setFill(doc, COLORS.chartFillH1);
   doc.triangle(px(120), py(2), px(61), py(61), px(120), py(120), 'F');
   doc.triangle(px(120), py(2), px(179), py(61), px(120), py(120), 'F');
 
-  // Redraw crisp outer square + diagonals + inner diamond
   setDraw(doc, COLORS.chartStroke);
   doc.setLineWidth(0.85);
   doc.rect(px(2), py(2), 236 * s, 236 * s, 'S');
@@ -238,9 +421,11 @@ function drawNorthIndianChartPdf(
   for (let h = 1; h <= 12; h++) planetsByHouse[h] = [];
   for (const p of placements) {
     const h = chartType === 'D1' ? p.d1House : p.d9House;
-    if (p.abbr !== 'As') planetsByHouse[h].push(p.abbr);
+    if (p.abbr !== 'As') planetsByHouse[h].push(planetAbbrs[p.abbr]);
   }
-  planetsByHouse[1].push('As');
+  planetsByHouse[1].push(planetAbbrs.As);
+
+  const hasWideAbbr = Object.values(planetAbbrs).some((tok) => tok.length >= 3);
 
   const anchors = [
     { house: 1, signX: 120, signY: 50, planetX: 120, planetY: 70 },
@@ -260,26 +445,33 @@ function drawNorthIndianChartPdf(
   for (const a of anchors) {
     const signNum = ((ascRashiIndex + a.house - 1) % 12) + 1;
     const isOuterTriangle = a.house !== 1 && a.house !== 4 && a.house !== 7 && a.house !== 10;
-    doc.setFont(fonts.sans, 'normal');
-    doc.setFontSize(isOuterTriangle ? 7.6 : 8.2);
-    setText(doc, COLORS.chartStroke);
-    doc.text(String(signNum), px(a.signX), py(a.signY), { align: 'center' });
+    painter.setStyle('sans', 'normal', isOuterTriangle ? 7.6 : 8.2, COLORS.chartStroke);
+    painter.drawText(String(signNum), px(a.signX), py(a.signY), { align: 'center' });
 
     const tokens = planetsByHouse[a.house];
     if (tokens.length > 0) {
       const isSideTriangle = a.house === 3 || a.house === 5 || a.house === 9 || a.house === 11;
       const isTopBottomTriangle = a.house === 2 || a.house === 6 || a.house === 8 || a.house === 12;
-      const maxPerLine = isSideTriangle ? 2 : isTopBottomTriangle ? 3 : 4;
+      const maxPerLine = isSideTriangle
+        ? 2
+        : isTopBottomTriangle
+        ? hasWideAbbr
+          ? 2
+          : 3
+        : hasWideAbbr
+        ? 3
+        : 4;
       const lines: string[] = [];
       for (let i = 0; i < tokens.length; i += maxPerLine) {
         lines.push(tokens.slice(i, i + maxPerLine).join(' '));
       }
-      doc.setFont(fonts.sans, 'bold');
-      doc.setFontSize(isOuterTriangle ? 7.3 : 8.4);
-      setText(doc, COLORS.textDark);
+      const pFontSize = isOuterTriangle ? (hasWideAbbr ? 6.5 : 7.3) : hasWideAbbr ? 7.4 : 8.4;
+      painter.setStyle('sans', 'bold', pFontSize, COLORS.textDark);
       const lineStep = isOuterTriangle ? 10 : 12;
       lines.forEach((lineText, idx) => {
-        doc.text(lineText, px(a.planetX), py(a.planetY + idx * lineStep), { align: 'center' });
+        painter.drawText(lineText, px(a.planetX), py(a.planetY + idx * lineStep), {
+          align: 'center'
+        });
       });
     }
   }
@@ -287,67 +479,65 @@ function drawNorthIndianChartPdf(
 
 function drawContentPageChrome(
   doc: jsPDF,
-  fonts: { serif: string; sans: string },
+  painter: PdfTextPainter,
   pageNumber: number,
+  headerPrefix: string,
   eyebrow: string,
+  headerBrand: string,
   firstNameUpper: string,
+  privateReportFooter: string,
   title: string,
   subtitle: string
 ) {
-  // Full ivory canvas
   setFill(doc, COLORS.ivoryBg);
   doc.rect(0, 0, PAGE_W, PAGE_H, 'F');
 
-  // Top warm sand header band
   setFill(doc, COLORS.headerBg);
   doc.rect(0, 0, PAGE_W, 114, 'F');
   setDraw(doc, COLORS.headerBorder);
   doc.setLineWidth(0.75);
   doc.line(0, 114, PAGE_W, 114);
 
-  // Eyebrow bar
-  doc.setFont(fonts.sans, 'bold');
-  doc.setFontSize(8);
-  setText(doc, COLORS.eyebrowCrimson);
-  doc.text(`VARSH PHAL / ${eyebrow}`, ML, 25);
-  setText(doc, [109, 79, 60]);
-  doc.text(`ACHARYA GANESH / ${firstNameUpper} 2027`, PAGE_W - ML, 25, { align: 'right' });
+  painter.setStyle('sans', 'bold', 8, COLORS.eyebrowCrimson);
+  painter.drawText(`${headerPrefix} / ${eyebrow}`, ML, 25);
+  painter.setColor([109, 79, 60]);
+  painter.drawText(`${headerBrand} / ${firstNameUpper} 2027`, PAGE_W - ML, 25, { align: 'right' });
 
   setDraw(doc, COLORS.headerRule);
   doc.setLineWidth(0.6);
   doc.line(ML, 33, PAGE_W - ML, 33);
 
-  // Orange accent bar
   setFill(doc, COLORS.amberBar);
   doc.rect(ML, 45, 24, 2.5, 'F');
 
-  // Title & subtitle
-  doc.setFont(fonts.serif, 'normal');
-  doc.setFontSize(24);
-  setText(doc, COLORS.textDark);
-  doc.text(title, ML, 74);
+  painter.setStyle('serif', 'normal', 23, COLORS.textDark);
+  if (painter.measureWidth(title) > CW - 10) {
+    painter.setSize(19.5);
+  }
+  painter.drawText(title, ML, 74);
 
-  doc.setFont(fonts.sans, 'normal');
-  doc.setFontSize(9.5);
-  setText(doc, COLORS.textMuted);
-  doc.text(subtitle, ML, 94);
+  painter.setStyle('sans', 'normal', 9.2, COLORS.textMuted);
+  if (painter.measureWidth(subtitle) > CW - 4) {
+    painter.setSize(8.3);
+  }
+  painter.drawText(subtitle, ML, 94);
 
-  // Footer
   setDraw(doc, [230, 215, 196]);
   doc.setLineWidth(0.65);
   doc.line(ML, 804, PAGE_W - ML, 804);
 
-  doc.setFont(fonts.sans, 'normal');
-  doc.setFontSize(8);
-  setText(doc, [92, 70, 56]);
-  doc.text('PRIVATE / PERSONALISED ASTROLOGY REPORT', ML, 821);
-  doc.text(`${String(pageNumber).padStart(2, '0')} / 35`, PAGE_W - ML, 821, { align: 'right' });
+  painter.setStyle('sans', 'normal', 8, [92, 70, 56]);
+  painter.drawText(privateReportFooter, ML, 821);
+  painter.drawText(`${String(pageNumber).padStart(2, '0')} / 35`, PAGE_W - ML, 821, {
+    align: 'right'
+  });
 }
 
 function drawOfferStrip(
   doc: jsPDF,
-  fonts: { serif: string; sans: string },
+  painter: PdfTextPainter,
   y: number,
+  badge: string,
   text: string,
   buttonLabel: string,
   whatsappUrl: string
@@ -358,48 +548,52 @@ function drawOfferStrip(
   doc.setLineWidth(0.75);
   doc.roundedRect(ML, y, CW, h, 6, 6, 'FD');
 
-  // Left accent bar
   setFill(doc, COLORS.amberBar);
   doc.rect(ML + 12, y + 9, 2.5, h - 18, 'F');
 
-  doc.setFont(fonts.sans, 'bold');
-  doc.setFontSize(7.5);
-  setText(doc, COLORS.eyebrowCrimson);
-  doc.text('15% OFF FOR REPORT HOLDERS', ML + 22, y + 18);
-
-  doc.setFont(fonts.sans, 'bold');
-  doc.setFontSize(9.5);
-  setText(doc, COLORS.textDark);
-  doc.text(text, ML + 22, y + 32);
-
-  // Right Crimson CTA Button
-  doc.setFont(fonts.sans, 'bold');
-  doc.setFontSize(8.5);
-  const btnW = Math.max(126, doc.getTextWidth(buttonLabel) + 42);
+  painter.setStyle('sans', 'bold', 8.3, COLORS.white);
+  const btnW = Math.min(205, Math.max(126, painter.measureWidth(buttonLabel) + 42));
   const btnX = PAGE_W - ML - 12 - btnW;
   const btnY = y + 9;
   const btnH = 26;
+
+  const textMaxW = btnX - (ML + 22) - 10;
+
+  painter.setStyle('sans', 'bold', 7.3, COLORS.eyebrowCrimson);
+  painter.drawText(badge, ML + 22, y + 17);
+
+  painter.setStyle('sans', 'bold', 9.2, COLORS.textDark);
+  if (painter.measureWidth(text) > textMaxW) {
+    painter.setSize(8.1);
+  }
+  painter.drawText(text, ML + 22, y + 32);
+
   setFill(doc, COLORS.crimson);
   doc.roundedRect(btnX, btnY, btnW, btnH, 5, 5, 'F');
 
-  doc.setFont(fonts.sans, 'bold');
-  doc.setFontSize(8.5);
-  setText(doc, COLORS.white);
-  doc.text(buttonLabel, btnX + 12, btnY + 16);
+  painter.setStyle('sans', 'bold', 8.3, COLORS.white);
+  if (painter.measureWidth(buttonLabel) > btnW - 36) {
+    painter.setSize(7.5);
+  }
+  painter.drawText(buttonLabel, btnX + 12, btnY + 16);
 
-  // White circle arrow
   setFill(doc, COLORS.white);
   doc.circle(btnX + btnW - 13, btnY + btnH / 2, 6, 'F');
-  doc.setFont(fonts.sans, 'bold');
-  doc.setFontSize(8);
-  setText(doc, COLORS.crimson);
-  doc.text('→', btnX + btnW - 13, btnY + btnH / 2 + 2.6, { align: 'center' });
+  painter.setStyle('sans', 'bold', 8, COLORS.crimson);
+  painter.drawText('→', btnX + btnW - 13, btnY + btnH / 2 + 2.6, { align: 'center' });
 
   doc.link(btnX, btnY, btnW, btnH, { url: whatsappUrl });
 }
 
 export async function generateVarshphalPdfBlob(report: VarshphalReportData): Promise<Blob> {
-  await ensurePdfAssetsLoaded();
+  const isEnglish = report.language === 'en';
+  const locale = getVarshphalLocale(report.language);
+  const { ui, templates } = locale;
+
+  const [, indicFonts] = await Promise.all([
+    ensurePdfAssetsLoaded(isEnglish),
+    isEnglish ? Promise.resolve(undefined) : ensureBrowserLanguageFonts(report.language)
+  ]);
 
   const doc = new jsPDF({
     orientation: 'portrait',
@@ -407,13 +601,24 @@ export async function generateVarshphalPdfBlob(report: VarshphalReportData): Pro
     format: 'a4',
     compress: true
   });
-  const fonts = registerFonts(doc);
+
+  const englishFonts = isEnglish
+    ? registerEnglishFonts(doc)
+    : { serif: 'serif', sans: 'sans-serif' };
+  const painter = new PdfTextPainter(doc, isEnglish, englishFonts, indicFonts);
 
   const whatsappText = encodeURIComponent(
-    `Namaste Acharya Ganesh team, I would like to claim my 15% OFF consultation offer for my Varshphal 2027 Report (Name: ${report.fullName}, Ref: ${report.referenceCode}).`
+    `Namaste Acharya Ganesh team, I would like to claim my 15% OFF consultation offer for my Varshphal 2027 Report (Name: ${report.fullName}, Ref: ${report.referenceCode}, Language: ${report.language.toUpperCase()}).`
   );
   const whatsappUrl = `https://wa.me/917300004326?text=${whatsappText}`;
   const bookingUrl = 'https://acharyaganesh.com/consultations';
+
+  const lagnaPairLabel = isEnglish
+    ? `${report.lagna.d1RashiVedic} · ${report.lagna.d1Rashi}`
+    : report.lagna.d1Rashi;
+  const moonPairLabel = isEnglish
+    ? `${report.moon.d1RashiVedic} · ${report.moon.d1Rashi}`
+    : report.moon.d1Rashi;
 
   // =========================================================================
   // PAGE 1: DARK ESPRESSO BURGUNDY COVER (01 / 35)
@@ -424,7 +629,6 @@ export async function generateVarshphalPdfBlob(report: VarshphalReportData): Pro
   setFill(doc, [217, 130, 30]);
   doc.rect(0, 0, PAGE_W, 4.5, 'F');
 
-  // Logo badge top left
   setFill(doc, COLORS.coverBtn);
   setDraw(doc, [114, 65, 53]);
   doc.setLineWidth(0.8);
@@ -433,40 +637,34 @@ export async function generateVarshphalPdfBlob(report: VarshphalReportData): Pro
     doc.addImage(cachedLogoPngDataUrl, 'PNG', 47, 31, 46, 46);
   }
 
-  doc.setFont(fonts.sans, 'bold');
-  doc.setFontSize(8.5);
-  setText(doc, COLORS.amberLight);
-  doc.text('PERSONAL REPORT / 2027', PAGE_W - 42, 57, { align: 'right' });
+  painter.setStyle('sans', 'bold', 8.5, COLORS.amberLight);
+  painter.drawText(ui.personalReportTag, PAGE_W - 42, 57, { align: 'right' });
 
   setDraw(doc, COLORS.coverRule);
   doc.setLineWidth(0.75);
   doc.line(42, 98, PAGE_W - 42, 98);
 
-  // Left hero title block
-  doc.setFont(fonts.sans, 'bold');
-  doc.setFontSize(8.5);
-  setText(doc, COLORS.amberMuted);
-  doc.text('VEDIC ASTROLOGY / YOUR ANNUAL READING', 42, 140);
+  painter.setStyle('sans', 'bold', 8.5, COLORS.amberMuted);
+  painter.drawText(ui.coverEyebrow, 42, 140);
 
-  doc.setFont(fonts.serif, 'normal');
-  doc.setFontSize(42);
-  setText(doc, COLORS.white);
-  doc.text('Varshphal', 42, 184);
+  painter.setStyle('serif', 'normal', isEnglish ? 42 : 38, COLORS.white);
+  if (painter.measureWidth(ui.coverTitle) > 290) {
+    painter.setSize(32);
+  }
+  painter.drawText(ui.coverTitle, 42, 184);
 
-  doc.setFontSize(23);
-  setText(doc, [245, 239, 229]);
-  doc.text('Your Year Ahead', 42, 214);
+  painter.setStyle('serif', 'normal', isEnglish ? 23 : 20, [245, 239, 229]);
+  const subTitleLines = painter.splitLines(ui.coverSubtitle, 290);
+  painter.drawText(subTitleLines, 42, 214, { lineHeightPt: 25 });
 
   setDraw(doc, [141, 80, 56]);
   doc.setLineWidth(0.8);
-  doc.line(42, 244, 305, 244);
+  doc.line(42, 250, 305, 250);
 
-  doc.setFont(fonts.sans, 'normal');
-  doc.setFontSize(10.5);
-  setText(doc, [232, 218, 203]);
-  doc.text('Birth charts, monthly readings & planetary transits', 42, 268);
+  painter.setStyle('sans', 'normal', 10, [232, 218, 203]);
+  const descLines = painter.splitLines(ui.coverDesc, 295);
+  painter.drawText(descLines, 42, 272, { lineHeightPt: 14 });
 
-  // Right Chakra container
   setFill(doc, COLORS.coverCard);
   setDraw(doc, COLORS.coverBorder);
   doc.setLineWidth(0.8);
@@ -481,122 +679,116 @@ export async function generateVarshphalPdfBlob(report: VarshphalReportData): Pro
   setFill(doc, COLORS.amberBar);
   doc.rect(58, 389, 2.5, 42, 'F');
 
-  doc.setFont(fonts.sans, 'bold');
-  doc.setFontSize(8);
-  setText(doc, COLORS.amberMuted);
-  doc.text('PREPARED FOR', 68, 399);
+  painter.setStyle('sans', 'bold', 8, COLORS.amberMuted);
+  painter.drawText(ui.preparedFor, 68, 399);
 
-  doc.setFont(fonts.serif, 'normal');
-  doc.setFontSize(24);
-  setText(doc, COLORS.white);
-  doc.text(report.fullName, 68, 426);
+  painter.setStyle('serif', 'normal', 24, COLORS.white);
+  painter.drawText(report.fullName, 68, 426);
 
-  doc.setFont(fonts.sans, 'normal');
-  doc.setFontSize(9.5);
-  setText(doc, [226, 211, 194]);
-  doc.text(
+  painter.setStyle('sans', 'normal', 9.5, [226, 211, 194]);
+  painter.drawText(
     `${report.birthDateDisplay} / ${report.birthTimeDisplay} / ${report.birthPlaceDisplay}`,
     58,
     451
   );
 
-  doc.setFont(fonts.sans, 'bold');
-  doc.setFontSize(9.5);
-  setText(doc, COLORS.white);
-  doc.text('1 January to 31 December 2027', 58, 469);
+  painter.setStyle('sans', 'bold', 9.5, COLORS.white);
+  painter.drawText(ui.reportPeriod, 58, 469);
 
   // 3-Column Quick Summary
   const infoCols = [
-    { label: 'JANMA LAGNA', val: `${report.lagna.d1RashiVedic} · ${report.lagna.d1Rashi}` },
-    { label: 'JANMA RASHI', val: `${report.moon.d1RashiVedic} · ${report.moon.d1Rashi}` },
-    { label: 'BIRTH NAKSHATRA', val: `${report.nakshatraName} · Pada ${report.nakshatraPada}` }
+    { label: ui.janmaLagna, val: lagnaPairLabel },
+    { label: ui.janmaRashi, val: moonPairLabel },
+    { label: ui.birthNakshatra, val: `${report.nakshatraName} · ${ui.padaLabel} ${report.nakshatraPada}` }
   ];
   infoCols.forEach((col, i) => {
     const cx = 42 + i * 172;
     if (i > 0) {
       setDraw(doc, COLORS.coverRule);
       doc.setLineWidth(0.6);
-      doc.line(cx - 12, 502, cx - 12, 540);
+      doc.line(cx - 12, 502, cx - 12, 542);
     }
-    doc.setFont(fonts.sans, 'bold');
-    doc.setFontSize(8);
-    setText(doc, COLORS.amberMuted);
-    doc.text(col.label, cx, 514);
+    painter.setStyle('sans', 'bold', 7.8, COLORS.amberMuted);
+    painter.drawText(col.label, cx, 514);
 
-    doc.setFont(fonts.sans, 'bold');
-    doc.setFontSize(10);
-    setText(doc, COLORS.white);
-    doc.text(col.val, cx, 532);
+    painter.setStyle('sans', 'bold', isEnglish ? 10 : 9.4, COLORS.white);
+    const valLines = painter.splitLines(col.val, 155);
+    painter.drawText(valLines, cx, 531, { lineHeightPt: 12.5 });
   });
 
   setDraw(doc, COLORS.coverRule);
-  doc.line(42, 554, PAGE_W - 42, 554);
+  doc.line(42, 558, PAGE_W - 42, 558);
 
   // JUMP TO row
-  doc.setFont(fonts.sans, 'bold');
-  doc.setFontSize(8);
-  setText(doc, COLORS.amberMuted);
-  doc.text('JUMP TO', 42, 578);
+  painter.setStyle('sans', 'bold', 8, COLORS.amberMuted);
+  painter.drawText(ui.jumpTo, 42, 580);
 
   const jumpBtns = [
-    { label: 'Birth Charts', page: 2 },
-    { label: 'Year Planner', page: 4 },
-    { label: 'Monthly Date List', page: 5 },
-    { label: 'Consultation Offer', page: 35 }
+    { label: ui.jumpBirthCharts, page: 2 },
+    { label: ui.jumpYearPlanner, page: 4 },
+    { label: ui.jumpMonthlyDateList, page: 5 },
+    { label: ui.jumpConsultationOffer, page: 35 }
   ];
   jumpBtns.forEach((b, i) => {
     const bx = 42 + i * 130.5;
-    const by = 590;
+    const by = 592;
     const bw = 119.5;
-    const bh = 36;
+    const bh = 38;
     setFill(doc, COLORS.coverBtn);
     setDraw(doc, COLORS.coverBorder);
     doc.roundedRect(bx, by, bw, bh, 6, 6, 'FD');
 
-    doc.setFont(fonts.sans, 'normal');
-    doc.setFontSize(9.5);
-    setText(doc, [251, 245, 234]);
-    doc.text(b.label, bx + 12, by + 21);
+    painter.setStyle('sans', 'normal', 9, [251, 245, 234]);
+    const bLines = painter.splitLines(b.label, bw - 18);
+    if (bLines.length > 1) {
+      painter.setSize(8.2);
+      const bLinesSmall = painter.splitLines(b.label, bw - 18);
+      painter.drawText(bLinesSmall.slice(0, 2), bx + 10, by + 16, { lineHeightPt: 11 });
+    } else {
+      painter.drawText(b.label, bx + 10, by + 22);
+    }
 
     doc.link(bx, by, bw, bh, { pageNumber: b.page });
   });
 
   setDraw(doc, COLORS.coverRule);
   doc.line(42, 778, PAGE_W - 42, 778);
-  doc.setFont(fonts.sans, 'normal');
-  doc.setFontSize(8.5);
-  setText(doc, [203, 183, 163]);
-  doc.text('A traditional reading for reflection and planning.', 42, 799);
-  setText(doc, COLORS.amberMuted);
-  doc.text('01 / 35', PAGE_W - 42, 799, { align: 'right' });
+  painter.setStyle('sans', 'normal', 8.5, [203, 183, 163]);
+  painter.drawText(ui.coverFooterNote, 42, 799);
+  painter.setColor(COLORS.amberMuted);
+  painter.drawText('01 / 35', PAGE_W - 42, 799, { align: 'right' });
 
   // =========================================================================
   // PAGE 2: YOUR BIRTH CHARTS (02 / 35)
   // =========================================================================
-  doc.addPage();
+  painter.flushAndAddPage();
   drawContentPageChrome(
     doc,
-    fonts,
+    painter,
     2,
-    'BIRTH PROFILE',
+    ui.headerSectionPrefix,
+    ui.page2Eyebrow,
+    ui.headerBrand,
     report.firstNameUpper,
-    'Your Birth Charts',
+    ui.privateReportFooter,
+    ui.page2Title,
     `${report.birthDateDisplay} / ${report.birthTimeDisplay} / ${report.birthPlaceDisplay}`
   );
 
-  // Dark Espresso Strip
   setFill(doc, COLORS.coverBg);
   doc.roundedRect(ML, 126, CW, 58, 7, 7, 'F');
   setFill(doc, COLORS.amberBar);
   doc.rect(ML + 12, 136, 2.5, 38, 'F');
 
   const p2Cols = [
-    { top: 'PREPARED FOR', main: report.fullName, sub: report.birthDateDisplay },
-    { top: 'BIRTH TIME & PLACE', main: report.birthTimeDisplay, sub: report.birthPlaceDisplay },
+    { top: ui.preparedFor, main: report.fullName, sub: report.birthDateDisplay },
+    { top: ui.birthTimePlace, main: report.birthTimeDisplay, sub: report.birthPlaceDisplay },
     {
-      top: 'BIRTH NAKSHATRA',
-      main: `${report.nakshatraName} · Pada ${report.nakshatraPada}`,
-      sub: `${report.moon.d1RashiVedic} (${report.moon.d1Rashi}) Moon`
+      top: ui.birthNakshatra,
+      main: `${report.nakshatraName} · ${ui.padaLabel} ${report.nakshatraPada}`,
+      sub: isEnglish
+        ? `${report.moon.d1RashiVedic} (${report.moon.d1Rashi}) ${ui.moonWord}`
+        : `${report.moon.d1Rashi} ${ui.moonWord}`
     }
   ];
   p2Cols.forEach((col, i) => {
@@ -606,39 +798,45 @@ export async function generateVarshphalPdfBlob(report: VarshphalReportData): Pro
       doc.setLineWidth(0.6);
       doc.line(cx - 12, 136, cx - 12, 174);
     }
-    doc.setFont(fonts.sans, 'bold');
-    doc.setFontSize(7);
-    setText(doc, COLORS.amberMuted);
-    doc.text(col.top, cx, 144);
+    painter.setStyle('sans', 'bold', 7, COLORS.amberMuted);
+    painter.drawText(col.top, cx, 144);
 
-    doc.setFont(fonts.sans, 'bold');
-    doc.setFontSize(10.5);
-    setText(doc, COLORS.white);
-    doc.text(col.main, cx, 159);
+    painter.setStyle('sans', 'bold', 10, COLORS.white);
+    if (painter.measureWidth(col.main) > 154) {
+      painter.setSize(8.8);
+    }
+    painter.drawText(col.main, cx, 159);
 
-    doc.setFont(fonts.sans, 'normal');
-    doc.setFontSize(8.2);
-    setText(doc, [216, 197, 178]);
-    doc.text(col.sub, cx, 172);
+    painter.setStyle('sans', 'normal', 8.2, [216, 197, 178]);
+    if (painter.measureWidth(col.sub) > 154) {
+      painter.setSize(7.5);
+    }
+    painter.drawText(col.sub, cx, 172);
   });
 
-  // Side-by-side Chart Cards
   const chartCardW = (CW - 14) / 2;
   const chartCardH = 224;
   const chartY = 196;
 
+  const d1Eyebrow = isEnglish
+    ? `D1 / ${report.lagna.d1RashiVedic.toUpperCase()} (${report.lagna.d1Rashi.toUpperCase()})`
+    : `D1 / ${report.lagna.d1Rashi}`;
+  const d9Eyebrow = isEnglish
+    ? `D9 / ${report.lagna.d9RashiVedic.toUpperCase()} (${report.lagna.d9Rashi.toUpperCase()})`
+    : `D9 / ${report.lagna.d9Rashi}`;
+
   const chartsSpec = [
     {
       x: ML,
-      eyebrow: `D1 / ${report.lagna.d1RashiVedic.toUpperCase()} (${report.lagna.d1Rashi.toUpperCase()})`,
-      title: 'Lagna Chart',
+      eyebrow: d1Eyebrow,
+      title: ui.lagnaChart,
       ascIdx: report.lagna.d1RashiIndex,
       type: 'D1' as const
     },
     {
       x: ML + chartCardW + 14,
-      eyebrow: `D9 / ${report.lagna.d9RashiVedic.toUpperCase()} (${report.lagna.d9Rashi.toUpperCase()})`,
-      title: 'Navamsha Chart',
+      eyebrow: d9Eyebrow,
+      title: ui.navamshaChart,
       ascIdx: report.lagna.d9RashiIndex,
       type: 'D9' as const
     }
@@ -649,121 +847,96 @@ export async function generateVarshphalPdfBlob(report: VarshphalReportData): Pro
     doc.setLineWidth(0.75);
     doc.roundedRect(ch.x, chartY, chartCardW, chartCardH, 7, 7, 'FD');
 
-    doc.setFont(fonts.sans, 'bold');
-    doc.setFontSize(7.5);
-    setText(doc, [139, 43, 30]);
-    doc.text(ch.eyebrow, ch.x + 12, chartY + 17);
+    painter.setStyle('sans', 'bold', 7.5, [139, 43, 30]);
+    painter.drawText(ch.eyebrow, ch.x + 12, chartY + 17);
 
-    doc.setFont(fonts.serif, 'normal');
-    doc.setFontSize(14);
-    setText(doc, COLORS.textDark);
-    doc.text(ch.title, ch.x + 12, chartY + 33);
+    painter.setStyle('serif', 'normal', 13.5, COLORS.textDark);
+    painter.drawText(ch.title, ch.x + 12, chartY + 33);
 
     const svgSize = 172;
     drawNorthIndianChartPdf(
       doc,
-      fonts,
+      painter,
       ch.x + (chartCardW - svgSize) / 2,
       chartY + 42,
       svgSize,
       ch.ascIdx,
       report.placements,
-      ch.type
+      ch.type,
+      locale.planetAbbrs
     );
   }
 
-  doc.setFont(fonts.sans, 'normal');
-  doc.setFontSize(8.2);
-  setText(doc, COLORS.textMuted);
-  doc.text(
-    'Highlighted diamond = first house. As = Ascendant. Numbers = zodiac signs.',
-    ML,
-    436
-  );
+  painter.setStyle('sans', 'normal', 8.2, COLORS.textMuted);
+  painter.drawText(ui.chartLegend, ML, 436);
 
-  doc.setFont(fonts.sans, 'bold');
-  doc.setFontSize(8);
-  setText(doc, COLORS.eyebrowCrimson);
-  doc.text('PLACEMENTS AT BIRTH', ML, 456);
+  painter.setStyle('sans', 'bold', 8, COLORS.eyebrowCrimson);
+  painter.drawText(ui.placementsAtBirth, ML, 456);
 
-  // 10-Row Placements Table
-  const p2Headers = ['Point', 'D1 Rashi', 'D1 Degree*', 'D1 House', 'D9 Rashi'];
+  const p2Headers = [ui.colPoint, ui.colD1Rashi, ui.colD1Degree, ui.colD1House, ui.colD9Rashi];
   const p2ColX = [ML + 10, ML + 110, ML + 215, ML + 325, ML + 425];
   let ty = 463;
   setFill(doc, COLORS.crimson);
   doc.rect(ML, ty, CW, 21, 'F');
-  doc.setFont(fonts.sans, 'bold');
-  doc.setFontSize(8.5);
-  setText(doc, COLORS.white);
-  p2Headers.forEach((h, i) => doc.text(h, p2ColX[i], ty + 14));
+  painter.setStyle('sans', 'bold', 8.3, COLORS.white);
+  p2Headers.forEach((h, i) => painter.drawText(h, p2ColX[i], ty + 14));
   ty += 21;
 
   report.placements.forEach((row, idx) => {
     setFill(doc, idx % 2 === 1 ? COLORS.cardWarm : COLORS.ivoryBg);
     doc.rect(ML, ty, CW, 19.5, 'F');
-    doc.setFontSize(8.5);
-    setText(doc, COLORS.textDark);
-    doc.setFont(fonts.sans, 'bold');
-    doc.text(row.point, p2ColX[0], ty + 13);
-    doc.setFont(fonts.sans, 'normal');
-    doc.text(row.d1Rashi, p2ColX[1], ty + 13);
-    doc.text(row.d1DegreeFormatted, p2ColX[2], ty + 13);
-    doc.text(String(row.d1House), p2ColX[3], ty + 13);
-    doc.text(row.d9Rashi, p2ColX[4], ty + 13);
+    painter.setStyle('sans', 'bold', 8.5, COLORS.textDark);
+    painter.drawText(row.pointDisplay, p2ColX[0], ty + 13);
+    painter.setWeight('normal');
+    painter.drawText(row.d1Rashi, p2ColX[1], ty + 13);
+    painter.drawText(row.d1DegreeFormatted, p2ColX[2], ty + 13);
+    painter.drawText(String(row.d1House), p2ColX[3], ty + 13);
+    painter.drawText(row.d9Rashi, p2ColX[4], ty + 13);
     ty += 19.5;
   });
 
-  // Footer notes below table
-  doc.setFont(fonts.sans, 'normal');
-  doc.setFontSize(8.2);
-  setText(doc, [70, 49, 38]);
-  doc.text(
-    `Janma Rashi: ${report.moon.d1RashiVedic} (${report.moon.d1Rashi}) / Birth Nakshatra: ${report.nakshatraName}, Pada ${report.nakshatraPada}`,
+  painter.setStyle('sans', 'normal', 8.2, [70, 49, 38]);
+  const rashiLabelP2 = isEnglish
+    ? `${report.moon.d1RashiVedic} (${report.moon.d1Rashi})`
+    : report.moon.d1Rashi;
+  painter.drawText(
+    `${ui.janmaRashi}: ${rashiLabelP2} / ${ui.birthNakshatra}: ${report.nakshatraName}, ${ui.padaLabel} ${report.nakshatraPada}`,
     ML,
     ty + 15
   );
 
-  doc.setFont(fonts.sans, 'bold');
-  setText(doc, COLORS.textDark);
-  const d9Lines = doc.splitTextToSize(report.d9BoundaryNote, CW);
-  doc.text(d9Lines, ML, ty + 28);
+  painter.setStyle('sans', 'bold', 8.1, COLORS.textDark);
+  const d9Lines = painter.splitLines(report.d9BoundaryNote, CW);
+  painter.drawText(d9Lines, ML, ty + 28, { lineHeightPt: 10.5 });
 
-  doc.setFont(fonts.sans, 'normal');
-  doc.setFontSize(7.5);
-  setText(doc, [110, 86, 71]);
-  doc.text(
-    '*Planetary degrees rounded from sidereal Lahiri ephemeris interpolation.',
-    ML,
-    ty + 28 + d9Lines.length * 10.5 + 3
-  );
+  painter.setStyle('sans', 'normal', 7.5, [110, 86, 71]);
+  painter.drawText(ui.degreeFootnote, ML, ty + 28 + d9Lines.length * 10.5 + 3);
 
   // =========================================================================
   // PAGE 3: YOUR YEAR AT A GLANCE (03 / 35)
   // =========================================================================
-  doc.addPage();
+  painter.flushAndAddPage();
   drawContentPageChrome(
     doc,
-    fonts,
+    painter,
     3,
-    'ANNUAL READING',
+    ui.headerSectionPrefix,
+    ui.page3Eyebrow,
+    ui.headerBrand,
     report.firstNameUpper,
-    'Your Year at a Glance',
-    `January to December 2027 / ${report.lagna.d1Rashi} Lagna and ${report.moon.d1Rashi} Moon`
+    ui.privateReportFooter,
+    ui.page3Title,
+    templates.page3Subtitle(report.lagna.d1Rashi, report.moon.d1Rashi)
   );
 
-  // Crimson Theme Box
   setFill(doc, COLORS.crimson);
-  doc.roundedRect(ML, 128, CW, 68, 7, 7, 'F');
-  doc.setFont(fonts.serif, 'normal');
-  doc.setFontSize(13.5);
-  setText(doc, COLORS.white);
-  doc.text('The main themes for 2027', ML + 16, 148);
+  doc.roundedRect(ML, 128, CW, 70, 7, 7, 'F');
+  painter.setStyle('serif', 'normal', 13, COLORS.white);
+  painter.drawText(ui.mainThemes2027, ML + 16, 147);
 
-  doc.setFont(fonts.sans, 'normal');
-  doc.setFontSize(9);
-  setText(doc, [251, 242, 233]);
-  const themeLines = doc.splitTextToSize(report.yearGlanceThemes, CW - 32);
-  doc.text(themeLines, ML + 16, 165);
+  painter.setStyle('sans', 'normal', isEnglish ? 9 : 8.4, [251, 242, 233]);
+  const themeLines = painter.splitLines(report.yearGlanceThemes, CW - 32);
+  painter.drawText(themeLines, ML + 16, 163, { lineHeightPt: 11.4 });
 
   let y3 = 208;
   for (const card of report.yearGlanceCards) {
@@ -772,77 +945,85 @@ export async function generateVarshphalPdfBlob(report: VarshphalReportData): Pro
     doc.setLineWidth(0.7);
     doc.roundedRect(ML, y3, CW, 76, 7, 7, 'FD');
 
-    doc.setFont(fonts.serif, 'normal');
-    doc.setFontSize(12);
-    setText(doc, COLORS.textDark);
-    doc.text(card.title, ML + 14, y3 + 22);
+    painter.setStyle('serif', 'normal', 12, COLORS.textDark);
+    painter.drawText(card.title, ML + 14, y3 + 22);
 
-    doc.setFont(fonts.sans, 'normal');
-    doc.setFontSize(9);
-    setText(doc, COLORS.textBody);
-    const lines = doc.splitTextToSize(card.text, CW - 28);
-    doc.text(lines, ML + 14, y3 + 39);
+    painter.setStyle('sans', 'normal', isEnglish ? 9 : 8.4, COLORS.textBody);
+    const lines = painter.splitLines(card.text, CW - 28);
+    painter.drawText(lines, ML + 14, y3 + 39, { lineHeightPt: 11.2 });
     y3 += 85;
   }
 
   drawOfferStrip(
     doc,
-    fonts,
+    painter,
     732,
-    'Ask Hanish Bagga about the turning points in your chart.',
-    'Book a Chart Review',
+    ui.offerBadge,
+    ui.offerPage3Text,
+    ui.offerPage3Btn,
     whatsappUrl
   );
 
   // =========================================================================
   // PAGE 4: 2027 TIMING MAP (04 / 35)
   // =========================================================================
-  doc.addPage();
+  painter.flushAndAddPage();
   drawContentPageChrome(
     doc,
-    fonts,
+    painter,
     4,
-    'YEAR PLANNER',
+    ui.headerSectionPrefix,
+    ui.page4Eyebrow,
+    ui.headerBrand,
     report.firstNameUpper,
-    '2027 Timing Map',
-    'Each cell summarises the reading on that month’s page.'
+    ui.privateReportFooter,
+    ui.page4Title,
+    ui.page4Subtitle
   );
 
-  const areaColW = 114;
+  const areaColW = isEnglish ? 114 : 124;
   const monthColW = (CW - areaColW) / 12;
   let y4 = 128;
 
   setFill(doc, COLORS.crimson);
   doc.rect(ML, y4, CW, 24, 'F');
-  doc.setFont(fonts.sans, 'bold');
-  doc.setFontSize(8);
-  setText(doc, COLORS.white);
-  doc.text('LIFE AREA', ML + 10, y4 + 15);
+  painter.setStyle('sans', 'bold', 7.8, COLORS.white);
+  if (painter.measureWidth(ui.colLifeArea) > areaColW - 14) {
+    painter.setSize(7);
+  }
+  painter.drawText(ui.colLifeArea, ML + 10, y4 + 15);
+
   report.monthlyReadings.forEach((m, i) => {
-    doc.text(m.shortName, ML + areaColW + i * monthColW + monthColW / 2, y4 + 15, {
+    painter.setStyle('sans', 'bold', isEnglish ? 8 : 6.8, COLORS.white);
+    if (painter.measureWidth(m.shortName) > monthColW - 3) {
+      painter.setSize(6);
+    }
+    painter.drawText(m.shortName, ML + areaColW + i * monthColW + monthColW / 2, y4 + 15, {
       align: 'center'
     });
   });
   y4 += 24;
 
-  const domainRows = [
+  const domainRows: LifeDomainKey[] = [
     'Health',
     'Relationships',
     'Career',
     'Education',
     'Travel',
     'Vehicle Purchase'
-  ] as const;
+  ];
 
   domainRows.forEach((domain, rIdx) => {
     const rowH = 33;
     setFill(doc, rIdx % 2 === 1 ? COLORS.cardWarm : COLORS.ivoryBg);
     doc.rect(ML, y4, areaColW, rowH, 'F');
 
-    doc.setFont(fonts.sans, 'bold');
-    doc.setFontSize(8.5);
-    setText(doc, COLORS.textDark);
-    doc.text(domain, ML + 10, y4 + 20);
+    const dLabel = locale.domains[domain];
+    painter.setStyle('sans', 'bold', 8.4, COLORS.textDark);
+    if (painter.measureWidth(dLabel) > areaColW - 14) {
+      painter.setSize(7.4);
+    }
+    painter.drawText(dLabel, ML + 10, y4 + 20);
 
     report.monthlyReadings.forEach((m, cIdx) => {
       const found = m.readings.find((rd) => rd.domain === domain);
@@ -856,10 +1037,8 @@ export async function generateVarshphalPdfBlob(report: VarshphalReportData): Pro
       setFill(doc, rc.bg);
       doc.rect(cx, cy, cw, ch, 'F');
 
-      doc.setFont(fonts.sans, 'bold');
-      doc.setFontSize(8.5);
-      setText(doc, rc.fg);
-      doc.text(code, cx + cw / 2, y4 + 20, { align: 'center' });
+      painter.setStyle('sans', 'bold', 8.5, rc.fg);
+      painter.drawText(code, cx + cw / 2, y4 + 20, { align: 'center' });
 
       doc.link(cx, cy, cw, ch, { pageNumber: 6 + (m.monthIndex - 1) * 2 });
     });
@@ -867,10 +1046,8 @@ export async function generateVarshphalPdfBlob(report: VarshphalReportData): Pro
     y4 += rowH;
   });
 
-  doc.setFont(fonts.sans, 'normal');
-  doc.setFontSize(8.5);
-  setText(doc, [92, 70, 56]);
-  doc.text('S Supportive / P Steady pace / M Mixed / R Review first', ML, y4 + 20);
+  painter.setStyle('sans', 'normal', 8.3, [92, 70, 56]);
+  painter.drawText(ui.ratingLegend, ML, y4 + 20);
 
   let y4Cards = y4 + 38;
   for (const sCard of report.timingMapSummaries) {
@@ -879,60 +1056,56 @@ export async function generateVarshphalPdfBlob(report: VarshphalReportData): Pro
     doc.setLineWidth(0.7);
     doc.roundedRect(ML, y4Cards, CW, 88, 7, 7, 'FD');
 
-    doc.setFont(fonts.serif, 'normal');
-    doc.setFontSize(13);
-    setText(doc, COLORS.textDark);
-    doc.text(sCard.title, ML + 16, y4Cards + 24);
+    painter.setStyle('serif', 'normal', 12.5, COLORS.textDark);
+    painter.drawText(sCard.title, ML + 16, y4Cards + 24);
 
-    doc.setFont(fonts.sans, 'normal');
-    doc.setFontSize(9);
-    setText(doc, COLORS.textBody);
-    const lines = doc.splitTextToSize(sCard.text, CW - 32);
-    doc.text(lines, ML + 16, y4Cards + 42);
+    painter.setStyle('sans', 'normal', isEnglish ? 9 : 8.5, COLORS.textBody);
+    const lines = painter.splitLines(sCard.text, CW - 32);
+    painter.drawText(lines, ML + 16, y4Cards + 42, { lineHeightPt: 11.4 });
     y4Cards += 98;
   }
 
   drawOfferStrip(
     doc,
-    fonts,
+    painter,
     732,
-    'Have an important decision coming up? Bring it to your session.',
-    'Discuss My Timing',
+    ui.offerBadge,
+    ui.offerPage4Text,
+    ui.offerPage4Btn,
     whatsappUrl
   );
 
   // =========================================================================
   // PAGE 5: 2027 AT A GLANCE (05 / 35)
   // =========================================================================
-  doc.addPage();
+  painter.flushAndAddPage();
   drawContentPageChrome(
     doc,
-    fonts,
+    painter,
     5,
-    'DATE SHORTLIST',
+    ui.headerSectionPrefix,
+    ui.page5Eyebrow,
+    ui.headerBrand,
     report.firstNameUpper,
-    '2027 at a Glance',
-    `Personal planning dates for ${report.fullName} / 09:00–18:00 IST`
+    ui.privateReportFooter,
+    ui.page5Title,
+    templates.page5Subtitle(report.fullName)
   );
 
-  doc.setFont(fonts.sans, 'normal');
-  doc.setFontSize(9.5);
-  setText(doc, COLORS.textBody);
-  const p5Intro = doc.splitTextToSize(
-    `Dates are based on your ${report.moon.d1Rashi} Moon and ${report.nakshatraName} birth nakshatra. Select any month below for the reading and planetary transits.`,
+  painter.setStyle('sans', 'normal', 9.2, COLORS.textBody);
+  const p5Intro = painter.splitLines(
+    templates.page5Intro(report.moon.d1Rashi, report.nakshatraName),
     CW
   );
-  doc.text(p5Intro, ML, 134);
+  painter.drawText(p5Intro, ML, 134, { lineHeightPt: 12 });
 
   let y5 = 166;
   setFill(doc, COLORS.crimson);
   doc.rect(ML, y5, CW, 24, 'F');
-  doc.setFont(fonts.sans, 'bold');
-  doc.setFontSize(9);
-  setText(doc, COLORS.white);
-  doc.text('Month', ML + 12, y5 + 15);
-  doc.text('Favourable dates', ML + 126, y5 + 15);
-  doc.text('Caution dates', ML + 356, y5 + 15);
+  painter.setStyle('sans', 'bold', 8.8, COLORS.white);
+  painter.drawText(ui.colMonth, ML + 12, y5 + 15);
+  painter.drawText(ui.colFavourableDates, ML + 126, y5 + 15);
+  painter.drawText(ui.colCautionDates, ML + 356, y5 + 15);
   y5 += 24;
 
   report.monthlyReadings.forEach((m, idx) => {
@@ -940,37 +1113,32 @@ export async function generateVarshphalPdfBlob(report: VarshphalReportData): Pro
     setFill(doc, idx % 2 === 1 ? COLORS.cardWarm : COLORS.ivoryBg);
     doc.rect(ML, y5, CW, rowH, 'F');
 
-    doc.setFont(fonts.sans, 'bold');
-    doc.setFontSize(9);
-    setText(doc, COLORS.textDark);
-    doc.text(m.monthName, ML + 12, y5 + 20);
+    painter.setStyle('sans', 'bold', 9, COLORS.textDark);
+    painter.drawText(m.monthName, ML + 12, y5 + 20);
     doc.link(ML, y5, 118, rowH, { pageNumber: 6 + idx * 2 });
 
-    doc.setFont(fonts.sans, 'normal');
-    doc.text(m.favourableDatesFormatted, ML + 126, y5 + 20);
+    painter.setStyle('sans', 'normal', 9, COLORS.textDark);
+    painter.drawText(m.favourableDatesFormatted, ML + 126, y5 + 20);
     const cautionCombined = formatCombinedCautionDates(
       m.cautionAshtamaFormatted,
-      m.cautionDualFormatted
+      m.cautionDualFormatted,
+      ui.noneWord
     );
-    doc.text(cautionCombined, ML + 356, y5 + 20);
+    painter.drawText(cautionCombined, ML + 356, y5 + 20);
     y5 += rowH;
   });
 
-  doc.setFont(fonts.sans, 'normal');
-  doc.setFontSize(8.5);
-  setText(doc, [92, 70, 56]);
-  const p5Note = doc.splitTextToSize(
-    'Listed dates satisfy the relevant rule throughout 09:00–18:00 IST. Dates that do not qualify are omitted.',
-    CW
-  );
-  doc.text(p5Note, ML, y5 + 22);
+  painter.setStyle('sans', 'normal', 8.4, [92, 70, 56]);
+  const p5Note = painter.splitLines(ui.page5Footnote, CW);
+  painter.drawText(p5Note, ML, y5 + 22, { lineHeightPt: 11.2 });
 
   drawOfferStrip(
     doc,
-    fonts,
+    painter,
     732,
-    'Want Hanish Bagga to review a specific date?',
-    'Discuss My Date',
+    ui.offerBadge,
+    ui.offerPage5Text,
+    ui.offerPage5Btn,
     whatsappUrl
   );
 
@@ -982,13 +1150,16 @@ export async function generateVarshphalPdfBlob(report: VarshphalReportData): Pro
     const oddPageNum = evenPageNum + 1;
 
     // EVEN PAGE: MONTHLY READING
-    doc.addPage();
+    painter.flushAndAddPage();
     drawContentPageChrome(
       doc,
-      fonts,
+      painter,
       evenPageNum,
-      'MONTHLY READING',
+      ui.headerSectionPrefix,
+      ui.monthlyEyebrow,
+      ui.headerBrand,
       report.firstNameUpper,
+      ui.privateReportFooter,
       `${m.monthName} 2027`,
       m.subtitle
     );
@@ -996,11 +1167,9 @@ export async function generateVarshphalPdfBlob(report: VarshphalReportData): Pro
     // Crimson summary banner
     setFill(doc, COLORS.crimson);
     doc.roundedRect(ML, 128, CW, 56, 7, 7, 'F');
-    doc.setFont(fonts.sans, 'normal');
-    doc.setFontSize(9.5);
-    setText(doc, COLORS.white);
-    const sumLines = doc.splitTextToSize(m.highlightSummary, CW - 30);
-    doc.text(sumLines, ML + 15, 148);
+    painter.setStyle('sans', 'normal', isEnglish ? 9.5 : 8.7, COLORS.white);
+    const sumLines = painter.splitLines(m.highlightSummary, CW - 30);
+    painter.drawText(sumLines, ML + 15, sumLines.length >= 3 ? 144 : 148, { lineHeightPt: 11.8 });
 
     // 6 Domain cards with Status Pills
     let ym = 196;
@@ -1011,29 +1180,23 @@ export async function generateVarshphalPdfBlob(report: VarshphalReportData): Pro
       doc.setLineWidth(0.7);
       doc.roundedRect(ML, ym, CW, cardH, 7, 7, 'FD');
 
-      doc.setFont(fonts.serif, 'normal');
-      doc.setFontSize(12);
-      setText(doc, COLORS.textDark);
-      doc.text(item.domain, ML + 14, ym + 21);
+      painter.setStyle('serif', 'normal', 11.8, COLORS.textDark);
+      painter.drawText(item.domainDisplay, ML + 14, ym + 21);
 
       // Right-aligned status pill
-      const rc = RATING_COLORS[LABEL_TO_CODE[item.label] || 'P'];
-      const pillW = Math.max(52, item.label.length * 5.2 + 18);
+      const rc = RATING_COLORS[item.code] || RATING_COLORS.P;
+      painter.setStyle('sans', 'bold', 7.8, rc.fg);
+      const pillW = Math.max(52, painter.measureWidth(item.label) + 20);
       const pillX = PAGE_W - ML - 12 - pillW;
       const pillY = ym + 9;
       setFill(doc, rc.bg);
       doc.roundedRect(pillX, pillY, pillW, 17, 8.5, 8.5, 'F');
-      doc.setFont(fonts.sans, 'bold');
-      doc.setFontSize(7.8);
-      setText(doc, rc.fg);
-      doc.text(item.label, pillX + pillW / 2, pillY + 11.3, { align: 'center' });
+      painter.drawText(item.label, pillX + pillW / 2, pillY + 11.5, { align: 'center' });
 
       // Reading description
-      doc.setFont(fonts.sans, 'normal');
-      doc.setFontSize(9);
-      setText(doc, COLORS.textBody);
-      const descLines = doc.splitTextToSize(item.text, CW - 28);
-      doc.text(descLines, ML + 14, ym + 37);
+      painter.setStyle('sans', 'normal', isEnglish ? 9 : 8.4, COLORS.textBody);
+      const descLines = painter.splitLines(item.text, CW - 28);
+      painter.drawText(descLines, ML + 14, ym + 37, { lineHeightPt: 11.2 });
 
       ym += 74;
     }
@@ -1046,47 +1209,48 @@ export async function generateVarshphalPdfBlob(report: VarshphalReportData): Pro
     setFill(doc, COLORS.amberBar);
     doc.rect(ML + 14, darkY + 12, 2.5, darkH - 24, 'F');
 
-    doc.setFont(fonts.sans, 'bold');
-    doc.setFontSize(7.5);
-    setText(doc, COLORS.amberMuted);
-    doc.text('PERSONAL GUIDANCE / 15% OFF', ML + 24, darkY + 21);
-
-    doc.setFont(fonts.sans, 'bold');
-    doc.setFontSize(9.5);
-    setText(doc, COLORS.white);
-    doc.text(m.ctaPromptTitle, ML + 24, darkY + 36);
-
-    doc.setFont(fonts.sans, 'normal');
-    doc.setFontSize(8.2);
-    setText(doc, [216, 197, 178]);
-    doc.text(m.ctaPromptSub, ML + 24, darkY + 51);
-
-    // Orange CTA Button inside dark card
-    const discussLabel = `Discuss ${m.monthName}`;
-    doc.setFont(fonts.sans, 'bold');
-    doc.setFontSize(9);
-    const dBtnW = Math.max(126, doc.getTextWidth(discussLabel) + 42);
+    const discussLabel = `${ui.discussMonthPrefix} ${m.monthName}`;
+    painter.setStyle('sans', 'bold', 8.8, COLORS.textDark);
+    const dBtnW = Math.min(188, Math.max(126, painter.measureWidth(discussLabel) + 44));
     const dBtnX = PAGE_W - ML - 14 - dBtnW;
     const dBtnY = darkY + 18;
     const dBtnH = 32;
+    const ctaTextMaxW = dBtnX - (ML + 24) - 10;
+
+    painter.setStyle('sans', 'bold', 7.5, COLORS.amberMuted);
+    painter.drawText(ui.personalGuidanceTag, ML + 24, darkY + 20);
+
+    painter.setStyle('sans', 'bold', 9.2, COLORS.white);
+    if (painter.measureWidth(m.ctaPromptTitle) > ctaTextMaxW) {
+      painter.setSize(8.2);
+    }
+    painter.drawText(m.ctaPromptTitle, ML + 24, darkY + 35);
+
+    painter.setStyle('sans', 'normal', 8, [216, 197, 178]);
+    if (painter.measureWidth(m.ctaPromptSub) > ctaTextMaxW) {
+      painter.setSize(7.3);
+    }
+    painter.drawText(m.ctaPromptSub, ML + 24, darkY + 51);
+
     setFill(doc, COLORS.amberBtn);
     doc.roundedRect(dBtnX, dBtnY, dBtnW, dBtnH, 6, 6, 'F');
-    doc.setFont(fonts.sans, 'bold');
-    doc.setFontSize(9);
-    setText(doc, COLORS.textDark);
-    doc.text(discussLabel, dBtnX + 12, dBtnY + 19);
+    painter.setStyle('sans', 'bold', 8.6, COLORS.textDark);
+    if (painter.measureWidth(discussLabel) > dBtnW - 38) {
+      painter.setSize(7.6);
+    }
+    painter.drawText(discussLabel, dBtnX + 12, dBtnY + 19);
 
     setFill(doc, COLORS.textDark);
     doc.circle(dBtnX + dBtnW - 15, dBtnY + dBtnH / 2, 7, 'F');
-    doc.setFont(fonts.sans, 'bold');
-    doc.setFontSize(8.5);
-    setText(doc, COLORS.amberBtn);
-    doc.text('→', dBtnX + dBtnW - 15, dBtnY + dBtnH / 2 + 2.8, { align: 'center' });
+    painter.setStyle('sans', 'bold', 8.5, COLORS.amberBtn);
+    painter.drawText('→', dBtnX + dBtnW - 15, dBtnY + dBtnH / 2 + 2.8, { align: 'center' });
     doc.link(dBtnX, dBtnY, dBtnW, dBtnH, { url: whatsappUrl });
 
     // Bottom jump button to facing Dates & Transits page
+    const jmpLabel = ui.seeMonthDatesTemplate(m.monthName);
+    painter.setStyle('sans', 'bold', 9.2, COLORS.textDark);
+    const jmpW = Math.min(CW, Math.max(248, painter.measureWidth(jmpLabel) + 50));
     const jmpY = 728;
-    const jmpW = 248;
     const jmpH = 42;
     setFill(doc, COLORS.cardWarm);
     setDraw(doc, [223, 199, 165]);
@@ -1095,29 +1259,27 @@ export async function generateVarshphalPdfBlob(report: VarshphalReportData): Pro
     setFill(doc, COLORS.amberBar);
     doc.rect(ML + 2, jmpY + jmpH - 3, jmpW - 4, 3, 'F');
 
-    doc.setFont(fonts.sans, 'bold');
-    doc.setFontSize(9.5);
-    setText(doc, COLORS.textDark);
-    doc.text(`See ${m.monthName} dates & transits`, ML + 14, jmpY + 24);
+    painter.drawText(jmpLabel, ML + 14, jmpY + 24);
 
     setFill(doc, COLORS.coverBg);
     doc.circle(ML + jmpW - 18, jmpY + jmpH / 2, 8.5, 'F');
-    doc.setFont(fonts.sans, 'bold');
-    doc.setFontSize(9);
-    setText(doc, COLORS.white);
-    doc.text('→', ML + jmpW - 18, jmpY + jmpH / 2 + 3, { align: 'center' });
+    painter.setStyle('sans', 'bold', 9, COLORS.white);
+    painter.drawText('→', ML + jmpW - 18, jmpY + jmpH / 2 + 3, { align: 'center' });
     doc.link(ML, jmpY, jmpW, jmpH, { pageNumber: oddPageNum });
 
     // ODD PAGE: MONTHLY DATES & SIDEREAL PLANETARY TRANSITS
-    doc.addPage();
+    painter.flushAndAddPage();
     drawContentPageChrome(
       doc,
-      fonts,
+      painter,
       oddPageNum,
-      'DATES & TRANSITS',
+      ui.headerSectionPrefix,
+      ui.datesEyebrow,
+      ui.headerBrand,
       report.firstNameUpper,
-      `${m.monthName} Dates`,
-      'Personal planning dates / Applies from 09:00 to 18:00 IST'
+      ui.privateReportFooter,
+      ui.datesTitleTemplate(m.monthName),
+      ui.datesSubtitle
     );
 
     const boxW = (CW - 14) / 2;
@@ -1129,108 +1291,90 @@ export async function generateVarshphalPdfBlob(report: VarshphalReportData): Pro
     setDraw(doc, [229, 211, 184]);
     doc.setLineWidth(0.75);
     doc.roundedRect(ML, boxY, boxW, boxH, 7, 7, 'FD');
-    doc.setFont(fonts.sans, 'bold');
-    doc.setFontSize(8);
-    setText(doc, COLORS.eyebrowCrimson);
-    doc.text('FAVOURABLE DATES', ML + 16, boxY + 22);
+    painter.setStyle('sans', 'bold', 8, COLORS.eyebrowCrimson);
+    painter.drawText(ui.favourableDatesHeading, ML + 16, boxY + 22);
 
-    doc.setFont(fonts.sans, 'bold');
-    doc.setFontSize(13.5);
-    setText(doc, COLORS.textDark);
-    doc.text(m.favourableDatesFormatted, ML + 16, boxY + 46);
+    painter.setStyle('sans', 'bold', 13, COLORS.textDark);
+    const favNumLines = painter.splitLines(m.favourableDatesFormatted, boxW - 32);
+    painter.drawText(favNumLines, ML + 16, boxY + 46, { lineHeightPt: 15 });
 
-    doc.setFont(fonts.sans, 'normal');
-    doc.setFontSize(8.2);
-    setText(doc, [92, 70, 56]);
-    const favDesc = doc.splitTextToSize(
-      'Both Tarabala and Chandrabala support the listed dates during the stated hours.',
-      boxW - 32
-    );
-    doc.text(favDesc, ML + 16, boxY + 84);
+    painter.setStyle('sans', 'normal', 8, [92, 70, 56]);
+    const favDesc = painter.splitLines(ui.favourableDatesDesc, boxW - 32);
+    painter.drawText(favDesc, ML + 16, boxY + 84, { lineHeightPt: 10.5 });
 
     // Caution dates card
     const cBoxX = ML + boxW + 14;
     setFill(doc, COLORS.cautionBg);
     setDraw(doc, COLORS.cautionBorder);
     doc.roundedRect(cBoxX, boxY, boxW, boxH, 7, 7, 'FD');
-    doc.setFont(fonts.sans, 'bold');
-    doc.setFontSize(8);
-    setText(doc, COLORS.eyebrowCrimson);
-    doc.text('CAUTION DATES', cBoxX + 16, boxY + 22);
+    painter.setStyle('sans', 'bold', 8, COLORS.eyebrowCrimson);
+    painter.drawText(ui.cautionDatesHeading, cBoxX + 16, boxY + 22);
 
-    doc.setFont(fonts.sans, 'bold');
-    doc.setFontSize(13.5);
-    setText(doc, COLORS.textDark);
-    doc.text(m.cautionAshtamaFormatted, cBoxX + 16, boxY + 42);
+    painter.setStyle('sans', 'bold', 13, COLORS.textDark);
+    painter.drawText(m.cautionAshtamaFormatted, cBoxX + 16, boxY + 42);
 
-    doc.setFont(fonts.sans, 'normal');
-    doc.setFontSize(8);
-    setText(doc, COLORS.textMuted);
-    doc.text('Ashtama Chandra', cBoxX + 16, boxY + 55);
+    painter.setStyle('sans', 'normal', 8, COLORS.textMuted);
+    painter.drawText(ui.ashtamaChandraLabel, cBoxX + 16, boxY + 55);
 
     if (m.cautionDualFormatted) {
-      doc.setFont(fonts.sans, 'bold');
-      doc.setFontSize(12);
-      setText(doc, COLORS.textDark);
-      doc.text(m.cautionDualFormatted, cBoxX + 16, boxY + 72);
-      doc.setFont(fonts.sans, 'normal');
-      doc.setFontSize(7.8);
-      setText(doc, COLORS.textMuted);
-      doc.text('Caution on both lunar checks', cBoxX + 16, boxY + 83);
+      painter.setStyle('sans', 'bold', 11.8, COLORS.textDark);
+      painter.drawText(m.cautionDualFormatted, cBoxX + 16, boxY + 72);
+      painter.setStyle('sans', 'normal', 7.8, COLORS.textMuted);
+      painter.drawText(ui.dualCautionLabel, cBoxX + 16, boxY + 83);
     }
 
-    doc.setFont(fonts.sans, 'normal');
-    doc.setFontSize(8.2);
-    setText(doc, [92, 70, 56]);
-    const cauDesc = doc.splitTextToSize(
-      'Allow extra time to review major discretionary commitments.',
-      boxW - 32
-    );
-    doc.text(cauDesc, cBoxX + 16, m.cautionDualFormatted ? boxY + 97 : boxY + 84);
+    painter.setStyle('sans', 'normal', 8, [92, 70, 56]);
+    const cauDesc = painter.splitLines(ui.cautionDatesDesc, boxW - 32);
+    painter.drawText(cauDesc, cBoxX + 16, m.cautionDualFormatted ? boxY + 96 : boxY + 84, {
+      lineHeightPt: 10.2
+    });
 
     // Sidereal planetary transits table
-    doc.setFont(fonts.serif, 'normal');
-    doc.setFontSize(14);
-    setText(doc, COLORS.textDark);
-    doc.text('Sidereal planetary transits', ML, 266);
+    painter.setStyle('serif', 'normal', 13.5, COLORS.textDark);
+    painter.drawText(ui.siderealTransitsHeading, ML, 266);
 
-    const tColX = [ML + 10, ML + 78, ML + 158, ML + 210, ML + 318, ML + 428];
-    const tHeaders = ['Planet', 'Rashi', 'House', 'Entered', 'Exits', 'Next Rashi'];
+    const tColX = [ML + 8, ML + 76, ML + 156, ML + 206, ML + 318, ML + 432];
+    const tHeaders = [
+      ui.colPlanet,
+      ui.colRashi,
+      ui.colHouse,
+      ui.colEntered,
+      ui.colExits,
+      ui.colNextRashi
+    ];
     let yt = 278;
     setFill(doc, COLORS.crimson);
     doc.rect(ML, yt, CW, 23, 'F');
-    doc.setFont(fonts.sans, 'bold');
-    doc.setFontSize(8.5);
-    setText(doc, COLORS.white);
-    tHeaders.forEach((h, i) => doc.text(h, tColX[i], yt + 15));
+    painter.setStyle('sans', 'bold', isEnglish ? 8.5 : 8, COLORS.white);
+    tHeaders.forEach((h, i) => painter.drawText(h, tColX[i], yt + 15));
     yt += 23;
 
     const tRowH = m.transits.length >= 12 ? 22 : 24.5;
     m.transits.forEach((tr, tIdx) => {
       setFill(doc, tIdx % 2 === 1 ? COLORS.cardWarm : COLORS.ivoryBg);
       doc.rect(ML, yt, CW, tRowH, 'F');
-      doc.setFontSize(8.5);
-      setText(doc, COLORS.textDark);
-      doc.setFont(fonts.sans, 'bold');
-      doc.text(tr.planet, tColX[0], yt + tRowH * 0.65);
-      doc.setFont(fonts.sans, 'normal');
-      doc.text(tr.rashi, tColX[1], yt + tRowH * 0.65);
-      doc.text(tr.houseFormatted, tColX[2], yt + tRowH * 0.65);
-      doc.text(tr.entered, tColX[3], yt + tRowH * 0.65);
-      doc.text(tr.exits, tColX[4], yt + tRowH * 0.65);
-      doc.text(tr.nextRashi, tColX[5], yt + tRowH * 0.65);
+      const rFontSize = isEnglish ? 8.5 : 8;
+      painter.setStyle('sans', 'bold', rFontSize, COLORS.textDark);
+      painter.drawText(tr.planet, tColX[0], yt + tRowH * 0.65);
+      painter.setWeight('normal');
+      painter.drawText(tr.rashi, tColX[1], yt + tRowH * 0.65);
+      painter.drawText(tr.houseFormatted, tColX[2], yt + tRowH * 0.65);
+      painter.drawText(tr.entered, tColX[3], yt + tRowH * 0.65);
+      painter.drawText(tr.exits, tColX[4], yt + tRowH * 0.65);
+      painter.drawText(tr.nextRashi, tColX[5], yt + tRowH * 0.65);
       yt += tRowH;
     });
 
-    doc.setFont(fonts.sans, 'normal');
-    doc.setFontSize(8.5);
-    setText(doc, [92, 70, 56]);
-    doc.text(
-      `Rahu: Capricorn (${formatOrdinal(report.rahuTransitHouse)}) and Ketu: Cancer (${formatOrdinal(report.ketuTransitHouse)}) all year.`,
+    painter.setStyle('sans', 'normal', 8.3, [92, 70, 56]);
+    painter.drawText(
+      templates.rahuKetuInline(
+        locale.ordinal(report.rahuTransitHouse),
+        locale.ordinal(report.ketuTransitHouse)
+      ),
       ML,
       yt + 20
     );
-    doc.text('For a specific muhurta, check the event, place and time.', ML, yt + 34);
+    painter.drawText(ui.muhurtaNote, ML, yt + 34);
 
     // WHAT THIS MEANS FOR YOU box
     const wmY = Math.max(yt + 56, 650);
@@ -1239,57 +1383,62 @@ export async function generateVarshphalPdfBlob(report: VarshphalReportData): Pro
     setDraw(doc, [229, 211, 184]);
     doc.roundedRect(ML, wmY, CW, wmH, 7, 7, 'FD');
 
-    doc.setFont(fonts.sans, 'bold');
-    doc.setFontSize(8);
-    setText(doc, COLORS.eyebrowCrimson);
-    doc.text('WHAT THIS MEANS FOR YOU', ML + 16, wmY + 20);
+    painter.setStyle('sans', 'bold', 8, COLORS.eyebrowCrimson);
+    painter.drawText(ui.whatThisMeansHeading, ML + 16, wmY + 20);
 
-    doc.setFont(fonts.sans, 'normal');
-    doc.setFontSize(9.5);
-    setText(doc, COLORS.textDark);
-    const wmLines = doc.splitTextToSize(m.whatThisMeansForYou, CW - 32);
-    doc.text(wmLines, ML + 16, wmY + 37);
+    painter.setStyle('sans', 'normal', isEnglish ? 9.5 : 8.9, COLORS.textDark);
+    const wmLines = painter.splitLines(m.whatThisMeansForYou, CW - 32);
+    painter.drawText(wmLines, ML + 16, wmY + 37, { lineHeightPt: 11.5 });
   });
 
   // =========================================================================
   // PAGE 30: THE MAJOR SHIFTS (30 / 35)
   // =========================================================================
-  doc.addPage();
+  painter.flushAndAddPage();
   drawContentPageChrome(
     doc,
-    fonts,
+    painter,
     30,
-    'ANNUAL TRANSITS',
+    ui.headerSectionPrefix,
+    ui.page30Eyebrow,
+    ui.headerBrand,
     report.firstNameUpper,
-    'The Major Shifts',
-    `Selected slow-planet sign changes and the houses they activate in your ${report.lagna.d1Rashi} chart.`
+    ui.privateReportFooter,
+    ui.page30Title,
+    templates.page30Subtitle(report.lagna.d1Rashi)
   );
 
-  const msColX = [ML + 12, ML + 92, ML + 190, ML + 266, ML + 368];
-  const msHeaders = ['Planet', 'Rashi entered', 'D1 House', 'Date, IST', 'Focus'];
+  const msColX = [ML + 10, ML + 88, ML + 180, ML + 252, ML + 356];
+  const msHeaders = [
+    ui.colPlanet,
+    ui.colRashiEntered,
+    ui.colD1House,
+    ui.colDateIst,
+    ui.colFocus
+  ];
   let y30 = 128;
   setFill(doc, COLORS.crimson);
   doc.rect(ML, y30, CW, 24, 'F');
-  doc.setFont(fonts.sans, 'bold');
-  doc.setFontSize(8.5);
-  setText(doc, COLORS.white);
-  msHeaders.forEach((h, i) => doc.text(h, msColX[i], y30 + 15));
+  painter.setStyle('sans', 'bold', isEnglish ? 8.5 : 7.8, COLORS.white);
+  msHeaders.forEach((h, i) => painter.drawText(h, msColX[i], y30 + 15));
   y30 += 24;
 
   report.majorShifts.forEach((sh, idx) => {
     const rH = 44;
     setFill(doc, idx % 2 === 1 ? COLORS.cardWarm : COLORS.ivoryBg);
     doc.rect(ML, y30, CW, rH, 'F');
-    doc.setFontSize(9);
-    setText(doc, COLORS.textDark);
-    doc.setFont(fonts.sans, 'bold');
-    doc.text(sh.planet, msColX[0], y30 + 25);
-    doc.setFont(fonts.sans, 'normal');
-    doc.text(sh.rashiEntered, msColX[1], y30 + 25);
-    doc.text(sh.d1HouseOrdinal, msColX[2], y30 + 25);
-    doc.text(sh.dateIst, msColX[3], y30 + 25);
-    const focusLines = doc.splitTextToSize(sh.focus, CW - 380);
-    doc.text(focusLines, msColX[4], y30 + 20);
+    painter.setStyle('sans', 'bold', 8.8, COLORS.textDark);
+    painter.drawText(sh.planet, msColX[0], y30 + 25);
+    painter.setWeight('normal');
+    painter.drawText(sh.rashiEntered, msColX[1], y30 + 25);
+    painter.drawText(sh.d1HouseOrdinal, msColX[2], y30 + 25);
+    painter.drawText(sh.dateIst, msColX[3], y30 + 25);
+
+    painter.setSize(8.4);
+    const focusLines = painter.splitLines(sh.focus, CW - 366);
+    painter.drawText(focusLines, msColX[4], focusLines.length >= 2 ? y30 + 18 : y30 + 25, {
+      lineHeightPt: 10.8
+    });
     y30 += rH;
   });
 
@@ -1298,44 +1447,40 @@ export async function generateVarshphalPdfBlob(report: VarshphalReportData): Pro
   setFill(doc, COLORS.ivoryBg);
   setDraw(doc, COLORS.cardBorder);
   doc.setLineWidth(0.75);
-  doc.roundedRect(ML, rkY, CW, 92, 7, 7, 'FD');
-  doc.setFont(fonts.sans, 'bold');
-  doc.setFontSize(8);
-  setText(doc, COLORS.eyebrowCrimson);
-  doc.text('MEAN RAHU & KETU', ML + 16, rkY + 22);
-  doc.setFont(fonts.sans, 'normal');
-  doc.setFontSize(9.5);
-  setText(doc, COLORS.textDark);
-  const rkLines = doc.splitTextToSize(
-    `Rahu stays in Capricorn (your ${formatOrdinal(report.rahuTransitHouse)} house) and Ketu stays in Cancer (your ${formatOrdinal(report.ketuTransitHouse)}) throughout 2027. This axis entered on 5 December 2026 at 19:28 IST and changes on 23 June 2028 at 22:25 IST, when Rahu moves to Sagittarius and Ketu to Gemini.`,
+  doc.roundedRect(ML, rkY, CW, 94, 7, 7, 'FD');
+  painter.setStyle('sans', 'bold', 8, COLORS.eyebrowCrimson);
+  painter.drawText(ui.meanRahuKetuHeading, ML + 16, rkY + 22);
+  painter.setStyle('sans', 'normal', isEnglish ? 9.5 : 8.8, COLORS.textDark);
+  const rkLines = painter.splitLines(
+    templates.meanRahuKetuParagraph(
+      locale.ordinal(report.rahuTransitHouse),
+      locale.ordinal(report.ketuTransitHouse)
+    ),
     CW - 32
   );
-  doc.text(rkLines, ML + 16, rkY + 40);
+  painter.drawText(rkLines, ML + 16, rkY + 40, { lineHeightPt: 12 });
 
   // HOW TO READ THE MONTHLY TABLES box
   const hrY = 508;
   setFill(doc, COLORS.cardWarm);
   setDraw(doc, [229, 211, 184]);
-  doc.roundedRect(ML, hrY, CW, 92, 7, 7, 'FD');
-  doc.setFont(fonts.sans, 'bold');
-  doc.setFontSize(8);
-  setText(doc, COLORS.eyebrowCrimson);
-  doc.text('HOW TO READ THE MONTHLY TABLES', ML + 16, hrY + 22);
-  doc.setFont(fonts.sans, 'normal');
-  doc.setFontSize(9.5);
-  setText(doc, COLORS.textDark);
-  const hrLines = doc.splitTextToSize(
-    `Entry and exit refer to the planet’s current stay in a sign. A return to a previous sign appears as a new stay. The D1 house is counted from your ${report.lagna.d1Rashi} Lagna. Sign stays that begin before 2027 or end in 2028 show their year next to the date.`,
+  doc.roundedRect(ML, hrY, CW, 94, 7, 7, 'FD');
+  painter.setStyle('sans', 'bold', 8, COLORS.eyebrowCrimson);
+  painter.drawText(ui.howToReadHeading, ML + 16, hrY + 22);
+  painter.setStyle('sans', 'normal', isEnglish ? 9.5 : 8.8, COLORS.textDark);
+  const hrLines = painter.splitLines(
+    templates.howToReadTablesParagraph(report.lagna.d1Rashi),
     CW - 32
   );
-  doc.text(hrLines, ML + 16, hrY + 40);
+  painter.drawText(hrLines, ML + 16, hrY + 40, { lineHeightPt: 12 });
 
   drawOfferStrip(
     doc,
-    fonts,
+    painter,
     732,
-    'Ask how these transits connect to your own questions.',
-    'Review My Transits',
+    ui.offerBadge,
+    ui.offerPage30Text,
+    ui.offerPage30Btn,
     whatsappUrl
   );
 
@@ -1344,15 +1489,18 @@ export async function generateVarshphalPdfBlob(report: VarshphalReportData): Pro
   // =========================================================================
   [0, 3, 6, 9].forEach((startIdx, groupIdx) => {
     const pageNum = 31 + groupIdx;
-    doc.addPage();
+    painter.flushAndAddPage();
     drawContentPageChrome(
       doc,
-      fonts,
+      painter,
       pageNum,
-      'MOON TRANSITS',
+      ui.headerSectionPrefix,
+      ui.chandraEyebrow,
+      ui.headerBrand,
       report.firstNameUpper,
-      'Chandra Gochar',
-      'Published sidereal Moon sign entries in Indian Standard Time.'
+      ui.privateReportFooter,
+      ui.chandraTitle,
+      ui.chandraSubtitle
     );
 
     const colW = (CW - 24) / 3;
@@ -1361,54 +1509,58 @@ export async function generateVarshphalPdfBlob(report: VarshphalReportData): Pro
       const cx = ML + cIdx * (colW + 12);
       let cy = 142;
 
-      doc.setFont(fonts.sans, 'bold');
-      doc.setFontSize(8.5);
-      setText(doc, COLORS.eyebrowCrimson);
-      doc.text(cg.monthName.toUpperCase(), cx, cy);
+      const localizedMonthTitle = locale.months[cg.monthIndex - 1] || cg.monthName;
+      const localizedStartRashi = locale.rashis[cg.startsInRashiIndex] || cg.startsInRashi;
 
-      doc.setFont(fonts.sans, 'normal');
-      doc.setFontSize(8.5);
-      setText(doc, [70, 49, 38]);
-      doc.text(`Starts in ${cg.startsInRashi}`, cx, cy + 16);
+      painter.setStyle('sans', 'bold', 8.5, COLORS.eyebrowCrimson);
+      painter.drawText(
+        isEnglish ? localizedMonthTitle.toUpperCase() : localizedMonthTitle,
+        cx,
+        cy
+      );
+
+      painter.setStyle('sans', 'normal', 8.3, [70, 49, 38]);
+      painter.drawText(ui.startsInTemplate(localizedStartRashi), cx, cy + 16);
 
       cy += 28;
       setFill(doc, COLORS.crimson);
       doc.rect(cx, cy, colW, 24, 'F');
-      doc.setFont(fonts.sans, 'bold');
-      doc.setFontSize(8.5);
-      setText(doc, COLORS.white);
-      doc.text('Enters (IST)', cx + 8, cy + 15);
-      doc.text('Rashi', cx + colW * 0.56, cy + 15);
+      painter.setStyle('sans', 'bold', isEnglish ? 8.5 : 7.8, COLORS.white);
+      painter.drawText(ui.colEntersIst, cx + 8, cy + 15);
+      painter.drawText(ui.colRashi, cx + colW * 0.56, cy + 15);
       cy += 24;
 
       cg.entries.forEach((entry, eIdx) => {
         const erH = 26;
         setFill(doc, eIdx % 2 === 1 ? COLORS.cardWarm : COLORS.ivoryBg);
         doc.rect(cx, cy, colW, erH, 'F');
-        doc.setFontSize(8.5);
-        setText(doc, COLORS.textDark);
-        doc.setFont(fonts.sans, 'bold');
-        doc.text(entry.entered, cx + 8, cy + 16);
-        doc.setFont(fonts.sans, 'normal');
-        doc.text(entry.rashi, cx + colW * 0.56, cy + 16);
+        painter.setStyle('sans', 'bold', isEnglish ? 8.5 : 7.8, COLORS.textDark);
+        painter.drawText(translateTransitDate(entry.entered, report.language), cx + 8, cy + 16);
+        painter.setWeight('normal');
+        painter.drawText(
+          locale.rashis[entry.rashiIndex] || entry.rashi,
+          cx + colW * 0.56,
+          cy + 16
+        );
         cy += erH;
       });
     });
 
-    doc.setFont(fonts.sans, 'normal');
-    doc.setFontSize(8.8);
-    setText(doc, [70, 49, 38]);
-    const cgFootLines = doc.splitTextToSize(
-      `Each entry also ends the previous sign stay. Chandrabala uses these sign changes, while Tarabala uses the Moon’s separate nakshatra changes (counted from your natal ${report.nakshatraName} nakshatra and ${RASHI_NAMES_ENGLISH[report.moon.d1RashiIndex]} Moon).`,
+    painter.setStyle('sans', 'normal', 8.5, [70, 49, 38]);
+    const cgFootLines = painter.splitLines(
+      templates.chandraGocharFootnote(
+        report.nakshatraName,
+        locale.rashis[report.moon.d1RashiIndex]
+      ),
       CW
     );
-    doc.text(cgFootLines, ML, 610);
+    painter.drawText(cgFootLines, ML, 610, { lineHeightPt: 11.5 });
   });
 
   // =========================================================================
   // PAGE 35: PERSONAL CONSULTATION CLOSING PAGE (35 / 35)
   // =========================================================================
-  doc.addPage();
+  painter.flushAndAddPage();
   setFill(doc, COLORS.coverBg);
   doc.rect(0, 0, PAGE_W, PAGE_H, 'F');
 
@@ -1423,37 +1575,25 @@ export async function generateVarshphalPdfBlob(report: VarshphalReportData): Pro
     doc.addImage(cachedLogoPngDataUrl, 'PNG', 47, 31, 46, 46);
   }
 
-  doc.setFont(fonts.sans, 'bold');
-  doc.setFontSize(8.5);
-  setText(doc, COLORS.amberLight);
-  doc.text('VARSH PHAL / CONSULTATION', PAGE_W - 42, 57, { align: 'right' });
+  painter.setStyle('sans', 'bold', 8.5, COLORS.amberLight);
+  painter.drawText(ui.closingTopRight, PAGE_W - 42, 57, { align: 'right' });
 
   setDraw(doc, COLORS.coverRule);
   doc.setLineWidth(0.75);
   doc.line(42, 98, PAGE_W - 42, 98);
 
-  // Subtle Right Chakra Backdrop on Closing Page
   drawChakra(doc, 512, 226, 82);
 
-  doc.setFont(fonts.sans, 'bold');
-  doc.setFontSize(8.5);
-  setText(doc, COLORS.amberMuted);
-  doc.text('PERSONAL CONSULTATION', 42, 138);
+  painter.setStyle('sans', 'bold', 8.5, COLORS.amberMuted);
+  painter.drawText(ui.closingEyebrow, 42, 138);
 
-  doc.setFont(fonts.serif, 'normal');
-  doc.setFontSize(31);
-  setText(doc, COLORS.white);
-  doc.text('Talk through your plans', 42, 180);
-  doc.text('with Hanish Bagga', 42, 218);
+  painter.setStyle('serif', 'normal', isEnglish ? 31 : 27, COLORS.white);
+  painter.drawText(ui.closingHeadline1, 42, 178);
+  painter.drawText(ui.closingHeadline2, 42, 214);
 
-  doc.setFont(fonts.sans, 'normal');
-  doc.setFontSize(10);
-  setText(doc, [226, 211, 194]);
-  const cSub = doc.splitTextToSize(
-    'Choose the month and decision you want to discuss. Bring your report so Hanish Bagga can review the timing in your Kundli.',
-    355
-  );
-  doc.text(cSub, 42, 250);
+  painter.setStyle('sans', 'normal', 9.6, [226, 211, 194]);
+  const cSub = painter.splitLines(ui.closingSubtitle, 355);
+  painter.drawText(cSub, 42, 248, { lineHeightPt: 13.5 });
 
   // 15% OFF Frosted Cream Card
   setFill(doc, COLORS.creamOfferHero);
@@ -1461,44 +1601,36 @@ export async function generateVarshphalPdfBlob(report: VarshphalReportData): Pro
   setFill(doc, COLORS.amberBar);
   doc.rect(42, 330, 4, 118, 'F');
 
-  doc.setFont(fonts.serif, 'normal');
-  doc.setFontSize(34);
-  setText(doc, COLORS.textDark);
-  doc.text('15% OFF', 60, 400);
+  painter.setStyle('serif', 'normal', 34, COLORS.textDark);
+  painter.drawText('15% OFF', 60, 400);
 
   setDraw(doc, [223, 201, 183]);
   doc.setLineWidth(0.75);
   doc.line(228, 355, 228, 424);
 
-  doc.setFont(fonts.sans, 'bold');
-  doc.setFontSize(8.5);
-  setText(doc, COLORS.eyebrowCrimson);
-  doc.text('VARSH PHAL REPORT HOLDER OFFER', 244, 376);
+  painter.setStyle('sans', 'bold', 8.2, COLORS.eyebrowCrimson);
+  painter.drawText(ui.closingOfferBadge, 244, 376);
 
-  doc.setFont(fonts.sans, 'bold');
-  doc.setFontSize(10);
-  setText(doc, COLORS.textDark);
-  const offLines = doc.splitTextToSize('On a personal consultation with Hanish Bagga.', 296);
-  doc.text(offLines, 244, 396);
+  painter.setStyle('sans', 'bold', 9.6, COLORS.textDark);
+  const offLines = painter.splitLines(ui.closingOfferSub, 296);
+  painter.drawText(offLines, 244, 396, { lineHeightPt: 13 });
 
   // 3 Discussion rows
-  const cRows = [
-    ['Review your Kundli', 'Ask about a chart placement or dasha.'],
-    ['Discuss a decision', 'Bring a career, relationship or travel question.'],
-    ['Explore your timing', 'Ask which periods are worth a closer look.']
-  ];
   let yr = 482;
   setDraw(doc, COLORS.coverRule);
   doc.line(42, yr, PAGE_W - 42, yr);
-  cRows.forEach((cr) => {
-    doc.setFont(fonts.sans, 'bold');
-    doc.setFontSize(10);
-    setText(doc, COLORS.white);
-    doc.text(cr[0], 42, yr + 23);
+  ui.closingRows.forEach((cr) => {
+    painter.setStyle('sans', 'bold', 9.5, COLORS.white);
+    if (painter.measureWidth(cr[0]) > 144) {
+      painter.setSize(8.5);
+    }
+    painter.drawText(cr[0], 42, yr + 23);
 
-    doc.setFont(fonts.sans, 'normal');
-    setText(doc, [216, 197, 178]);
-    doc.text(cr[1], 192, yr + 23);
+    painter.setStyle('sans', 'normal', 9.4, [216, 197, 178]);
+    if (painter.measureWidth(cr[1]) > 345) {
+      painter.setSize(8.5);
+    }
+    painter.drawText(cr[1], 196, yr + 23);
 
     yr += 36;
     setDraw(doc, COLORS.coverRule);
@@ -1512,16 +1644,15 @@ export async function generateVarshphalPdfBlob(report: VarshphalReportData): Pro
   const wBtnH = 44;
   setFill(doc, COLORS.amberBtn);
   doc.roundedRect(wBtnX, wBtnY, wBtnW, wBtnH, 7, 7, 'F');
-  doc.setFont(fonts.sans, 'bold');
-  doc.setFontSize(10);
-  setText(doc, COLORS.textDark);
-  doc.text('Book on WhatsApp & Claim 15% Off', wBtnX + 16, wBtnY + 26);
+  painter.setStyle('sans', 'bold', 9.5, COLORS.textDark);
+  if (painter.measureWidth(ui.closingWhatsappBtn) > wBtnW - 48) {
+    painter.setSize(8.3);
+  }
+  painter.drawText(ui.closingWhatsappBtn, wBtnX + 14, wBtnY + 26);
   setFill(doc, COLORS.textDark);
   doc.circle(wBtnX + wBtnW - 20, wBtnY + wBtnH / 2, 8.5, 'F');
-  doc.setFont(fonts.sans, 'bold');
-  doc.setFontSize(9);
-  setText(doc, COLORS.amberBtn);
-  doc.text('→', wBtnX + wBtnW - 20, wBtnY + wBtnH / 2 + 3, { align: 'center' });
+  painter.setStyle('sans', 'bold', 9, COLORS.amberBtn);
+  painter.drawText('→', wBtnX + wBtnW - 20, wBtnY + wBtnH / 2 + 3, { align: 'center' });
   doc.link(wBtnX, wBtnY, wBtnW, wBtnH, { url: whatsappUrl });
 
   const oBtnX = 336;
@@ -1530,35 +1661,30 @@ export async function generateVarshphalPdfBlob(report: VarshphalReportData): Pro
   const oBtnH = 44;
   setFill(doc, COLORS.crimson);
   doc.roundedRect(oBtnX, oBtnY, oBtnW, oBtnH, 7, 7, 'F');
-  doc.setFont(fonts.sans, 'bold');
-  doc.setFontSize(10);
-  setText(doc, COLORS.white);
-  doc.text('View Consultation Options', oBtnX + 14, oBtnY + 26);
+  painter.setStyle('sans', 'bold', 9.5, COLORS.white);
+  if (painter.measureWidth(ui.closingOptionsBtn) > oBtnW - 46) {
+    painter.setSize(8.3);
+  }
+  painter.drawText(ui.closingOptionsBtn, oBtnX + 14, oBtnY + 26);
   setFill(doc, COLORS.white);
   doc.circle(oBtnX + oBtnW - 19, oBtnY + oBtnH / 2, 8.5, 'F');
-  doc.setFont(fonts.sans, 'bold');
-  doc.setFontSize(9);
-  setText(doc, COLORS.crimson);
-  doc.text('→', oBtnX + oBtnW - 19, oBtnY + oBtnH / 2 + 3, { align: 'center' });
+  painter.setStyle('sans', 'bold', 9, COLORS.crimson);
+  painter.drawText('→', oBtnX + oBtnW - 19, oBtnY + oBtnH / 2 + 3, { align: 'center' });
   doc.link(oBtnX, oBtnY, oBtnW, oBtnH, { url: bookingUrl });
 
-  doc.setFont(fonts.sans, 'normal');
-  doc.setFontSize(8.5);
-  setText(doc, [203, 183, 163]);
-  const note35 = doc.splitTextToSize(
-    `The WhatsApp button opens a prepared message. Mention your Varshphal report (Ref: ${report.referenceCode}) when booking so the team can apply your offer.`,
-    511
-  );
-  doc.text(note35, 42, 692);
+  painter.setStyle('sans', 'normal', 8.4, [203, 183, 163]);
+  const note35 = painter.splitLines(templates.closingWhatsappNote(report.referenceCode), 511);
+  painter.drawText(note35, 42, 692, { lineHeightPt: 11.5 });
 
   setDraw(doc, COLORS.coverRule);
   doc.line(42, 778, PAGE_W - 42, 778);
-  doc.setFont(fonts.sans, 'normal');
-  doc.setFontSize(8.5);
-  setText(doc, [203, 183, 163]);
-  doc.text('ACHARYA GANESH / VARSH PHAL', 42, 799);
-  setText(doc, COLORS.amberMuted);
-  doc.text('35 / 35', PAGE_W - 42, 799, { align: 'right' });
+  painter.setStyle('sans', 'normal', 8.5, [203, 183, 163]);
+  painter.drawText(ui.closingFooterBrand, 42, 799);
+  painter.setColor(COLORS.amberMuted);
+  painter.drawText('35 / 35', PAGE_W - 42, 799, { align: 'right' });
+
+  // Flush Page 35 HarfBuzz text overlay before returning PDF blob
+  painter.flushPageOverlay();
 
   return doc.output('blob');
 }
