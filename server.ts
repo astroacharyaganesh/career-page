@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import express from 'express';
-import { registerVarshphalOrderRoutes } from './server/varshphalOrderService';
+import { registerVarshphalOrderRoutes } from './server/varshphalOrderService.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -242,7 +242,13 @@ async function createAppServer() {
       );
       const finalHtml = withSeoHead.replace('<!--APP_HTML-->', appHtml);
 
-      res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(finalHtml);
+      res
+        .status(200)
+        .set({
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-cache, no-store, must-revalidate'
+        })
+        .end(finalHtml);
     } catch (error) {
       if (!isProduction && vite && error instanceof Error) {
         vite.ssrFixStacktrace(error);
