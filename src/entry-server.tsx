@@ -4,6 +4,7 @@ import App from './App';
 import { setSsrSnapshotNowMs } from './data/panchangData';
 import {
   buildSitemapXml,
+  getAllPrerenderPaths,
   getAllSitemapPaths,
   getRouteSeoMetadata,
   parseAppRoute
@@ -46,7 +47,8 @@ export function render(url: string): { html: string; headTags: string } {
     const headTags = [
       `<title>${titleSafe}</title>`,
       `<meta name="description" content="${attrDesc}" />`,
-      `<meta name="robots" content="index, follow" />`,
+      `<meta name="robots" content="noindex, nofollow" />`,
+      `<meta name="googlebot" content="noindex, nofollow" />`,
       `<link rel="canonical" href="${attrUrl}" />`,
       `<meta property="og:title" content="${attrTitle}" />`,
       `<meta property="og:description" content="${attrDesc}" />`,
@@ -66,4 +68,4 @@ export function render(url: string): { html: string; headTags: string } {
   }
 }
 
-export { buildSitemapXml, getAllSitemapPaths };
+export { buildSitemapXml, getAllPrerenderPaths, getAllSitemapPaths };

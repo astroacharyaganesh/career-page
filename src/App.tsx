@@ -22,6 +22,7 @@ import { MainDoorVastuServicePage } from './components/pages/MainDoorVastuServic
 import { AboutPage } from './components/pages/AboutPage';
 import { AstrologersPage } from './components/pages/AstrologersPage';
 import { ReportPage } from './components/pages/ReportPage';
+import { ThankYouPage } from './components/pages/ThankYouPage';
 import { ConsultationTier } from './types';
 
 interface AppProps {
@@ -34,6 +35,17 @@ const AppShell: React.FC = () => {
   const [selectedTier, setSelectedTier] = useState<ConsultationTier>('executive');
 
   const handleOpenBooking = (tier?: ConsultationTier) => {
+    if (route.kind === 'main-door-vastu-service' && typeof document !== 'undefined') {
+      const formEl = document.getElementById('varshphal-booking-form');
+      if (formEl) {
+        formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        window.setTimeout(() => {
+          const firstInput = formEl.querySelector<HTMLInputElement>('input');
+          firstInput?.focus();
+        }, 360);
+        return;
+      }
+    }
     if (tier) {
       setSelectedTier(tier);
     }
@@ -98,6 +110,8 @@ const AppShell: React.FC = () => {
         <AstrologersPage onOpenBooking={() => handleOpenBooking('executive')} />
       ) : route.kind === 'reports' ? (
         <ReportPage onOpenBooking={() => handleOpenBooking('executive')} />
+      ) : route.kind === 'thank-you' ? (
+        <ThankYouPage />
       ) : (
         <PanchangPage mode="hub" onOpenBooking={() => handleOpenBooking('executive')} />
       )}

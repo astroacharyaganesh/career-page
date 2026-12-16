@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   ArrowDown,
   ArrowRight,
@@ -18,10 +18,12 @@ import {
 import vastuMainDoorImg from '../../assets/images/vastu_main_door_1790322028938.jpg';
 import { AppLink } from '../AppLink';
 import { ScrollParallax } from '../ScrollReveal';
+import { VarshphalOrderForm } from '../forms/VarshphalOrderForm';
 
 interface MainDoorVastuHeroSectionProps {
   whatsappNumber: string;
   onOpenBooking: () => void;
+  formFocusRef?: React.RefObject<HTMLInputElement | null>;
 }
 
 interface VastuServiceTier {
@@ -84,36 +86,10 @@ const CompassWatermarkSvg: React.FC<{ className?: string }> = ({ className = '' 
 
 export const MainDoorVastuHeroSection: React.FC<MainDoorVastuHeroSectionProps> = ({
   whatsappNumber,
-  onOpenBooking
+  onOpenBooking,
+  formFocusRef
 }) => {
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [selectedTierId, setSelectedTierId] = useState<string>(VASTU_SERVICE_TIERS[0].id);
-  const [message, setMessage] = useState('');
-  const [errorMsg, setErrorMsg] = useState('');
-  const [submittedName, setSubmittedName] = useState<string | null>(null);
-
-  const activeTier =
-    VASTU_SERVICE_TIERS.find((tier) => tier.id === selectedTierId) || VASTU_SERVICE_TIERS[0];
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmedName = fullName.trim();
-    const trimmedPhone = phone.trim();
-
-    if (!trimmedName) {
-      setErrorMsg('Please enter your full name.');
-      return;
-    }
-    if (!trimmedPhone || trimmedPhone.replace(/\D/g, '').length < 8) {
-      setErrorMsg('Please enter a valid phone or WhatsApp number.');
-      return;
-    }
-
-    setErrorMsg('');
-    setSubmittedName(trimmedName);
-  };
+  const activeTier = VASTU_SERVICE_TIERS[0];
 
   const whatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
     `Namaste Acharya Ganesh, I would like to book ${activeTier.label} (${activeTier.price} ${activeTier.taxSuffix}).`
@@ -274,181 +250,13 @@ export const MainDoorVastuHeroSection: React.FC<MainDoorVastuHeroSectionProps> =
             </div>
           </div>
 
-          {/* Right Column: Book Your Consultation Form Card + Visual Vastu Entrance Showcase */}
+          {/* Right Column: Get Your Personalised Varshphal Report 2027 Form + Visual Vastu Entrance Showcase */}
           <div className="lg:col-span-6 space-y-5">
-            {/* Book Your Consultation Card */}
-            <div className="relative rounded-2xl border border-[#D8B272] bg-[#FFFDF8] p-5 sm:p-6 shadow-[0_18px_40px_-16px_rgba(88,42,14,0.22)]">
-              {/* Top Center Lotus Crest */}
-              <div
-                aria-hidden="true"
-                className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#FBF4E4] px-2 text-[#D08A2E]"
-              >
-                <svg viewBox="0 0 36 20" className="w-7 h-4 fill-current">
-                  <path d="M18 1C20 6 22 10 22 14C19.5 14 18 14 18 14C18 14 16.5 14 14 14C14 10 16 6 18 1Z" />
-                  <path d="M11 6C14 8 15.5 11.5 15.5 15C13 15 10.5 13.5 9.5 11C8.8 9.2 9.5 7 11 6Z" opacity="0.85" />
-                  <path d="M25 6C22 8 20.5 11.5 20.5 15C23 15 25.5 13.5 26.5 11C27.2 9.2 26.5 7 25 6Z" opacity="0.85" />
-                </svg>
-              </div>
-
-              <div className="flex items-baseline justify-between gap-3 mb-4">
-                <h2 className="font-serif-display text-xl sm:text-2xl font-bold text-[#3D0C0F]">
-                  Book Your Consultation
-                </h2>
-                <span className="text-xs font-bold text-[#7A141D] tabular-nums shrink-0">
-                  {activeTier.price} {activeTier.taxSuffix}
-                </span>
-              </div>
-
-              {submittedName ? (
-                <div className="rounded-xl bg-[#F4FBF5] border border-emerald-300 p-5 space-y-3 text-center">
-                  <div className="w-11 h-11 rounded-full bg-emerald-100 border border-emerald-300 flex items-center justify-center mx-auto text-emerald-700">
-                    <CheckCircle2 className="w-6 h-6" />
-                  </div>
-                  <h3 className="font-serif-display text-xl font-bold text-emerald-950">
-                    Consultation Request Received
-                  </h3>
-                  <p className="text-xs sm:text-sm text-emerald-900 leading-relaxed">
-                    Thank you, <strong>{submittedName}</strong>. Your inquiry for{' '}
-                    <strong>{activeTier.label}</strong> ({activeTier.price} {activeTier.taxSuffix}) is logged. Our team will reach out on{' '}
-                    <strong>{phone}</strong> shortly.
-                  </p>
-                  <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-                    <button
-                      type="button"
-                      onClick={onOpenBooking}
-                      className="inline-flex items-center gap-2 rounded-full border border-[#B8771E] bg-[#FFF4DC] px-4 py-2 text-xs font-bold text-[#5A2D0C] hover:bg-[#FDE8B8] transition cursor-pointer whitespace-nowrap"
-                    >
-                      <Calendar className="w-3.5 h-3.5" />
-                      <span>Choose Exact Time Slot</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSubmittedName(null);
-                        setFullName('');
-                        setEmail('');
-                        setPhone('');
-                        setMessage('');
-                      }}
-                      className="rounded-full border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 transition cursor-pointer"
-                    >
-                      Send Another Inquiry
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-3" noValidate>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label
-                        htmlFor="vastu-full-name"
-                        className="block text-[11px] font-bold text-[#3D0C0F] mb-1"
-                      >
-                        Full name <span className="text-red-600">*</span>
-                      </label>
-                      <input
-                        id="vastu-full-name"
-                        type="text"
-                        required
-                        value={fullName}
-                        onChange={(e) => setFullName(e.target.value)}
-                        placeholder="Enter name"
-                        className="w-full rounded-lg border border-[#E3D3BF] bg-[#F4ECE2] px-3.5 py-2 text-xs sm:text-sm text-[#2A1409] placeholder:text-[#9A8A7B] focus:border-[#7A141D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7A141D]/15"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="vastu-email"
-                        className="block text-[11px] font-bold text-[#3D0C0F] mb-1"
-                      >
-                        Email address <span className="text-red-600">*</span>
-                      </label>
-                      <input
-                        id="vastu-email"
-                        type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="Enter mail"
-                        className="w-full rounded-lg border border-[#E3D3BF] bg-[#F4ECE2] px-3.5 py-2 text-xs sm:text-sm text-[#2A1409] placeholder:text-[#9A8A7B] focus:border-[#7A141D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7A141D]/15"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label
-                        htmlFor="vastu-phone"
-                        className="block text-[11px] font-bold text-[#3D0C0F] mb-1"
-                      >
-                        Phone number <span className="text-red-600">*</span>
-                      </label>
-                      <input
-                        id="vastu-phone"
-                        type="tel"
-                        required
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        placeholder="Enter phone"
-                        className="w-full rounded-lg border border-[#E3D3BF] bg-[#F4ECE2] px-3.5 py-2 text-xs sm:text-sm text-[#2A1409] placeholder:text-[#9A8A7B] focus:border-[#7A141D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7A141D]/15"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="vastu-service"
-                        className="block text-[11px] font-bold text-[#3D0C0F] mb-1"
-                      >
-                        Service <span className="text-red-600">*</span>
-                      </label>
-                      <select
-                        id="vastu-service"
-                        value={selectedTierId}
-                        onChange={(e) => setSelectedTierId(e.target.value)}
-                        className="w-full rounded-lg border border-[#E3D3BF] bg-[#F4ECE2] px-3 py-2 text-xs sm:text-sm font-medium text-[#2A1409] focus:border-[#7A141D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7A141D]/15"
-                      >
-                        {VASTU_SERVICE_TIERS.map((tier) => (
-                          <option key={tier.id} value={tier.id}>
-                            {tier.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="vastu-message"
-                      className="block text-[11px] font-bold text-[#3D0C0F] mb-1"
-                    >
-                      Message
-                    </label>
-                    <textarea
-                      id="vastu-message"
-                      rows={3}
-                      value={message}
-                      onChange={(e) => setMessage(e.target.value)}
-                      placeholder="Write your message here..."
-                      className="w-full rounded-lg border border-[#E3D3BF] bg-[#F4ECE2] px-3.5 py-2 text-xs sm:text-sm text-[#2A1409] placeholder:text-[#9A8A7B] focus:border-[#7A141D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7A141D]/15 resize-none"
-                    />
-                  </div>
-
-                  {errorMsg && (
-                    <p
-                      role="alert"
-                      className="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2"
-                    >
-                      {errorMsg}
-                    </p>
-                  )}
-
-                  <button
-                    type="submit"
-                    className="w-full rounded-full border border-[#580D13] bg-gradient-to-r from-[#5C0E14] via-[#7A141D] to-[#5C0E14] hover:brightness-110 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition cursor-pointer"
-                  >
-                    Submit
-                  </button>
-                </form>
-              )}
-            </div>
+            <VarshphalOrderForm
+              sourcePage="/services/main-door-vastu/"
+              variant="card"
+              inputFocusRef={formFocusRef}
+            />
 
             {/* Ornate Main Door Vastu Entrance Visual with Scroll Parallax & 32-Pada Overlay */}
             <div className="relative overflow-hidden rounded-2xl border-2 border-[#D4A24C] bg-[#3B160B] shadow-[0_18px_40px_-14px_rgba(74,17,23,0.35)]">

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   Award,
@@ -44,6 +44,23 @@ import hanishPortrait from '../../assets/images/regenerated_image_1787726256429.
 interface ReportPageProps {
   onOpenBooking?: () => void;
 }
+
+const BANNER_ZODIAC_GLYPHS = [
+  '♈\uFE0E',
+  '♉\uFE0E',
+  '♊\uFE0E',
+  '♋\uFE0E',
+  '♌\uFE0E',
+  '♍\uFE0E',
+  '♎\uFE0E',
+  '♏\uFE0E',
+  '♐\uFE0E',
+  '♑\uFE0E',
+  '♒\uFE0E',
+  '♓\uFE0E'
+];
+
+const roundCoord = (value: number): number => Math.round(value * 100) / 100;
 
 interface ReportAreaItem {
   id: string;
@@ -202,10 +219,26 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [generatedReport, setGeneratedReport] = useState<VarshphalReportData | null>(null);
   const [generatedPdfBlob, setGeneratedPdfBlob] = useState<Blob | null>(null);
+  const [activeDeliverableIdx, setActiveDeliverableIdx] = useState(0);
+  const [isDeliverablesPaused, setIsDeliverablesPaused] = useState(false);
 
   const formSectionRef = useRef<HTMLElement>(null);
   const previewSectionRef = useRef<HTMLElement>(null);
   const fullNameInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (isDeliverablesPaused || typeof window === 'undefined') return;
+    const prefersReduced =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const timer = window.setInterval(() => {
+      setActiveDeliverableIdx((prev) => (prev + 1) % REPORT_DELIVERABLES.length);
+    }, 2800);
+
+    return () => window.clearInterval(timer);
+  }, [isDeliverablesPaused]);
 
   const scrollToForm = () => {
     formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -370,25 +403,176 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
           className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#1A0509] via-[#340A13]/88 to-[#24070C]/55"
         />
 
-        {/* Radiant Golden Zodiac Chakra Mandala Glow (Crisp Vector SVG) */}
+        {/* Radiant Moving & Rolling Golden Zodiac Chakra Mandala */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute right-[8%] lg:right-[24%] top-1/2 -translate-y-1/2 w-[360px] sm:w-[460px] lg:w-[560px] aspect-square opacity-35"
+          className="pointer-events-none absolute -right-12 sm:right-[4%] lg:right-[18%] top-1/2 -translate-y-1/2 w-[360px] sm:w-[470px] lg:w-[570px] aspect-square opacity-60 sm:opacity-65 select-none"
         >
-          <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(245,180,65,0.45)_0%,rgba(218,125,32,0.18)_42%,transparent_72%)]" />
-          <svg viewBox="0 0 200 200" className="w-full h-full stroke-[#F4C862] fill-none">
-            <circle cx="100" cy="100" r="94" strokeWidth="0.7" />
-            <circle cx="100" cy="100" r="76" strokeWidth="0.6" />
-            <circle cx="100" cy="100" r="56" strokeWidth="0.6" />
-            <circle cx="100" cy="100" r="34" strokeWidth="0.7" strokeDasharray="2 2" />
-            {Array.from({ length: 12 }).map((_, idx) => {
-              const rad = (idx * 30 * Math.PI) / 180;
-              const x1 = 100 + 34 * Math.cos(rad);
-              const y1 = 100 + 34 * Math.sin(rad);
-              const x2 = 100 + 94 * Math.cos(rad);
-              const y2 = 100 + 94 * Math.sin(rad);
-              return <line key={idx} x1={x1} y1={y1} x2={x2} y2={y2} strokeWidth="0.55" />;
+          {/* Breathing Solar Amber Halo */}
+          <div className="absolute -inset-6 rounded-full bg-[radial-gradient(circle,rgba(255,198,84,0.44)_0%,rgba(224,132,32,0.2)_42%,transparent_72%)] sacred-aura-pulse" />
+
+          {/* Layer 1: Outer Clockwise Rolling Zodiac Wheel with Degree Ticks & 12 Signs */}
+          <svg
+            viewBox="0 0 360 360"
+            className="absolute inset-0 w-full h-full fill-none banner-chakra-roll drop-shadow-[0_0_22px_rgba(245,186,70,0.32)]"
+          >
+            <defs>
+              <linearGradient id="bannerChakraGold" x1="0" y1="0" x2="360" y2="360" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#FFF0B5" />
+                <stop offset="45%" stopColor="#F2C057" />
+                <stop offset="100%" stopColor="#B86E18" />
+              </linearGradient>
+              <radialGradient id="bannerChakraBand" cx="50%" cy="50%" r="50%">
+                <stop offset="68%" stopColor="#F4C862" stopOpacity="0" />
+                <stop offset="76%" stopColor="#F4C862" stopOpacity="0.14" />
+                <stop offset="94%" stopColor="#F4C862" stopOpacity="0.2" />
+                <stop offset="100%" stopColor="#B86E18" stopOpacity="0.06" />
+              </radialGradient>
+            </defs>
+
+            <circle
+              cx="180"
+              cy="180"
+              r="172"
+              fill="url(#bannerChakraBand)"
+              stroke="url(#bannerChakraGold)"
+              strokeWidth="1.7"
+            />
+            <circle cx="180" cy="180" r="163" stroke="#F4C862" strokeOpacity="0.7" strokeWidth="0.85" strokeDasharray="3 3" />
+            <circle cx="180" cy="180" r="133" stroke="url(#bannerChakraGold)" strokeWidth="1.4" />
+            <circle cx="180" cy="180" r="127" stroke="#F4C862" strokeOpacity="0.55" strokeWidth="0.75" />
+
+            {/* 72 Astronomical Degree Ticks */}
+            {Array.from({ length: 72 }).map((_, idx) => {
+              const angle = (idx * 5 * Math.PI) / 180;
+              const isMajor = idx % 6 === 0;
+              const inner = isMajor ? 163 : 167.5;
+              return (
+                <line
+                  key={`tick-${idx}`}
+                  x1={roundCoord(180 + Math.cos(angle) * inner)}
+                  y1={roundCoord(180 + Math.sin(angle) * inner)}
+                  x2={roundCoord(180 + Math.cos(angle) * 172)}
+                  y2={roundCoord(180 + Math.sin(angle) * 172)}
+                  stroke="#FBE192"
+                  strokeOpacity={isMajor ? '0.9' : '0.45'}
+                  strokeWidth={isMajor ? '1.3' : '0.7'}
+                />
+              );
             })}
+
+            {/* 12 Zodiac House Spokes & Glowing Glyphs */}
+            {BANNER_ZODIAC_GLYPHS.map((glyph, idx) => {
+              const spokeAngle = (idx * 30 * Math.PI) / 180;
+              const glyphAngle = ((idx * 30 + 15) * Math.PI) / 180;
+              const gx = roundCoord(180 + Math.cos(glyphAngle) * 148);
+              const gy = roundCoord(180 + Math.sin(glyphAngle) * 148);
+              const dotX = roundCoord(180 + Math.cos(spokeAngle) * 127);
+              const dotY = roundCoord(180 + Math.sin(spokeAngle) * 127);
+
+              return (
+                <g key={idx}>
+                  <line
+                    x1={roundCoord(180 + Math.cos(spokeAngle) * 127)}
+                    y1={roundCoord(180 + Math.sin(spokeAngle) * 127)}
+                    x2={roundCoord(180 + Math.cos(spokeAngle) * 172)}
+                    y2={roundCoord(180 + Math.sin(spokeAngle) * 172)}
+                    stroke="#F4C862"
+                    strokeOpacity="0.7"
+                    strokeWidth="1"
+                  />
+                  <circle cx={dotX} cy={dotY} r="2.2" fill="#FFE69A" />
+                  <text
+                    x={gx}
+                    y={gy}
+                    fill="#FDE396"
+                    fillOpacity="0.92"
+                    fontSize="16"
+                    fontWeight="600"
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    transform={`rotate(${idx * 30 + 105}, ${gx}, ${gy})`}
+                  >
+                    {glyph}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+
+          {/* Layer 2: Middle Counter-Rotating Nakshatra & Sacred Yantra Ring */}
+          <svg
+            viewBox="0 0 360 360"
+            className="absolute inset-0 w-full h-full fill-none banner-chakra-counter-roll"
+          >
+            <circle cx="180" cy="180" r="118" stroke="#F4C862" strokeOpacity="0.6" strokeWidth="1" strokeDasharray="3.5 4.5" />
+            <circle cx="180" cy="180" r="94" stroke="#EFC356" strokeOpacity="0.65" strokeWidth="1.2" />
+
+            {/* 24 Star Beads Along Nakshatra Orbit */}
+            {Array.from({ length: 24 }).map((_, idx) => {
+              const angle = (idx * 15 * Math.PI) / 180;
+              return (
+                <circle
+                  key={`nak-${idx}`}
+                  cx={roundCoord(180 + Math.cos(angle) * 112)}
+                  cy={roundCoord(180 + Math.sin(angle) * 112)}
+                  r={idx % 2 === 0 ? '2' : '1.2'}
+                  fill="#FFE69C"
+                  fillOpacity={idx % 2 === 0 ? '0.85' : '0.5'}
+                />
+              );
+            })}
+
+            {/* Interlaced 8-Point Sacred Yantra Squares */}
+            <rect
+              x="114"
+              y="114"
+              width="132"
+              height="132"
+              stroke="#F7D37A"
+              strokeOpacity="0.52"
+              strokeWidth="1.15"
+            />
+            <rect
+              x="114"
+              y="114"
+              width="132"
+              height="132"
+              stroke="#F7D37A"
+              strokeOpacity="0.52"
+              strokeWidth="1.15"
+              transform="rotate(45 180 180)"
+            />
+          </svg>
+
+          {/* Layer 3: Inner Clockwise Rolling Solar Lotus Core */}
+          <svg
+            viewBox="0 0 360 360"
+            className="absolute inset-0 w-full h-full fill-none banner-chakra-inner-roll"
+          >
+            <circle cx="180" cy="180" r="68" stroke="#FAD97A" strokeOpacity="0.72" strokeWidth="1.2" />
+            <circle cx="180" cy="180" r="46" stroke="#F4C862" strokeOpacity="0.65" strokeWidth="1" strokeDasharray="2.5 3" />
+
+            {/* 16 Alternating Sun-Ray Spokes */}
+            {Array.from({ length: 16 }).map((_, idx) => {
+              const angle = (idx * 22.5 * Math.PI) / 180;
+              const outerR = idx % 2 === 0 ? 92 : 68;
+              return (
+                <line
+                  key={`ray-${idx}`}
+                  x1={roundCoord(180 + Math.cos(angle) * 24)}
+                  y1={roundCoord(180 + Math.sin(angle) * 24)}
+                  x2={roundCoord(180 + Math.cos(angle) * outerR)}
+                  y2={roundCoord(180 + Math.sin(angle) * outerR)}
+                  stroke="#FFE08C"
+                  strokeOpacity={idx % 2 === 0 ? '0.72' : '0.45'}
+                  strokeWidth={idx % 2 === 0 ? '1.15' : '0.8'}
+                />
+              );
+            })}
+
+            <circle cx="180" cy="180" r="24" fill="#F4C862" fillOpacity="0.18" stroke="#FFE79E" strokeWidth="1.4" />
+            <circle cx="180" cy="180" r="8" fill="#FFE69A" fillOpacity="0.7" />
           </svg>
         </div>
 
@@ -713,43 +897,182 @@ export const ReportPage: React.FC<ReportPageProps> = ({ onOpenBooking }) => {
       <section id="report-form" ref={formSectionRef} className="varshphal-no-print pb-14 sm:pb-20 bg-[#FAF3E6]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-stretch">
-            {/* Left Column: What You'll Receive in Your Report */}
-            <div className="lg:col-span-5 rounded-2xl border border-[#E2C698] bg-gradient-to-b from-[#FDF9F0] to-[#F5E7CE] p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden shadow-[0_16px_38px_-18px_rgba(92,46,10,0.2)]">
-              <div className="relative z-10 space-y-6">
-                <h2 className="font-serif-display text-2xl sm:text-3xl lg:text-[34px] font-bold text-[#3D0C0F] leading-[1.15]">
-                  What You’ll Receive in Your Report
-                </h2>
+            {/* Left Column: What You'll Receive in Your Report (Interactive Spotlight & Celestial Motion) */}
+            <div
+              onMouseEnter={() => setIsDeliverablesPaused(true)}
+              onMouseLeave={() => setIsDeliverablesPaused(false)}
+              onFocus={() => setIsDeliverablesPaused(true)}
+              onBlur={() => setIsDeliverablesPaused(false)}
+              className="lg:col-span-5 rounded-2xl border border-[#DFC08B] bg-gradient-to-b from-[#FFFDF7] via-[#FAF0DB] to-[#F3E1BE] p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden shadow-[0_20px_44px_-20px_rgba(92,46,10,0.26)]"
+            >
+              {/* Delicate Inner Manuscript Frame */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-2.5 rounded-xl border border-[#D8B472]/40"
+              />
 
-                <div className="space-y-4">
-                  {REPORT_DELIVERABLES.map((item) => {
+              {/* Subtle Top-Right Rolling Sacred Chakra Watermark */}
+              <svg
+                viewBox="0 0 220 220"
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-20 -right-20 w-56 h-56 stroke-[#C88E32]/20 fill-none banner-chakra-roll"
+              >
+                <circle cx="110" cy="110" r="102" strokeWidth="1" />
+                <circle cx="110" cy="110" r="80" strokeWidth="0.9" strokeDasharray="3 4" />
+                <circle cx="110" cy="110" r="56" strokeWidth="0.9" />
+                {Array.from({ length: 12 }).map((_, i) => {
+                  const rad = (i * 30 * Math.PI) / 180;
+                  return (
+                    <line
+                      key={i}
+                      x1={roundCoord(110 + 56 * Math.cos(rad))}
+                      y1={roundCoord(110 + 56 * Math.sin(rad))}
+                      x2={roundCoord(110 + 102 * Math.cos(rad))}
+                      y2={roundCoord(110 + 102 * Math.sin(rad))}
+                      strokeWidth="0.8"
+                    />
+                  );
+                })}
+              </svg>
+
+              <div className="relative z-10 space-y-5">
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#8E350B]">
+                    <span aria-hidden="true" className="text-[#C89235]">
+                      ✦
+                    </span>
+                    <span>Complete 35-Page Varshphal Dossier</span>
+                  </div>
+
+                  <h2 className="font-serif-display text-2xl sm:text-3xl lg:text-[34px] font-bold text-[#3D0C0F] leading-[1.15]">
+                    What You’ll Receive in{' '}
+                    <span className="italic text-[#7A181E]">Your Report</span>
+                  </h2>
+                </div>
+
+                {/* Hairline Ornamental Divider */}
+                <div aria-hidden="true" className="flex items-center gap-2 text-[#CFA053]">
+                  <span className="h-px flex-1 bg-gradient-to-r from-[#D4A446]/70 via-[#D4A446]/35 to-transparent" />
+                  <span className="text-[10px]">✦</span>
+                </div>
+
+                <div className="space-y-3">
+                  {REPORT_DELIVERABLES.map((item, idx) => {
                     const IconComponent = item.icon;
+                    const isActive = activeDeliverableIdx === idx;
+                    const stepNum = `0${idx + 1}`;
                     return (
-                      <div key={item.title} className="flex items-start gap-4">
-                        <span className="w-12 h-12 rounded-xl border border-[#DEC08D] bg-[#FFFDF8] flex items-center justify-center text-[#9E5E14] shrink-0 shadow-xs">
+                      <motion.button
+                        key={item.title}
+                        type="button"
+                        onMouseEnter={() => setActiveDeliverableIdx(idx)}
+                        onFocus={() => setActiveDeliverableIdx(idx)}
+                        onClick={scrollToForm}
+                        animate={{
+                          scale: isActive ? 1.012 : 1,
+                          x: isActive ? 3 : 0
+                        }}
+                        transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                        className={`group/item relative w-full text-left rounded-xl border p-3.5 sm:p-4 flex items-start gap-3.5 sm:gap-4 transition-colors duration-300 overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8E350B] ${
+                          isActive
+                            ? 'bg-[#FFFDF9] border-[#D49F43] shadow-[0_12px_26px_-14px_rgba(142,53,11,0.28)]'
+                            : 'bg-[#FFFDF8]/65 border-[#E4C796]/75 hover:bg-[#FFFDF9] hover:border-[#D49F43]'
+                        }`}
+                      >
+                        {/* Warm Gold Glint Sweep on Active Item */}
+                        {isActive && (
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[#F6D37B]/25 to-transparent vastu-gold-sheen"
+                          />
+                        )}
+
+                        <span
+                          className={`relative z-10 w-11 h-11 sm:w-12 sm:h-12 rounded-xl border flex items-center justify-center shrink-0 transition-all duration-300 ${
+                            isActive
+                              ? 'bg-gradient-to-br from-[#8E161E] to-[#4A0A0F] border-[#EFC356] text-[#FCE49C] shadow-[0_6px_16px_rgba(104,14,20,0.3)] rotate-[4deg] scale-105'
+                              : 'bg-[#FAF0DC] border-[#DEC08D] text-[#8E350B] group-hover/item:bg-gradient-to-br group-hover/item:from-[#8E161E] group-hover/item:to-[#4A0A0F] group-hover/item:border-[#EFC356] group-hover/item:text-[#FCE49C]'
+                          }`}
+                        >
                           <IconComponent className="w-5 h-5" aria-hidden="true" />
                         </span>
-                        <div className="pt-0.5">
-                          <h3 className="text-base sm:text-[17px] font-bold text-[#2E180D] leading-snug">
-                            {item.title}
-                          </h3>
-                          <p className="text-xs sm:text-sm text-[#5A4230] mt-0.5 leading-relaxed">
+
+                        <div className="relative z-10 flex-1 min-w-0">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <h3 className="text-sm sm:text-[16px] font-bold text-[#2E180D] leading-snug">
+                              {item.title}
+                            </h3>
+                            <span
+                              className={`font-serif-display text-xs font-bold tabular-nums transition-colors duration-300 shrink-0 ${
+                                isActive ? 'text-[#8E161E]' : 'text-[#A87634]'
+                              }`}
+                            >
+                              {stepNum}
+                            </span>
+                          </div>
+                          <p className="text-xs sm:text-[13px] text-[#5A4230] mt-1 leading-relaxed">
                             {item.desc}
                           </p>
                         </div>
-                      </div>
+                      </motion.button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Complete 35-Page Coverage Note */}
-              <div className="relative z-10 mt-8 pt-5 border-t border-[#DEC08D]/70 text-xs text-[#6B4A2D] leading-relaxed">
-                Generates a complete{' '}
-                <strong className="text-[#4A1216] font-semibold">
-                  35-Page Personalised Varshphal PDF
-                </strong>{' '}
-                with D1/D9 Kundli charts, 2027 timing map, monthly transits &amp; Chandra Gochar.
-              </div>
+              {/* Complete 35-Page Animated Royal Maroon & Gold Dossier Strip */}
+              <button
+                type="button"
+                onClick={scrollToForm}
+                className="group/dossier relative z-10 mt-6 w-full text-left rounded-xl bg-gradient-to-r from-[#28070B] via-[#460D14] to-[#28070B] border border-[#D4A446]/65 p-4 text-white overflow-hidden shadow-[0_12px_28px_-12px_rgba(58,9,13,0.55)] hover:border-[#F2C66D] transition-all cursor-pointer"
+              >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[#FFE89C]/18 to-transparent vastu-gold-sheen"
+                />
+
+                <div className="relative z-10 flex items-center gap-3.5">
+                  {/* Rotating Mini Chakra Emblem */}
+                  <div className="w-11 h-11 rounded-full bg-[#1C0407]/75 border border-[#EFC356]/75 flex items-center justify-center shrink-0">
+                    <svg
+                      viewBox="0 0 48 48"
+                      aria-hidden="true"
+                      className="w-8 h-8 stroke-[#F4C862] fill-none banner-chakra-roll"
+                    >
+                      <circle cx="24" cy="24" r="20" strokeWidth="1.2" />
+                      <circle cx="24" cy="24" r="13" strokeWidth="1" strokeDasharray="2 2" />
+                      <circle cx="24" cy="24" r="4" fill="#FFE498" fillOpacity="0.8" />
+                      {Array.from({ length: 8 }).map((_, i) => {
+                        const rad = (i * 45 * Math.PI) / 180;
+                        return (
+                          <line
+                            key={i}
+                            x1={roundCoord(24 + 6 * Math.cos(rad))}
+                            y1={roundCoord(24 + 6 * Math.sin(rad))}
+                            x2={roundCoord(24 + 20 * Math.cos(rad))}
+                            y2={roundCoord(24 + 20 * Math.sin(rad))}
+                            strokeWidth="1"
+                          />
+                        );
+                      })}
+                    </svg>
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <div className="text-xs sm:text-[13px] font-bold text-[#FAD97A] leading-tight">
+                      35-Page Personalised Varshphal PDF
+                    </div>
+                    <div className="text-[11px] text-[#F6EBDC]/90 mt-1 leading-snug">
+                      D1/D9 Kundli · 2027 Timing Map · Monthly Transits · Chandra Gochar
+                    </div>
+                  </div>
+
+                  <ArrowRight
+                    className="w-4 h-4 text-[#FAD97A] shrink-0 transition-transform duration-200 group-hover/dossier:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </div>
+              </button>
             </div>
 
             {/* Right Column: Compact 6-Field Form or Trial Report Result */}

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import express from 'express';
+import { registerVarshphalOrderRoutes } from './server/varshphalOrderService';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -15,6 +16,25 @@ interface ServerEntryModule {
 
 async function createAppServer() {
   const app = express();
+
+  app.use((req, res, next) => {
+    if (req.path !== '/robots.txt') {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    }
+    next();
+  });
+
+  app.set('trust proxy', 1);
+  app.use(
+    express.json({
+      limit: '64kb',
+      verify: (req, _res, buf) => {
+        (req as express.Request & { rawBody?: Buffer }).rawBody = buf;
+      }
+    })
+  );
+
+  registerVarshphalOrderRoutes(app);
 
   // Auto-updating Monthly & Yearly Horoscope YouTube video feed (15 min cache)
   let cachedVideos: { expiresAt: number; payload: unknown } | null = null;
@@ -199,7 +219,7 @@ async function createAppServer() {
     res
       .status(200)
       .set({ 'Content-Type': 'text/plain; charset=utf-8' })
-      .send('User-agent: *\nAllow: /\nSitemap: https://acharyaganesh.com/sitemap.xml\n');
+      .send('User-agent: *\nAllow: /\n');
   });
 
   app.get('*', async (req, res, next) => {

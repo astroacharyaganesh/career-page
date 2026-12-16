@@ -174,6 +174,24 @@
   animation: qna-chakra-roll 36s linear infinite reverse;
 }
 
+.banner-chakra-roll {
+  transform-origin: center;
+  animation: qna-chakra-roll 38s linear infinite;
+  will-change: transform;
+}
+
+.banner-chakra-counter-roll {
+  transform-origin: center;
+  animation: qna-chakra-roll 54s linear infinite reverse;
+  will-change: transform;
+}
+
+.banner-chakra-inner-roll {
+  transform-origin: center;
+  animation: qna-chakra-roll 26s linear infinite;
+  will-change: transform;
+}
+
 @keyframes qna-star-twinkle {
   0%, 100% {
     opacity: 0.35;
@@ -488,6 +506,9 @@
   .qna-progress-bar,
   .qna-chakra-roll,
   .qna-chakra-counter-roll,
+  .banner-chakra-roll,
+  .banner-chakra-counter-roll,
+  .banner-chakra-inner-roll,
   .qna-star-twinkle,
   .qna-drop-in,
   .qna-sheen-sweep,

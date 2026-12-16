@@ -15,9 +15,9 @@ const rawTemplate = fs.readFileSync(rawTemplatePath, 'utf-8');
 fs.writeFileSync(path.resolve(distSsrDir, 'template.html'), rawTemplate, 'utf-8');
 
 const serverEntryUrl = pathToFileURL(path.resolve(distSsrDir, 'entry-server.js')).href;
-const { render, buildSitemapXml, getAllSitemapPaths } = await import(serverEntryUrl);
+const { render, buildSitemapXml, getAllPrerenderPaths } = await import(serverEntryUrl);
 
-const routes = getAllSitemapPaths();
+const routes = getAllPrerenderPaths();
 for (const routePath of routes) {
   const { html: appHtml, headTags } = render(routePath);
   const withSeoHead = rawTemplate.replace(

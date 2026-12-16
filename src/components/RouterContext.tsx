@@ -40,6 +40,8 @@ function updateClientSeoHead(route: AppRoute) {
   };
 
   upsertMeta('name', 'description', meta.description);
+  upsertMeta('name', 'robots', 'noindex, nofollow');
+  upsertMeta('name', 'googlebot', 'noindex, nofollow');
   upsertMeta('property', 'og:title', meta.title);
   upsertMeta('property', 'og:description', meta.description);
   upsertMeta('property', 'og:url', meta.canonicalUrl);
@@ -99,13 +101,16 @@ export const RouterProvider: React.FC<RouterProviderProps> = ({ initialPath, chi
   const navigate = useCallback((to: string) => {
     if (typeof window === 'undefined') return;
 
-    const [pathPart, hashPart] = to.split('#');
+    const [beforeHash, hashPart] = to.split('#');
+    const [pathPart, queryPart] = beforeHash.split('?');
     const targetPath = normalizePathname(pathPart || '/');
-    const fullTarget = hashPart ? `${targetPath}#${hashPart}` : targetPath;
+    const querySuffix = queryPart ? `?${queryPart}` : '';
+    const hashSuffix = hashPart ? `#${hashPart}` : '';
+    const fullTarget = `${targetPath}${querySuffix}${hashSuffix}`;
 
     const currentNormalized = normalizePathname(window.location.pathname);
     window.history.pushState({}, '', fullTarget);
-    setRawPath(fullTarget);
+    setRawPath(targetPath);
 
     if (hashPart) {
       window.setTimeout(

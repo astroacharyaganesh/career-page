@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { DEFAULT_ABOUT_PAGE_DATA } from '../../data/aboutPageData';
 import { ScrollProgressThread, ScrollReveal } from '../ScrollReveal';
 import { MainDoorVastuHeroSection } from '../services/MainDoorVastuHeroSection';
@@ -27,6 +27,19 @@ export const MainDoorVastuServicePage: React.FC<MainDoorVastuServicePageProps> =
   onOpenBooking
 }) => {
   const data = DEFAULT_ABOUT_PAGE_DATA;
+  const formFocusRef = useRef<HTMLInputElement>(null);
+
+  const scrollToVarshphalForm = () => {
+    const el = document.getElementById('varshphal-booking-form');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      window.setTimeout(() => {
+        formFocusRef.current?.focus();
+      }, 360);
+      return;
+    }
+    onOpenBooking();
+  };
 
   return (
     <main className="flex-1 bg-[#FDFCF8]">
@@ -35,7 +48,8 @@ export const MainDoorVastuServicePage: React.FC<MainDoorVastuServicePageProps> =
       {/* 1. Custom Main Door Vastu Service Hero Section with Transparent Pricing */}
       <MainDoorVastuHeroSection
         whatsappNumber={data.contact.whatsappNumber}
-        onOpenBooking={onOpenBooking}
+        onOpenBooking={scrollToVarshphalForm}
+        formFocusRef={formFocusRef}
       />
 
       {/* 2. Interactive Check Your Main Door Direction Section (Moved right after Hero) */}
@@ -50,16 +64,19 @@ export const MainDoorVastuServicePage: React.FC<MainDoorVastuServicePageProps> =
       </section>
 
       {/* 3. What We Check in Your Main Entrance (Moved directly below Check Your Main Door Direction) */}
-      <WhatWeCheckMainEntranceSection onOpenBooking={onOpenBooking} />
+      <WhatWeCheckMainEntranceSection onOpenBooking={scrollToVarshphalForm} />
 
       {/* 4. Main Door Vastu Highlights & Entrance Guidance */}
-      <AstroVastuServiceHighlightSection showChecksSection={false} onOpenBooking={onOpenBooking} />
+      <AstroVastuServiceHighlightSection
+        showChecksSection={false}
+        onOpenBooking={scrollToVarshphalForm}
+      />
 
       {/* Reused About Page Sections with Varied Architectural Scroll Choreography */}
       <ScrollReveal variant="emerge">
         <CopiedAboutBioMethodSection
           whatsappNumber={data.contact.whatsappNumber}
-          onOpenBooking={onOpenBooking}
+          onOpenBooking={scrollToVarshphalForm}
           middleSlot={<CopiedAboutCoreValuesSection />}
         />
       </ScrollReveal>
@@ -69,23 +86,23 @@ export const MainDoorVastuServicePage: React.FC<MainDoorVastuServicePageProps> =
       </ScrollReveal>
 
       <ScrollReveal variant="scale">
-        <CopiedAboutLifeAreasSection onOpenBooking={onOpenBooking} />
+        <CopiedAboutLifeAreasSection onOpenBooking={scrollToVarshphalForm} />
       </ScrollReveal>
 
       <ScrollReveal variant="emerge">
-        <CopiedAboutVideoTrustSection onOpenBooking={onOpenBooking} />
+        <CopiedAboutVideoTrustSection onOpenBooking={scrollToVarshphalForm} />
       </ScrollReveal>
 
       <ScrollReveal variant="up">
-        <CopiedAboutPreBookingFaqSection onOpenBooking={onOpenBooking} />
+        <CopiedAboutPreBookingFaqSection onOpenBooking={scrollToVarshphalForm} />
       </ScrollReveal>
 
       <ScrollReveal variant="scale">
-        <CopiedAboutKnowHowSection onOpenBooking={onOpenBooking} />
+        <CopiedAboutKnowHowSection onOpenBooking={scrollToVarshphalForm} />
       </ScrollReveal>
 
       <ScrollReveal variant="emerge">
-        <CopiedAboutExpectWheelSection onOpenBooking={onOpenBooking} />
+        <CopiedAboutExpectWheelSection onOpenBooking={scrollToVarshphalForm} />
       </ScrollReveal>
 
       <ScrollReveal variant="up">
@@ -103,7 +120,7 @@ export const MainDoorVastuServicePage: React.FC<MainDoorVastuServicePageProps> =
       </ScrollReveal>
 
       <ScrollReveal variant="scale">
-        <ContactConnectSection contact={data.contact} onOpenBooking={onOpenBooking} />
+        <ContactConnectSection contact={data.contact} onOpenBooking={scrollToVarshphalForm} />
       </ScrollReveal>
     </main>
   );
