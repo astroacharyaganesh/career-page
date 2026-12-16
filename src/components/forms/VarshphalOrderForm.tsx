@@ -431,6 +431,7 @@ export const VarshphalOrderForm: React.FC<VarshphalOrderFormProps> = ({
       const orderData = (await createResp.json().catch(() => ({}))) as {
         keyId?: string;
         razorpayOrderId?: string;
+        paymentToken?: string;
         amount?: number;
         currency?: string;
         customer?: { name?: string; email?: string; contact?: string };
@@ -478,7 +479,7 @@ export const VarshphalOrderForm: React.FC<VarshphalOrderFormProps> = ({
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 orderId,
-                orderToken,
+                orderToken: orderData.paymentToken || orderToken,
                 razorpay_order_id: paymentResp.razorpay_order_id,
                 razorpay_payment_id: paymentResp.razorpay_payment_id,
                 razorpay_signature: paymentResp.razorpay_signature
