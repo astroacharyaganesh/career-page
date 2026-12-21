@@ -30,6 +30,10 @@ function getSigningSecret() {
   return crypto.createHash('sha256').update(secret).digest();
 }
 
+export function assertSigningSecretConfigured() {
+  getSigningSecret();
+}
+
 export function sealPayload(payload) {
   const key = getSigningSecret();
   const iv = crypto.randomBytes(12);
@@ -276,9 +280,17 @@ export async function sendRealOtpSms({ phoneE164, phoneNational, otp, webOtpDoma
       body: JSON.stringify({ OTP: otp, DOMAIN: webOtpDomain || 'acharyaganesh.com' }),
       signal: AbortSignal.timeout(8000)
     });
+    const rawBody = await resp.text().catch(() => '');
     if (!resp.ok) {
-      const errText = await resp.text().catch(() => '');
-      throw new Error(`MSG91 SMS delivery failed (${resp.status}): ${errText.slice(0, 180)}`);
+      throw new Error(`MSG91 SMS delivery failed (${resp.status}): ${rawBody.slice(0, 180)}`);
+    }
+    try {
+      const parsed = JSON.parse(rawBody);
+      if (parsed?.type === 'error') {
+        throw new Error(`MSG91 SMS rejected: ${String(parsed.message || 'Check auth key / DLT template ID').slice(0, 180)}`);
+      }
+    } catch (e) {
+      if (e instanceof Error && e.message.startsWith('MSG91 SMS rejected:')) throw e;
     }
     return { provider: 'msg91' };
   }
@@ -296,9 +308,18 @@ export async function sendRealOtpSms({ phoneE164, phoneNational, otp, webOtpDoma
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(8000)
     });
+    const rawBody = await resp.text().catch(() => '');
     if (!resp.ok) {
-      const errText = await resp.text().catch(() => '');
-      throw new Error(`Fast2SMS delivery failed (${resp.status}): ${errText.slice(0, 180)}`);
+      throw new Error(`Fast2SMS delivery failed (${resp.status}): ${rawBody.slice(0, 180)}`);
+    }
+    try {
+      const parsed = JSON.parse(rawBody);
+      if (parsed?.return === false) {
+        const msg = Array.isArray(parsed.message) ? parsed.message.join(' ') : String(parsed.message || 'Check Fast2SMS API key / route');
+        throw new Error(`Fast2SMS rejected: ${msg.slice(0, 180)}`);
+      }
+    } catch (e) {
+      if (e instanceof Error && e.message.startsWith('Fast2SMS rejected:')) throw e;
     }
     return { provider: 'fast2sms' };
   }

@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import {
+  assertSigningSecretConfigured,
   createOtpTimestamps,
   generateOrderId,
   hashOtp,
@@ -65,6 +66,7 @@ export default async function handler(req, res) {
   const otpHash = hashOtp(otp, otpSalt);
 
   try {
+    assertSigningSecretConfigured();
     const webOtpDomain = sanitizeWebOtpDomain(req);
     await sendRealOtpSms({
       phoneE164: input.phoneE164,
